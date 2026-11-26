@@ -104,3 +104,13 @@ func TestPerfumeDetailNamesEachPhotoDeleteButton(t *testing.T) {
 		})
 	}
 }
+
+func TestPerfumeDetailNamesTheMainDirectionFirst(t *testing.T) {
+	item := withDirections(perfume.Perfume{MainDirection: perfume.DirectionSweetGourmand}, perfume.DirectionAmber, perfume.DirectionSweetGourmand)
+
+	_, badges, _ := strings.Cut(render(t, PerfumeDetail(PerfumeDetailData{Perfume: item})), `aria-label="Duftrichtungen"`)
+
+	if main, other := strings.Index(badges, "süß, Gourmand"), strings.Index(badges, "Amber, orientalisch"); main < 0 || main > other {
+		t.Errorf("got the main direction at %d and the other at %d, want the main one first", main, other)
+	}
+}

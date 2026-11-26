@@ -16,19 +16,20 @@ func notesOfLayer(notes []perfume.Note, layer perfume.Layer) string {
 	return strings.Join(names, ", ")
 }
 
-templ scentTrail(notes []perfume.Note) {
+templ scentTrail(item perfume.Perfume) {
+	{{ color := accentClass(item) }}
 	<div class="space-y-1">
-		@trailLayer("Kopf", notesOfLayer(notes, perfume.LayerTop), "opacity-40")
-		@trailLayer("Herz", notesOfLayer(notes, perfume.LayerHeart), "opacity-70")
-		@trailLayer("Basis", notesOfLayer(notes, perfume.LayerBase), "opacity-100")
-		@trailLayer("Noten", notesOfLayer(notes, perfume.LayerUnsorted), "opacity-40")
+		@trailLayer("Kopf", notesOfLayer(item.Notes, perfume.LayerTop), color+" opacity-35")
+		@trailLayer("Herz", notesOfLayer(item.Notes, perfume.LayerHeart), color+" opacity-65")
+		@trailLayer("Basis", notesOfLayer(item.Notes, perfume.LayerBase), color+" opacity-100")
+		@trailLayer("Noten", notesOfLayer(item.Notes, perfume.LayerUnsorted), color+" opacity-35")
 	</div>
 }
 
-templ trailLayer(name string, content string, opacity string) {
+templ trailLayer(name string, content string, barClass string) {
 	if content != "" {
 		<div class="flex items-stretch gap-3">
-			<div class={ "w-1 shrink-0 rounded-full bg-foreground " + opacity } aria-hidden="true"></div>
+			<div class={ "w-1.5 shrink-0 rounded-full", barClass } aria-hidden="true"></div>
 			<div class="py-1">
 				<span class="text-sm text-muted-foreground">{ name }</span>
 				<p>{ content }</p>

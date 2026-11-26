@@ -29,12 +29,17 @@ func namedTrigger(trigger templ.Attributes, name string) templ.Attributes {
 	return trigger
 }
 
+// The pictures lie on the color of the perfume and carry no buttons.
 templ photoGallery(item perfume.Perfume) {
-	if len(item.Photos) > 0 {
-		<div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-			for _, photo := range item.Photos {
-				<img src={ photoURL(photo) } alt={ item.Name } class={ "aspect-3/4 max-h-[60svh] shrink-0 snap-center rounded-xl bg-muted object-contain " + slideWidth(len(item.Photos)) }/>
-			}
+	if len(item.Photos) == 0 {
+		@colorField(item, fullPhoto, "mx-auto aspect-3/4 max-h-[45svh] w-full rounded-xl lg:max-h-[calc(100svh-3rem)]")
+	} else {
+		<div class={ "rounded-xl p-4 lg:p-8", fieldClass(mainDirection(item)) }>
+			<div class="flex snap-x snap-mandatory gap-3 overflow-x-auto">
+				for _, photo := range item.Photos {
+					<img src={ photoURL(photo) } alt={ item.Name } class={ "aspect-3/4 max-h-[55svh] shrink-0 snap-center object-contain lg:max-h-[calc(100svh-7rem)]", slideWidth(len(item.Photos)) }/>
+				}
+			</div>
 		</div>
 	}
 }

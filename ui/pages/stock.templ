@@ -18,14 +18,14 @@ templ stock(item perfume.Perfume) {
 	<section class="space-y-3">
 		@sectionTitle("Bestand")
 		<p>{ stockText(item) }</p>
-		<form method="post" action={ "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/fill-level" } class="flex flex-wrap gap-2" aria-label="Füllstand ändern">
+		<form method="post" action={ "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/fill-level" } class="flex max-w-md divide-x divide-input rounded-lg border border-input" aria-label="Füllstand ändern">
 			for _, level := range perfume.FillLevels() {
 				<button
 					type="submit"
 					name="fill_level"
 					value={ string(level) }
 					aria-pressed={ strconv.FormatBool(item.FillLevel == level) }
-					class="min-h-11 rounded-lg border border-input px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+					class="min-h-11 flex-1 px-2 text-sm first:rounded-l-md last:rounded-r-md aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
 				>
 					{ level.Label() }
 				</button>

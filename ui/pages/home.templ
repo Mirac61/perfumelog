@@ -161,7 +161,7 @@ templ bestSuggestion(suggestion recommend.Suggestion) {
 				<p class="text-muted-foreground">{ suggestion.Perfume.Brand }</p>
 			</div>
 			if len(suggestion.Perfume.Notes) > 0 {
-				@scentTrail(suggestion.Perfume.Notes)
+				@scentTrail(suggestion.Perfume)
 			}
 			<p class="font-semibold">{ reasonsText(suggestion.Reasons) }</p>
 		</div>

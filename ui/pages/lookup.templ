@@ -73,10 +73,10 @@ templ lookupHits(data LookupData) {
 	if len(data.Hits) == 0 {
 		<p role="status">Keine Treffer bei { data.Searched.Label() }. Such anders oder trag das Parfüm unten selbst ein.</p>
 	} else {
-		<ul class="divide-y rounded-xl border bg-card" aria-label="Treffer">
+		<ul class="divide-y border-y" aria-label="Treffer">
 			for _, hit := range data.Hits {
 				<li>
-					<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block min-h-11 space-y-0.5 p-3">
+					<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block min-h-11 space-y-0.5 py-3">
 						<span class="block font-semibold">{ hit.Candidate.Name }</span>
 						<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
 						if hit.Owned {
