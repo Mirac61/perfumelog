@@ -1,0 +1,41 @@
+package pages
+
+import (
+	"perfumelog/ui/assets"
+	"perfumelog/ui/layouts"
+)
+
+templ Credits(credits []assets.NoteCredit) {
+	@layouts.App("Bildnachweis · PerfumeLog", "Herkunft und Lizenzen der Notenbilder.", layouts.SectionNone) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-4">
+			@backLink("/collection", "Zur Inventur")
+			<header class="space-y-2">
+				<h1 class="font-heading text-[28px] leading-tight font-semibold">Bildnachweis</h1>
+				<p class="text-muted-foreground">Die Notenbilder stammen von Wikimedia Commons. Die bearbeiteten Fassungen stehen unter der jeweils genannten Lizenz.</p>
+			</header>
+			if len(credits) == 0 {
+				<p>Noch keine Notenbilder.</p>
+			} else {
+				<ul class="divide-y border-y">
+					for _, credit := range credits {
+						<li class="flex gap-3 py-3">
+							<img src={ "/assets/notes/" + credit.Slug + ".jpg" } alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0 rounded-full object-cover"/>
+							<div class="min-w-0 break-words">
+								<p class="font-semibold">{ credit.Title }</p>
+								<p class="text-sm text-muted-foreground">{ credit.Author } · { credit.Changes }</p>
+								<p class="flex flex-wrap gap-x-5 text-sm">
+									if credit.LicenseURL != "" {
+										<a href={ credit.LicenseURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">{ credit.License }</a>
+									} else {
+										<span class="inline-flex min-h-11 items-center">{ credit.License }</span>
+									}
+									<a href={ credit.SourceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Quelle</a>
+								</p>
+							</div>
+						</li>
+					}
+				</ul>
+			}
+		</main>
+	}
+}

@@ -104,6 +104,7 @@ func (s *Server) routes() http.Handler {
 		r.Use(s.authentication())
 		r.Get("/", s.home)
 		r.Get("/collection", s.collection)
+		r.Get("/credits", s.credits)
 
 		r.Get("/perfumes/new", s.perfumeForm)
 		r.Post("/perfumes", s.perfumeCreate)

@@ -1,0 +1,37 @@
+package pages
+
+import (
+	"io/fs"
+	"unicode"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/assets"
+)
+
+func noteImagePath(files fs.FS, name string) (string, bool) {
+	slug, known := perfume.NoteImageSlug(name)
+	if !known {
+		return "", false
+	}
+	file := "notes/" + slug + ".jpg"
+	if _, err := fs.Stat(files, file); err != nil {
+		return "", false
+	}
+	return "/assets/" + file, true
+}
+
+func firstLetter(name string) string {
+	for _, letter := range name {
+		return string(unicode.ToUpper(letter))
+	}
+	return ""
+}
+
+// The picture is decoration: the name always stands next to it as text.
+templ notePicture(name string) {
+	if path, found := noteImagePath(assets.Files, name); found {
+		<img src={ path } alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0 rounded-full object-cover"/>
+	} else {
+		<span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground" aria-hidden="true">{ firstLetter(name) }</span>
+	}
+}

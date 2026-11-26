@@ -1,0 +1,55 @@
+package perfume
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestNoteImageSlug(t *testing.T) {
+	cases := []struct {
+		name  string
+		slug  string
+		known bool
+	}{
+		{name: "  bergamot ", slug: "bergamot", known: true},
+		{name: "Bergamotte", slug: "bergamot", known: true},
+		{name: "BERGAMOT", slug: "bergamot", known: true},
+		{name: "Rosmarin", slug: "rosemary", known: true},
+		{name: "Pink Pepper", slug: "pink-pepper", known: true},
+		{name: "schwarzer   pfeffer", slug: "black-pepper", known: true},
+		{name: "Tonkabohne", slug: "tonka", known: true},
+		{name: "ORANGENBLÜTE", slug: "orange-blossom", known: true},
+		{name: "Rosenholz"},
+		{name: ""},
+		{name: "Fantasienote"},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			slug, known := NoteImageSlug(testCase.name)
+			if slug != testCase.slug || known != testCase.known {
+				t.Errorf("got %q (%v), want %q (%v)", slug, known, testCase.slug, testCase.known)
+			}
+		})
+	}
+}
+
+func TestNoAliasAndNoSlugIsListedTwice(t *testing.T) {
+	seen := map[string]string{}
+	for _, image := range noteImages {
+		for _, alias := range image.aliases {
+			key := normalizeNoteName(alias)
+			if other, taken := seen[key]; taken {
+				t.Errorf("got alias %q for %q and %q, want it once", alias, other, image.slug)
+			}
+			seen[key] = image.slug
+		}
+	}
+
+	slugs := NoteImageSlugs()
+	sorted := slices.Clone(slugs)
+	slices.Sort(sorted)
+	if unique := slices.Compact(sorted); len(unique) != len(slugs) {
+		t.Errorf("got %d different slugs, want %d", len(unique), len(slugs))
+	}
+}

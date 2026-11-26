@@ -1,19 +1,15 @@
 package pages
 
-import (
-	"strings"
+import "perfumelog/internal/perfume"
 
-	"perfumelog/internal/perfume"
-)
-
-func notesOfLayer(notes []perfume.Note, layer perfume.Layer) string {
+func notesOfLayer(notes []perfume.Note, layer perfume.Layer) []string {
 	var names []string
 	for _, note := range notes {
 		if note.Layer == layer {
 			names = append(names, note.Name)
 		}
 	}
-	return strings.Join(names, ", ")
+	return names
 }
 
 templ scentTrail(item perfume.Perfume) {
@@ -26,13 +22,20 @@ templ scentTrail(item perfume.Perfume) {
 	</div>
 }
 
-templ trailLayer(name string, content string, barClass string) {
-	if content != "" {
+templ trailLayer(layerName string, noteNames []string, barClass string) {
+	if len(noteNames) > 0 {
 		<div class="flex items-stretch gap-3">
 			<div class={ "w-1.5 shrink-0 rounded-full", barClass } aria-hidden="true"></div>
-			<div class="py-1">
-				<span class="text-sm text-muted-foreground">{ name }</span>
-				<p>{ content }</p>
+			<div class="min-w-0 space-y-1 py-1">
+				<span class="text-sm text-muted-foreground">{ layerName }</span>
+				<ul class="flex flex-wrap gap-x-4 gap-y-2" aria-label={ layerName }>
+					for _, name := range noteNames {
+						<li class="flex min-w-0 items-center gap-2">
+							@notePicture(name)
+							<span class="min-w-0 break-words">{ name }</span>
+						</li>
+					}
+				</ul>
 			</div>
 		</div>
 	}
