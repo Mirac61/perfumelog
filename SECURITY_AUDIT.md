@@ -42,7 +42,7 @@ Pi (ufw, systemd, Rechte der Override-Datei), Fragella mit echtem Key
 
 | # | Schwere | Kategorie | Ort | Problem | Angriff | Fix |
 |---|---------|-----------|-----|---------|---------|-----|
-| 8 | Niedrig | Informationsabfluss | `ui/assets/assets.go` | Go-Dateien des Asset-Ordners ohne Login unter `/assets` abrufbar (keine Geheimnisse darin) | `/assets/assets.go` aufrufen | behoben: nur `css`, `fonts`, `js`, `notes` eingebettet |
+| 8 | Niedrig | Informationsabfluss | `ui/assets/assets.go` | Go-Dateien des Asset-Ordners ohne Login unter `/assets` abrufbar (keine Geheimnisse darin) | `/assets/assets.go` aufrufen | behoben im gebauten Programm: nur `css`, `fonts`, `js`, `notes` eingebettet. Im Entwicklungsmodus kommt der Ordner weiter von der Platte (nur Loopback) |
 
 Geprüft ohne Befund:
 
