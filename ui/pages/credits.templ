@@ -25,11 +25,11 @@ templ Credits(credits []assets.NoteCredit) {
 								<p class="text-sm text-muted-foreground">{ credit.Author } · { credit.Changes }</p>
 								<p class="flex flex-wrap gap-x-5 text-sm">
 									if credit.LicenseURL != "" {
-										<a href={ credit.LicenseURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">{ credit.License }</a>
+										<a href={ credit.LicenseURL } class="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4" rel="noopener noreferrer">{ credit.License }</a>
 									} else {
 										<span class="inline-flex min-h-11 items-center">{ credit.License }</span>
 									}
-									<a href={ credit.SourceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Quelle</a>
+									<a href={ credit.SourceURL } class="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4" rel="noopener noreferrer">Quelle</a>
 								</p>
 							</div>
 						</li>
