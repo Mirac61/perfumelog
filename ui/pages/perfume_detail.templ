@@ -67,7 +67,7 @@ templ PerfumeDetail(data PerfumeDetailData) {
 							@sectionTitle("Passt zu")
 							<div class="flex flex-wrap gap-2">
 								for _, text := range labels {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary}) {
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "h-6 text-sm"}) {
 										{ text }
 									}
 								}
@@ -144,7 +144,7 @@ templ directionBadges(directions []perfume.Direction) {
 		<ul class="flex flex-wrap gap-2" aria-label="Duftrichtungen">
 			for _, direction := range directions {
 				<li>
-					@badge.Badge(badge.Props{Variant: badge.VariantOutline}) {
+					@badge.Badge(badge.Props{Variant: badge.VariantOutline, Class: "h-6 text-sm"}) {
 						@directionDot(direction)
 						{ direction.Label() }
 					}

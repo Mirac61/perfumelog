@@ -37,3 +37,23 @@ Argon2id, Dummy-Hash, Sitzungs-Token (nur Hash gespeichert, Ablauf getestet), Co
 
 ## Nicht geprüft
 Pi (ufw, systemd, Rechte der Override-Datei), Fragella mit echtem Key
+
+## Nachtrag 27.11.2026: Design v2
+
+| # | Schwere | Kategorie | Ort | Problem | Angriff | Fix |
+|---|---------|-----------|-----|---------|---------|-----|
+| 8 | Niedrig | Informationsabfluss | `ui/assets/assets.go` | Go-Dateien des Asset-Ordners ohne Login unter `/assets` abrufbar (keine Geheimnisse darin) | `/assets/assets.go` aufrufen | behoben: nur `css`, `fonts`, `js`, `notes` eingebettet |
+
+Geprüft ohne Befund:
+
+| Neu | Prüfung |
+|---|---|
+| `GET /credits` | hinter dem Login (Test), Inhalt fest im Programm, Links maskiert templ |
+| `POST /perfumes/{id}/scales` | an `user_id` gebunden, fremdes Konto 404, nur 0 bis 5, fehlendes Feld 400 und löscht nichts (Tests), 64-KB-Grenze, CSRF und POST-Limit gelten |
+| `main_direction` | nur Werte der Liste, sonst 400 (Test), ohne `CHECK` in der Datenbank wie die Richtungs-Tags |
+| `dupe_of_name`, `dupe_of_brand` | auf 200 Zeichen gekürzt (Test für den Namen), SQL mit Platzhaltern, Ausgabe über templ |
+| Dupe-Links und Vorschläge | nur aus der eigenen Sammlung, zweites Konto taucht nicht auf (Tests) |
+| Notenfotos | neu kodiert ohne Metadaten, ohne Login abrufbar, enthalten nichts Persönliches |
+| `level-slider.js` | schreibt nur über `textContent`, Wörter kommen aus dem Programm, CSP unverändert |
+
+Nicht geprüft: unverändert Pi und Fragella.
