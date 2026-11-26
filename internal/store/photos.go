@@ -9,7 +9,8 @@ import (
 
 func (s *PerfumeStore) photos(ctx context.Context, perfumeID int64) ([]perfume.Photo, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, perfume_id, file_name, origin, position, created_at FROM photos WHERE perfume_id = ? ORDER BY position`, perfumeID)
+		`SELECT id, perfume_id, file_name, origin, position, created_at FROM photos WHERE perfume_id = ?
+		ORDER BY origin = 'source', position`, perfumeID)
 	if err != nil {
 		return nil, err
 	}

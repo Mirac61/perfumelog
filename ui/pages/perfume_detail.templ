@@ -10,10 +10,23 @@ import (
 	"perfumelog/ui/layouts"
 )
 
-templ PerfumeDetail(item perfume.Perfume) {
-	@layouts.Base(item.Name+" · "+item.Brand, "Details zu einem Parfüm.") {
-		<main class="mx-auto max-w-xl space-y-8 px-6 pb-24 pt-4">
-			@backLink("/", "Zur Sammlung")
+type PerfumeDetailData struct {
+	Perfume    perfume.Perfume
+	JustSaved  bool
+	PhotoError string
+}
+
+templ PerfumeDetail(data PerfumeDetailData) {
+	{{ item := data.Perfume }}
+	@layouts.App(item.Name+" · "+item.Brand, "Details zu einem Parfüm.", layouts.SectionNone) {
+		<main class="mx-auto max-w-xl space-y-8 px-6 pb-28 pt-4">
+			@backLink("/collection", "Zur Inventur")
+			if data.JustSaved {
+				@savedNotice()
+			}
+			if data.PhotoError != "" {
+				@photoProblem(data.PhotoError)
+			}
 			@photoGallery(item)
 			<header class="space-y-3">
 				<div class="space-y-1">
@@ -59,16 +72,18 @@ templ PerfumeDetail(item perfume.Perfume) {
 					@likingDots(*item.Liking)
 				</section>
 			}
+			@stock(item)
 			if item.PersonalNote != "" {
 				<section class="space-y-3">
 					@sectionTitle("Notiz")
 					<p class="whitespace-pre-wrap">{ item.PersonalNote }</p>
 				</section>
 			}
+			@researchLinks(item)
 			if item.ReferenceURL != "" {
 				<a href={ item.ReferenceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Link öffnen</a>
 			}
-			@photoManagement(item)
+			@photoManagement(item, data.PhotoError != "")
 			<div class="flex flex-wrap gap-2">
 				@button.Button(button.Props{Href: "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/edit", Variant: button.VariantOutline, Class: "border-input"}) {
 					Parfüm ändern
@@ -77,6 +92,24 @@ templ PerfumeDetail(item perfume.Perfume) {
 			</div>
 		</main>
 	}
+}
+
+templ savedNotice() {
+	<div class="space-y-3 rounded-xl border bg-card p-4" role="status">
+		<p class="font-semibold">Gespeichert.</p>
+		<div class="flex flex-wrap gap-2">
+			@button.Button(button.Props{Href: "/perfumes/new"}) {
+				Nächstes hinzufügen
+			}
+		</div>
+	</div>
+}
+
+templ photoProblem(message string) {
+	<div class="space-y-2 rounded-xl border border-destructive bg-card p-4" role="alert">
+		<p class="text-destructive">{ message }</p>
+		<a href="#photos" class="inline-flex min-h-11 items-center underline underline-offset-4">Zu den Fotos</a>
+	</div>
 }
 
 templ sectionTitle(title string) {

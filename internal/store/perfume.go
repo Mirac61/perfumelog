@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"perfumelog/internal/perfume"
+	"time"
 )
 
 var ErrNotFound = errors.New("store: nicht gefunden")
@@ -103,15 +104,19 @@ func (s *PerfumeStore) List(ctx context.Context, userID int64) ([]perfume.Perfum
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	if err := s.addTileDetails(ctx, perfumes); err != nil {
+	if err := s.addDetails(ctx, perfumes); err != nil {
 		return nil, err
 	}
 	return perfumes, nil
 }
 
-// shortcut: zwei Abfragen je Parfüm, bei ein paar hundert Parfüms zu einer je Tabelle zusammenfassen.
-func (s *PerfumeStore) addTileDetails(ctx context.Context, perfumes []perfume.Perfume) error {
+// shortcut: drei Abfragen je Parfüm, bei ein paar hundert Parfüms zu einer je Tabelle zusammenfassen.
+func (s *PerfumeStore) addDetails(ctx context.Context, perfumes []perfume.Perfume) error {
 	for i := range perfumes {
+		notes, err := s.notes(ctx, perfumes[i].ID)
+		if err != nil {
+			return fmt.Errorf("list notes: %w", err)
+		}
 		tags, err := s.tags(ctx, perfumes[i].ID)
 		if err != nil {
 			return fmt.Errorf("list tags: %w", err)
@@ -120,6 +125,7 @@ func (s *PerfumeStore) addTileDetails(ctx context.Context, perfumes []perfume.Pe
 		if err != nil {
 			return fmt.Errorf("list photos: %w", err)
 		}
+		perfumes[i].Notes = notes
 		perfumes[i].Tags = tags
 		perfumes[i].Photos = photos
 	}
@@ -162,6 +168,19 @@ func (s *PerfumeStore) Update(ctx context.Context, userID int64, p perfume.Perfu
 		return err
 	}
 	return tx.Commit()
+}
+
+func (s *PerfumeStore) SetFillLevel(ctx context.Context, userID, perfumeID int64, level perfume.FillLevel, now time.Time) error {
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE perfumes SET fill_level = ?, updated_at = ? WHERE id = ? AND user_id = ?`,
+		level, formatTime(now), perfumeID, userID)
+	if err != nil {
+		return fmt.Errorf("set fill level: %w", err)
+	}
+	if affected, err := res.RowsAffected(); err == nil && affected == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (s *PerfumeStore) Delete(ctx context.Context, userID, perfumeID int64) error {

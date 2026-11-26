@@ -33,32 +33,32 @@
     },
     {
       "id": "7",
-      "title": "Phase 4: Parfüm pflegen und Fotos",
+      "title": "Phase 4: Parfüm pflegen und Fotos (gebaut; fehlt: Test mit einem echten Handyfoto durch den Nutzer)",
       "status": "IN_PROGRESS"
     },
     {
       "id": "8",
       "title": "Phase 5: Inventur",
-      "status": "TODO"
+      "status": "DONE"
     },
     {
       "id": "9",
-      "title": "Phase 6: Duftdaten (Fragella, Scento)",
-      "status": "TODO"
+      "title": "Phase 6: Duftdaten (Scento echt erprobt; Fragella nur nach Doku, kein Key)",
+      "status": "DONE"
     },
     {
       "id": "10",
-      "title": "Phase 7: Was trage ich?",
-      "status": "TODO"
+      "title": "Phase 7: Was trage ich? mit unterer Navigation",
+      "status": "DONE"
     },
     {
       "id": "11",
-      "title": "Phase 8: Security- und UX-Prüfung, README",
-      "status": "TODO"
+      "title": "Phase 8: Security-Befunde behoben (SECURITY_AUDIT.md), Fehlerseiten; README fehlt",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "12",
-      "title": "Design-Überarbeitung: Schritte 1 bis 3, Fotokacheln, Dev ohne Login und echte Testfotos (nur in temporären Testdaten) fertig. Offen: Handyfotos im Browser verkleinern (architektur.md 6), Formular mit antippbaren Bewertungen",
+      "title": "Neues Design: Nutzer findet es langweilig/typisch AI, Duftfarben nicht integriert, zu viele Kästen, Laptop-Layout fehlt. Richtung vorschlagen und Zustimmung abwarten",
       "status": "IN_PROGRESS"
     }
   ]

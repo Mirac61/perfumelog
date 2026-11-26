@@ -24,8 +24,3 @@ func renderPage(w http.ResponseWriter, r *http.Request, component templ.Componen
 		slog.Error("Antwort schreiben fehlgeschlagen", "error", err)
 	}
 }
-
-func (s *Server) internalError(w http.ResponseWriter, err error) {
-	slog.Error("Interner Fehler", "error", err)
-	http.Error(w, "Interner Fehler", http.StatusInternalServerError)
-}

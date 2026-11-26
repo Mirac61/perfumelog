@@ -1,0 +1,139 @@
+package web
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"perfumelog/internal/perfume"
+	"perfumelog/internal/source"
+	"perfumelog/internal/source/fragella"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Hits stay in memory this long, so choosing one or repeating a search costs no request.
+const hitLifetime = 10 * time.Minute
+
+const (
+	noticeQuota        = "Das Fragella-Kontingent ist leer. Die Treffer kommen von Scento."
+	noticeFragellaDown = "Fragella ist gerade nicht erreichbar. Die Treffer kommen von Scento."
+)
+
+type lookup struct {
+	fragella *fragella.Client // nil without an API key
+	scento   source.Source
+
+	mu     sync.Mutex
+	recent []search
+	lastID int
+}
+
+type search struct {
+	id      int
+	userID  int64
+	origin  perfume.Source
+	query   string
+	hits    []source.Candidate
+	expires time.Time
+}
+
+func newLookup(fragellaClient *fragella.Client, scentoClient source.Source) *lookup {
+	return &lookup{fragella: fragellaClient, scento: scentoClient}
+}
+
+// find asks Fragella first and falls back to Scento. The notice explains a fallback.
+func (l *lookup) find(ctx context.Context, userID int64, query string, wantScento bool) (search, string, error) {
+	if l.fragella == nil || wantScento {
+		found, err := l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
+		return found, "", err
+	}
+
+	found, err := l.ask(ctx, userID, query, perfume.SourceFragella, l.fragella)
+	if err == nil {
+		return found, "", nil
+	}
+	slog.Warn("fragella search failed", "error", err)
+
+	notice := noticeFragellaDown
+	if errors.Is(err, source.ErrQuota) {
+		notice = noticeQuota
+	}
+	found, err = l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
+	return found, notice, err
+}
+
+func (l *lookup) ask(ctx context.Context, userID int64, query string, origin perfume.Source, from source.Source) (search, error) {
+	key := strings.ToLower(query)
+	if earlier, found := l.earlier(func(s search) bool {
+		return s.userID == userID && s.origin == origin && s.query == key
+	}); found {
+		return earlier, nil
+	}
+
+	hits, err := from.Search(ctx, query)
+	if err != nil {
+		return search{origin: origin}, fmt.Errorf("lookup: %w", err)
+	}
+	return l.keep(search{userID: userID, origin: origin, query: key, hits: hits}), nil
+}
+
+func (l *lookup) earlier(matches func(search) bool) (search, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	for _, kept := range l.recent {
+		if matches(kept) && time.Now().Before(kept.expires) {
+			return kept, true
+		}
+	}
+	return search{}, false
+}
+
+func (l *lookup) keep(found search) search {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	now := time.Now()
+	l.recent = slices.DeleteFunc(l.recent, func(kept search) bool { return now.After(kept.expires) })
+
+	l.lastID++
+	found.id = l.lastID
+	found.expires = now.Add(hitLifetime)
+	l.recent = append(l.recent, found)
+	return found
+}
+
+// resultID names one hit in an address: search number and position.
+func (s search) resultID(position int) string {
+	return strconv.Itoa(s.id) + "-" + strconv.Itoa(position)
+}
+
+// chosen returns the hit behind a result ID, but only to the account that searched.
+func (l *lookup) chosen(userID int64, resultID string) (source.Candidate, bool) {
+	searchPart, positionPart, _ := strings.Cut(resultID, "-")
+	searchID, searchErr := strconv.Atoi(searchPart)
+	position, positionErr := strconv.Atoi(positionPart)
+	if searchErr != nil || positionErr != nil {
+		return source.Candidate{}, false
+	}
+
+	found, ok := l.earlier(func(s search) bool { return s.id == searchID && s.userID == userID })
+	if !ok || position < 0 || position >= len(found.hits) {
+		return source.Candidate{}, false
+	}
+	return found.hits[position], true
+}
+
+func (l *lookup) details(ctx context.Context, candidate source.Candidate) (perfume.Draft, error) {
+	if candidate.Reference == "" {
+		return perfume.Draft{}, source.ErrNoDetails
+	}
+	if candidate.Source == perfume.SourceFragella {
+		return l.fragella.Details(ctx, candidate.Reference)
+	}
+	return l.scento.Details(ctx, candidate.Reference)
+}

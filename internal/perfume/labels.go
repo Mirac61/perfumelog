@@ -122,6 +122,18 @@ func (l Layer) Label() string {
 	return ""
 }
 
+func (s Source) Label() string {
+	switch s {
+	case SourceFragella:
+		return "Fragella"
+	case SourceScento:
+		return "Scento"
+	case SourceManual:
+		return "Handeingabe"
+	}
+	return ""
+}
+
 func SillageLabel(level int) string {
 	switch level {
 	case 1:
@@ -184,6 +196,10 @@ func Daytimes() []Daytime {
 
 func Occasions() []Occasion {
 	return []Occasion{OccasionWork, OccasionDaily, OccasionDate, OccasionGoingOut, OccasionSport, OccasionFestive}
+}
+
+func Sources() []Source {
+	return []Source{SourceManual, SourceFragella, SourceScento}
 }
 
 func Layers() []Layer {

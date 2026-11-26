@@ -22,6 +22,7 @@ func TestListLoadsWhatTilesShow(t *testing.T) {
 			BottleKind: perfume.BottleKindBottle,
 			FillLevel:  perfume.FillLevelFull,
 			Source:     perfume.SourceManual,
+			Notes:      []perfume.Note{{Layer: perfume.LayerTop, Name: name + "note"}},
 			Tags:       []perfume.Tag{{Kind: perfume.TagKindDirection, Value: string(direction)}},
 		})
 		if err != nil {
@@ -55,13 +56,20 @@ func TestListLoadsWhatTilesShow(t *testing.T) {
 
 	for i, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			got := listed[i]
-			if len(got.Tags) != 1 || got.Tags[0].Value != string(testCase.direction) {
-				t.Errorf("got tags %v, want %s", got.Tags, testCase.direction)
-			}
-			if len(got.Photos) != 1 || got.Photos[0].FileName != testCase.fileName {
-				t.Errorf("got photos %v, want %s", got.Photos, testCase.fileName)
-			}
+			assertDetails(t, listed[i], testCase.name+"note", testCase.direction, testCase.fileName)
 		})
+	}
+}
+
+func assertDetails(t *testing.T, got perfume.Perfume, note string, direction perfume.Direction, fileName string) {
+	t.Helper()
+	if len(got.Notes) != 1 || got.Notes[0].Name != note {
+		t.Errorf("got notes %v, want %s", got.Notes, note)
+	}
+	if len(got.Tags) != 1 || got.Tags[0].Value != string(direction) {
+		t.Errorf("got tags %v, want %s", got.Tags, direction)
+	}
+	if len(got.Photos) != 1 || got.Photos[0].FileName != fileName {
+		t.Errorf("got photos %v, want %s", got.Photos, fileName)
 	}
 }

@@ -10,11 +10,12 @@ templ Base(title, description string) {
 	<html lang="de">
 		<head>
 			<meta charset="utf-8"/>
-			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 			<title>{ title }</title>
 			<meta name="description" content={ description }/>
 			<link rel="stylesheet" href="/assets/css/output.css"/>
 			@components.Scripts()
+			<script defer src="/assets/js/photo-resize.js"></script>
 		</head>
 		<body class="min-h-svh bg-background text-foreground font-sans antialiased">
 			{ children... }

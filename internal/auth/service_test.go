@@ -191,3 +191,23 @@ func TestCreateConcurrent(t *testing.T) {
 
 // maxTestPassword liegt knapp über der erlaubten Höchstlänge.
 const maxTestPassword = 128
+
+func TestExpiredSessionIsRejected(t *testing.T) {
+	service := newTestService(t)
+	ctx := context.Background()
+	if _, err := service.Register(ctx, "test@example.com", "ein langes passwort"); err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	token, err := service.Login(ctx, "test@example.com", "ein langes passwort")
+	if err != nil {
+		t.Fatalf("login: %v", err)
+	}
+
+	if err := service.Extend(ctx, token, time.Now().UTC().Add(-time.Minute)); err != nil {
+		t.Fatalf("expire: %v", err)
+	}
+
+	if _, err := service.Validate(ctx, token); !errors.Is(err, auth.ErrNoSession) {
+		t.Errorf("got error %v, want ErrNoSession", err)
+	}
+}

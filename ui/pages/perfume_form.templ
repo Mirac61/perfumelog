@@ -37,6 +37,11 @@ type PerfumeFormData struct {
 	PersonalNote    string
 	ReferenceURL    string
 	Error           string
+
+	Source          perfume.Source
+	SourceReference string
+	ImageURL        string
+	Lookup          LookupData
 }
 
 func (d PerfumeFormData) title() string {
@@ -53,16 +58,23 @@ func (d PerfumeFormData) action() string {
 	return "/perfumes/" + strconv.FormatInt(d.ID, 10)
 }
 
+func (d PerfumeFormData) section() layouts.Section {
+	if d.ID == 0 {
+		return layouts.SectionAdd
+	}
+	return layouts.SectionNone
+}
+
 func (d PerfumeFormData) backHref() string {
 	if d.ID == 0 {
-		return "/"
+		return "/collection"
 	}
 	return d.action()
 }
 
 func (d PerfumeFormData) backLabel() string {
 	if d.ID == 0 {
-		return "Zur Sammlung"
+		return "Zur Inventur"
 	}
 	return "Zum Parfüm"
 }
@@ -76,11 +88,9 @@ func contains[T comparable](values []T, wanted T) bool {
 	return false
 }
 
-func emptyScaleLabel(int) string { return "" }
-
 templ PerfumeForm(data PerfumeFormData) {
-	@layouts.Base(data.title(), "Trage ein Parfüm in deine Sammlung ein.") {
-		<main class="mx-auto max-w-xl space-y-6 px-6 pb-24 pt-4">
+	@layouts.App(data.title(), "Trage ein Parfüm in deine Sammlung ein.", data.section()) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-4">
 			@backLink(data.backHref(), data.backLabel())
 			<header class="space-y-2">
 				<h1 class="font-heading text-[28px] leading-tight font-semibold">{ data.title() }</h1>
@@ -89,7 +99,11 @@ templ PerfumeForm(data PerfumeFormData) {
 			if data.Error != "" {
 				<p class="text-destructive text-sm" role="alert">{ data.Error }</p>
 			}
+			if data.ID == 0 {
+				@lookupSection(data.Lookup)
+			}
 			<form method="post" action={ data.action() } class="space-y-6">
+				@sourceFields(data)
 				<section class="space-y-4">
 					<div class="space-y-1.5">
 						@label.Label(label.Props{For: "name"}) {
@@ -229,15 +243,14 @@ templ PerfumeForm(data PerfumeFormData) {
 				</section>
 				<section class="space-y-4">
 					<h2 class="font-heading text-xl font-semibold">Sillage und Haltbarkeit</h2>
-					<div class="grid grid-cols-2 gap-4">
-						@scaleField("listed_sillage", "Sillage (angegeben)", data.ListedSillage, perfume.SillageLabel)
-						@scaleField("own_sillage", "Sillage (bei mir)", data.OwnSillage, perfume.SillageLabel)
-						@scaleField("listed_longevity", "Haltbarkeit (angegeben)", data.ListedLongevity, perfume.LongevityLabel)
-						@scaleField("own_longevity", "Haltbarkeit (bei mir)", data.OwnLongevity, perfume.LongevityLabel)
-					</div>
-					<div class="max-w-40 space-y-1.5">
-						@scaleField("liking", "Gefallen", data.Liking, emptyScaleLabel)
-					</div>
+					@ratingChips("listed_sillage", "Sillage, angegeben", data.ListedSillage, perfume.SillageLabel)
+					@ratingChips("own_sillage", "Sillage, bei mir", data.OwnSillage, perfume.SillageLabel)
+					@ratingChips("listed_longevity", "Haltbarkeit, angegeben", data.ListedLongevity, perfume.LongevityLabel)
+					@ratingChips("own_longevity", "Haltbarkeit, bei mir", data.OwnLongevity, perfume.LongevityLabel)
+				</section>
+				<section class="space-y-3">
+					<h2 class="font-heading text-xl font-semibold">Gefallen</h2>
+					@ratingChips("liking", "1 wenig, 5 sehr", data.Liking, strconv.Itoa)
 				</section>
 				<section class="space-y-4">
 					<div class="space-y-1.5">
@@ -261,25 +274,4 @@ templ PerfumeForm(data PerfumeFormData) {
 			</form>
 		</main>
 	}
-}
-
-templ scaleField(name string, title string, selected string, labelFunc func(int) string) {
-	<div class="space-y-1.5">
-		@label.Label(label.Props{For: name}) {
-			{ title }
-		}
-		@nativeselect.NativeSelect(nativeselect.Props{ID: name, Name: name, Class: "w-full"}) {
-			@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: selected == ""}) {
-				noch offen
-			}
-			for i := 1; i <= 5; i++ {
-				@nativeselect.Option(nativeselect.OptionProps{Value: strconv.Itoa(i), Selected: selected == strconv.Itoa(i)}) {
-					{ strconv.Itoa(i) }
-					if labelFunc(i) != "" {
-						· { labelFunc(i) }
-					}
-				}
-			}
-		}
-	</div>
 }

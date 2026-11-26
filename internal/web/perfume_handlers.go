@@ -2,8 +2,10 @@ package web
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"perfumelog/internal/auth"
+	"perfumelog/internal/perfume"
 	"perfumelog/internal/store"
 	"perfumelog/ui/pages"
 	"strconv"
@@ -12,13 +14,9 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func (s *Server) perfumeForm(w http.ResponseWriter, r *http.Request) {
-	renderPage(w, r, pages.PerfumeForm(pages.PerfumeFormData{}), http.StatusOK)
-}
-
 func (s *Server) perfumeCreate(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
-	form, err := parsePerfumeForm(r)
+	form, err := parsePerfumeForm(w, r)
 	if err != nil {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
@@ -36,62 +34,71 @@ func (s *Server) perfumeCreate(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().UTC()
 	p.CreatedAt = now
 	p.UpdatedAt = now
+	if p.Source != perfume.SourceManual {
+		p.SourceFetchedAt = now
+	}
 
 	id, err := s.perfumes.Create(r.Context(), userID, p)
 	if err != nil {
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, "/perfumes/"+strconv.FormatInt(id, 10), http.StatusSeeOther)
+	if p.Source == perfume.SourceFragella && form.ImageURL != "" && s.lookup.fragella != nil {
+		// The perfume is saved even without its picture.
+		if err := s.saveTitleImage(r.Context(), userID, id, form.ImageURL); err != nil {
+			slog.Warn("title image not saved", "error", err)
+		}
+	}
+	http.Redirect(w, r, perfumePath(id)+"?saved=1", http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
 }
 
 func (s *Server) perfumeDetail(w http.ResponseWriter, r *http.Request) {
-	userID, _ := auth.UserIDFrom(r.Context())
-	id, err := perfumeID(r)
-	if err != nil {
-		http.NotFound(w, r)
+	item, found := s.loadPerfume(w, r)
+	if !found {
 		return
 	}
-	p, err := s.perfumes.Get(r.Context(), userID, id)
-	if errors.Is(err, store.ErrNotFound) {
-		http.NotFound(w, r)
-		return
-	}
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	renderPage(w, r, pages.PerfumeDetail(p), http.StatusOK)
+	data := pages.PerfumeDetailData{Perfume: item, JustSaved: r.URL.Query().Get("saved") == "1"}
+	renderPage(w, r, pages.PerfumeDetail(data), http.StatusOK)
 }
 
 func (s *Server) perfumeEdit(w http.ResponseWriter, r *http.Request) {
+	item, found := s.loadPerfume(w, r)
+	if !found {
+		return
+	}
+	renderPage(w, r, pages.PerfumeForm(formFromPerfume(item)), http.StatusOK)
+}
+
+// loadPerfume reads the perfume named in the path. When it reports false, the response is already written.
+func (s *Server) loadPerfume(w http.ResponseWriter, r *http.Request) (perfume.Perfume, bool) {
 	userID, _ := auth.UserIDFrom(r.Context())
 	id, err := perfumeID(r)
 	if err != nil {
-		http.NotFound(w, r)
-		return
+		notFound(w, r)
+		return perfume.Perfume{}, false
 	}
-	p, err := s.perfumes.Get(r.Context(), userID, id)
+
+	item, err := s.perfumes.Get(r.Context(), userID, id)
 	if errors.Is(err, store.ErrNotFound) {
-		http.NotFound(w, r)
-		return
+		notFound(w, r)
+		return perfume.Perfume{}, false
 	}
 	if err != nil {
-		s.internalError(w, err)
-		return
+		s.internalError(w, r, err)
+		return perfume.Perfume{}, false
 	}
-	renderPage(w, r, pages.PerfumeForm(formFromPerfume(p)), http.StatusOK)
+	return item, true
 }
 
 func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
 	id, err := perfumeID(r)
 	if err != nil {
-		http.NotFound(w, r)
+		notFound(w, r)
 		return
 	}
 
-	form, err := parsePerfumeForm(r)
+	form, err := parsePerfumeForm(w, r)
 	if err != nil {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
@@ -111,42 +118,47 @@ func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 	p.UpdatedAt = time.Now().UTC()
 	if err := s.perfumes.Update(r.Context(), userID, p); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			http.NotFound(w, r)
+			notFound(w, r)
 			return
 		}
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, "/perfumes/"+strconv.FormatInt(id, 10), http.StatusSeeOther)
+	http.Redirect(w, r, perfumePath(id), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
 }
 
 func (s *Server) perfumeDelete(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
 	id, err := perfumeID(r)
 	if err != nil {
-		http.NotFound(w, r)
+		notFound(w, r)
 		return
 	}
 
-	// Vor dem Löschen die Fotodateien entfernen.
-	p, err := s.perfumes.Get(r.Context(), userID, id)
-	if err != nil && !errors.Is(err, store.ErrNotFound) {
-		s.internalError(w, err)
+	deleted, err := s.perfumes.Get(r.Context(), userID, id)
+	if errors.Is(err, store.ErrNotFound) {
+		notFound(w, r)
 		return
 	}
-	for _, photo := range p.Photos {
-		_ = s.photos.Remove(photo.FileName)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
 	}
-
 	if err := s.perfumes.Delete(r.Context(), userID, id); err != nil {
-		if errors.Is(err, store.ErrNotFound) {
-			http.NotFound(w, r)
-			return
-		}
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	// Files go last: a failed delete must not leave a perfume without its photos.
+	for _, photo := range deleted.Photos {
+		if err := s.photos.Remove(photo.FileName); err != nil {
+			slog.Error("remove photo file", "error", err)
+		}
+	}
+	http.Redirect(w, r, "/collection", http.StatusSeeOther)
+}
+
+func perfumePath(id int64) string {
+	return "/perfumes/" + strconv.FormatInt(id, 10)
 }
 
 func perfumeID(r *http.Request) (int64, error) {

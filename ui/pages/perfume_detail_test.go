@@ -14,8 +14,8 @@ func TestPerfumePagesLinkBack(t *testing.T) {
 		href  string
 		label string
 	}{
-		{name: "detail", html: render(t, PerfumeDetail(perfume.Perfume{ID: 7})), href: "/", label: "Zur Sammlung"},
-		{name: "new form", html: render(t, PerfumeForm(PerfumeFormData{})), href: "/", label: "Zur Sammlung"},
+		{name: "detail", html: render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{ID: 7}})), href: "/collection", label: "Zur Inventur"},
+		{name: "new form", html: render(t, PerfumeForm(PerfumeFormData{})), href: "/collection", label: "Zur Inventur"},
 		{name: "edit form", html: render(t, PerfumeForm(PerfumeFormData{ID: 7})), href: "/perfumes/7", label: "Zum Parfüm"},
 	}
 
@@ -30,12 +30,12 @@ func TestPerfumePagesLinkBack(t *testing.T) {
 }
 
 func TestPerfumeDetailShowsThePerfumeBeforePhotoUpload(t *testing.T) {
-	html := render(t, PerfumeDetail(perfume.Perfume{
+	html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{
 		ID:    7,
 		Name:  "Testduft",
 		Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}},
 		Tags:  []perfume.Tag{{Kind: perfume.TagKindDirection, Value: string(perfume.DirectionWoody)}},
-	}))
+	}}))
 
 	order := []string{"<h1", "holzig", "Bergamotte", "Sillage und Haltbarkeit", `enctype="multipart/form-data"`, "Parfüm löschen"}
 
@@ -50,7 +50,7 @@ func TestPerfumeDetailShowsThePerfumeBeforePhotoUpload(t *testing.T) {
 }
 
 func TestPerfumeDetailAsksBeforeDeletingAPhoto(t *testing.T) {
-	html := render(t, PerfumeDetail(perfume.Perfume{ID: 7, Photos: []perfume.Photo{{ID: 3}, {ID: 4}}}))
+	html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{ID: 7, Photos: []perfume.Photo{{ID: 3}, {ID: 4}}}}))
 
 	// One dialog per photo and one for the perfume itself.
 	if got := strings.Count(html, `data-slot="alert-dialog-trigger"`); got != 3 {
@@ -85,7 +85,7 @@ func TestPerfumeDetailOpensPhotoManagementWithoutPhotos(t *testing.T) {
 	openDetails := regexp.MustCompile(`<details[^>]*\sopen[\s>]`)
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, PerfumeDetail(perfume.Perfume{ID: 7, Photos: testCase.photos}))
+			html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{ID: 7, Photos: testCase.photos}}))
 			if got := openDetails.MatchString(html); got != testCase.wantOpen {
 				t.Errorf("got open %v, want %v", got, testCase.wantOpen)
 			}
@@ -94,7 +94,7 @@ func TestPerfumeDetailOpensPhotoManagementWithoutPhotos(t *testing.T) {
 }
 
 func TestPerfumeDetailNamesEachPhotoDeleteButton(t *testing.T) {
-	html := render(t, PerfumeDetail(perfume.Perfume{ID: 7, Photos: []perfume.Photo{{ID: 3}, {ID: 4}}}))
+	html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{ID: 7, Photos: []perfume.Photo{{ID: 3}, {ID: 4}}}}))
 
 	for _, label := range []string{"Foto 1 löschen", "Foto 2 löschen"} {
 		t.Run(label, func(t *testing.T) {

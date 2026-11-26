@@ -16,6 +16,8 @@ type Config struct {
 	CookieSecure bool
 	SetupToken   string
 	DevNoLogin   bool
+
+	FragellaAPIKey string // optional
 }
 
 func LoadConfig() (Config, error) {
@@ -40,6 +42,7 @@ func LoadConfig() (Config, error) {
 		return Config{}, errors.New("SETUP_TOKEN fehlt: Token für die erste Registrierung")
 	}
 
+	cfg.FragellaAPIKey = strings.TrimSpace(os.Getenv("FRAGELLA_API_KEY"))
 	cfg.CookieSecure = parseBool(os.Getenv("COOKIE_SECURE"))
 
 	cfg.DevNoLogin = parseBool(os.Getenv("DEV_NO_LOGIN"))

@@ -24,7 +24,7 @@ func clientIPKey(r *http.Request) (string, error) {
 
 // postLimit begrenzt alle POST-Anfragen je IP (60 pro Minute).
 func postLimit(next http.Handler) http.Handler {
-	limiter := httprate.LimitBy(60, time.Minute, clientIPKey)
+	limiter := limit(60, time.Minute, clientIPKey)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			next.ServeHTTP(w, r)
@@ -34,11 +34,12 @@ func postLimit(next http.Handler) http.Handler {
 	})
 }
 
-// pageViewLimit begrenzt Seitenaufrufe je IP (300 pro Minute), ohne /assets.
+// pageViewLimit begrenzt Seitenaufrufe je IP (300 pro Minute), ohne /assets und /photos.
 func pageViewLimit(next http.Handler) http.Handler {
-	limiter := httprate.LimitBy(300, time.Minute, clientIPKey)
+	limiter := limit(300, time.Minute, clientIPKey)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || strings.HasPrefix(r.URL.Path, "/assets/") {
+		isFile := strings.HasPrefix(r.URL.Path, "/assets/") || strings.HasPrefix(r.URL.Path, "/photos/")
+		if r.Method != http.MethodGet || isFile {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -48,16 +49,22 @@ func pageViewLimit(next http.Handler) http.Handler {
 
 // registerLimit begrenzt die Registrierung je IP (5 pro Stunde).
 func registerLimit(next http.Handler) http.Handler {
-	return httprate.LimitBy(5, time.Hour, clientIPKey)(next)
+	return limit(5, time.Hour, clientIPKey)(next)
 }
 
 // photoUploadLimit begrenzt Foto-Uploads je Konto (30 pro 10 Minuten).
-func photoUploadLimit(next http.Handler) http.Handler {
-	limiter := httprate.LimitBy(30, 10*time.Minute, func(r *http.Request) (string, error) {
-		userID, _ := auth.UserIDFrom(r.Context())
-		return "user:" + strconv.FormatInt(userID, 10), nil
-	})
-	return limiter(next)
+func photoUploadLimit() func(http.Handler) http.Handler {
+	return limit(30, 10*time.Minute, accountKey)
+}
+
+// lookupLimit begrenzt die Duftdaten-Suche je Konto (10 pro Minute).
+func lookupLimit() func(http.Handler) http.Handler {
+	return limit(10, time.Minute, accountKey)
+}
+
+func accountKey(r *http.Request) (string, error) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	return "user:" + strconv.FormatInt(userID, 10), nil
 }
 
 const (
@@ -74,8 +81,9 @@ type loginLockout struct {
 }
 
 type loginAttempt struct {
-	count int
-	until time.Time
+	count      int
+	until      time.Time
+	lastFailed time.Time
 }
 
 func newLoginLockout() *loginLockout {
@@ -107,6 +115,8 @@ func (l *loginLockout) fail(keys ...string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
+	now := l.clock()
+	l.forgetOld(now)
 	for _, key := range keys {
 		attempt := l.attempts[key]
 		if attempt == nil {
@@ -114,9 +124,19 @@ func (l *loginLockout) fail(keys ...string) {
 			l.attempts[key] = attempt
 		}
 		attempt.count++
+		attempt.lastFailed = now
 		if attempt.count >= maxLoginFailures {
 			attempt.count = 0
-			attempt.until = l.clock().Add(lockoutDuration)
+			attempt.until = now.Add(lockoutDuration)
+		}
+	}
+}
+
+// forgetOld drops failures older than a lock lasts, so the map cannot grow for ever. Needs l.mu.
+func (l *loginLockout) forgetOld(now time.Time) {
+	for key, attempt := range l.attempts {
+		if now.Sub(attempt.lastFailed) > lockoutDuration {
+			delete(l.attempts, key)
 		}
 	}
 }

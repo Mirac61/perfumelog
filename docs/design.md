@@ -74,9 +74,9 @@ Zuerst für 375 px, bis 1280 px benutzbar. Raster in 4-px-Schritten. Linksbündi
 ```
 
 - Bester Vorschlag groß, die zwei anderen kompakt. Die Rangfolge ist sichtbar
-- **Startseite:** Parfümkacheln in zwei Spalten (ab 640 px drei): Foto im Format 3:4, darunter Name, Marke und die Duftrichtungen als Punkt mit Name. Ohne Foto steht dort eine ruhige Fläche mit „Kein Foto“. Zahlen, Suche und Filter kommen mit der Inventur (Phase 5)
+- **Inventur:** Parfümkacheln in zwei Spalten (ab 640 px drei): Foto im Format 3:4, darunter Name, Marke und die Duftrichtungen als Punkt mit Name. Ohne Foto steht dort eine ruhige Fläche mit „Kein Foto“. Die Kacheln stehen in der Inventur, darüber Zahlen, Suche und Filter. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf. Die Zahl pro Duftrichtung steht im Filter selbst
 - **Detail:** oben ein Weg zurück, wie auch im Formular. Das Verwalten der Fotos (hinzufügen, löschen mit Rückfrage) steht eingeklappt unten, ohne Fotos ist es offen. Auf den Fotos selbst liegen keine Knöpfe
-- **Detail, Reihenfolge:** Fotos, Name mit Duftrichtungen, Duftverlauf, dann ein Vergleich „angegeben / bei mir“ für Sillage und Haltbarkeit als zwei fünfstufige Balken direkt untereinander, immer mit Wort
+- **Detail, Reihenfolge:** Fotos, Name mit Duftrichtungen, Duftverlauf, dann ein Vergleich „angegeben / bei mir“ für Sillage und Haltbarkeit als zwei fünfstufige Balken direkt untereinander, immer mit Wort. Weiter unten „Bestand“ mit Art, Menge und vier Knöpfen für den Füllstand
 - **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, Bewertungen als Tipp-Knöpfe, nur Name und Marke sind Pflicht, nach dem Speichern „Nächstes hinzufügen“
 
 ## UI-Bibliothek
@@ -88,21 +88,21 @@ Zuerst für 375 px, bis 1280 px benutzbar. Raster in 4-px-Schritten. Linksbündi
 | Aktionen | Button |
 | Formulare | Field, Input, Textarea, Native Select, Radio Group |
 | Mehrfachauswahl (Duftrichtungen, Jahreszeit, Tageszeit, Anlass) | eigener Auswahl-Chip |
-| Bewertungen | Toggle Group |
+| Bewertungen | eigener Auswahl-Chip, Einfachauswahl |
 | Duftrichtungen | Badge |
 | Löschen bestätigen | Alert Dialog |
-| Filter am Handy | Sheet oder Drawer |
+| Filter am Handy | eigene Filter-Chips (Links), kein Sheet nötig |
 | Rückmeldung | Toast |
-| Leere Ansichten | Empty |
+| Leere Ansichten | eigener Baustein mit Knopf zum nächsten Schritt |
 | Laden | Spinner, Skeleton |
 
 Selbst gebaut werden nur: untere Navigation, Duftverlauf, Vergleichsbalken, Parfümkachel, Auswahl-Chip.
 
-Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
+Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei den Bewertungen ein Radioknopf mit „noch offen“ als erster Wahl: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
 
 ## htmx
 
-Nur für: Ergebnisse der Duftdaten-Suche, Filtern in der Inventur, Füllstand schnell ändern. „Was trage ich?“ ist ein normales `GET`-Formular, so lässt sich jeder Anlass als Lesezeichen speichern. Formulare funktionieren auch ohne htmx.
+**Noch nicht eingebaut.** Alle Formulare und Filter laufen ohne htmx. Wenn es dazukommt, dann nur für: Ergebnisse der Duftdaten-Suche, Filtern in der Inventur, Füllstand schnell ändern. „Was trage ich?“ ist ein normales `GET`-Formular, so lässt sich jeder Anlass als Lesezeichen speichern. Formulare funktionieren auch ohne htmx.
 
 ## Texte und Zustände
 

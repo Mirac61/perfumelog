@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestHomeShowsPerfumeTiles(t *testing.T) {
+func TestCollectionShowsPerfumeTiles(t *testing.T) {
 	cases := []struct {
 		name     string
 		perfume  perfume.Perfume
@@ -43,7 +43,7 @@ func TestHomeShowsPerfumeTiles(t *testing.T) {
 
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, Home([]perfume.Perfume{testCase.perfume}))
+			html := render(t, Collection(CollectionData{Shown: []perfume.Perfume{testCase.perfume}}))
 
 			for _, part := range testCase.want {
 				if !strings.Contains(html, part) {

@@ -10,7 +10,7 @@ import (
 	"strconv"
 )
 
-// maxFormBytes begrenzt normale Formulare (Fotos sind Phase 4).
+// maxFormBytes begrenzt normale Formulare (docs/architektur.md, Abschnitt 6).
 const maxFormBytes = 64 << 10
 
 func parseForm(w http.ResponseWriter, r *http.Request) error {
@@ -26,7 +26,7 @@ func (s *Server) loginForm(w http.ResponseWriter, r *http.Request) {
 
 	hasUsers, err := s.auth.HasUsers(r.Context())
 	if err != nil {
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
 	if !hasUsers {
@@ -72,7 +72,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 			}), http.StatusUnauthorized)
 			return
 		}
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
 
@@ -89,7 +89,7 @@ func (s *Server) registerForm(w http.ResponseWriter, r *http.Request) {
 
 	hasUsers, err := s.auth.HasUsers(r.Context())
 	if err != nil {
-		s.internalError(w, err)
+		s.internalError(w, r, err)
 		return
 	}
 	if hasUsers {
@@ -127,7 +127,7 @@ func (s *Server) registerSubmit(w http.ResponseWriter, r *http.Request) {
 				Error: auth.ErrPasswordLength.Error(),
 			}), http.StatusUnprocessableEntity)
 		default:
-			s.internalError(w, err)
+			s.internalError(w, r, err)
 		}
 		return
 	}
@@ -145,7 +145,7 @@ func (s *Server) registerSubmit(w http.ResponseWriter, r *http.Request) {
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if token, ok := auth.TokenFromRequest(r); ok {
 		if err := s.auth.Logout(r.Context(), token); err != nil {
-			s.internalError(w, err)
+			s.internalError(w, r, err)
 			return
 		}
 	}

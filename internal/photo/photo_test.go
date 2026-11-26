@@ -68,3 +68,24 @@ func jpegBytes(t *testing.T, width, height int) []byte {
 	}
 	return buf.Bytes()
 }
+
+func TestSaveSourceAllowsLargerImages(t *testing.T) {
+	store := photo.NewStore(t.TempDir())
+
+	cases := []struct {
+		name    string
+		width   int
+		wantErr error
+	}{
+		{name: "up to 4096 px", width: 4096},
+		{name: "beyond 4096 px", width: 4097, wantErr: photo.ErrTooLarge},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if _, err := store.SaveSource(jpegBytes(t, testCase.width, 10)); !errors.Is(err, testCase.wantErr) {
+				t.Errorf("got error %v, want %v", err, testCase.wantErr)
+			}
+		})
+	}
+}

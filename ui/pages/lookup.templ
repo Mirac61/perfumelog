@@ -1,0 +1,99 @@
+package pages
+
+import (
+	"net/url"
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/internal/source"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+)
+
+type LookupData struct {
+	Query       string
+	Notice      string
+	Searched    perfume.Source
+	Hits        []LookupHit
+	HasFragella bool
+	Remaining   *int
+}
+
+type LookupHit struct {
+	ResultID  string
+	Candidate source.Candidate
+	Owned     bool
+}
+
+func hitDetails(candidate source.Candidate) string {
+	text := candidate.Brand
+	if candidate.ReleaseYear != 0 {
+		text += " · " + strconv.Itoa(candidate.ReleaseYear)
+	}
+	if candidate.Concentration != "" {
+		text += " · " + candidate.Concentration.Label()
+	}
+	return text + " · von " + candidate.Source.Label()
+}
+
+templ lookupSection(data LookupData) {
+	<section class="space-y-4">
+		<form method="post" action="/perfumes/lookup" class="space-y-3">
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "lookup"}) {
+					Duftdaten suchen
+				}
+				@input.Input(input.Props{ID: "lookup", Name: "q", Type: "search", Value: data.Query, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "Marke und Name"}})
+			</div>
+			<div class="flex flex-wrap gap-2">
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+					Suchen
+				}
+				if data.HasFragella {
+					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceScento)}}) {
+						Bei Scento suchen
+					}
+				}
+			</div>
+			if data.Remaining != nil {
+				<p class="text-sm text-muted-foreground">Bei Fragella noch { strconv.Itoa(*data.Remaining) } Suchen diesen Monat.</p>
+			}
+		</form>
+		if data.Notice != "" {
+			<p class="rounded-xl border bg-card p-4" role="status">{ data.Notice }</p>
+		}
+		if data.Searched != "" {
+			@lookupHits(data)
+		}
+	</section>
+}
+
+templ lookupHits(data LookupData) {
+	if len(data.Hits) == 0 {
+		<p role="status">Keine Treffer bei { data.Searched.Label() }. Such anders oder trag das Parfüm unten selbst ein.</p>
+	} else {
+		<ul class="divide-y rounded-xl border bg-card" aria-label="Treffer">
+			for _, hit := range data.Hits {
+				<li>
+					<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block min-h-11 space-y-0.5 p-3">
+						<span class="block font-semibold">{ hit.Candidate.Name }</span>
+						<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
+						if hit.Owned {
+							<span class="block text-sm font-semibold">Schon in deiner Sammlung</span>
+						}
+					</a>
+				</li>
+			}
+		</ul>
+	}
+}
+
+// The source travels with the form, so the saved perfume remembers where its data came from.
+templ sourceFields(data PerfumeFormData) {
+	if data.Source != "" && data.Source != perfume.SourceManual {
+		<input type="hidden" name="source" value={ string(data.Source) }/>
+		<input type="hidden" name="source_reference" value={ data.SourceReference }/>
+		<input type="hidden" name="image_url" value={ data.ImageURL }/>
+	}
+}

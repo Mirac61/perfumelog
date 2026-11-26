@@ -1,0 +1,12 @@
+[
+ {"_id":"haus-testwald","Name":"Testwald","Brand":"Haus Beispiel","Year":"2019","OilType":"Eau de Toilette",
+  "Image URL":"https://cdn.fragella.com/images/testwald.jpg",
+  "Longevity":"Long Lasting","Sillage":"Intimate",
+  "General Notes":["Apple","Cedar"],
+  "Main Accords":["woody","fresh spicy","unknown thing","sweet"],
+  "Season Ranking":[{"name":"winter","score":2.0},{"name":"fall","score":1.0},{"name":"summer","score":0.9},{"name":"spring","score":0.1}],
+  "Occasion Ranking":[{"name":"night out","score":0.4},{"name":"professional","score":1.2},{"name":"casual","score":0.9}],
+  "Notes":{"Top":[{"name":"Apple"}],"Middle":[{"name":"Cedar"}],"Base":[{"name":"Musk"}]}},
+ {"_id":"haus-ohne-pyramide","Name":"Ohne Pyramide","Brand":"Haus Beispiel","Year":"","OilType":"Mystery Oil",
+  "Longevity":"Eternal","Sillage":"","General Notes":["Rose","Oud"]}
+]

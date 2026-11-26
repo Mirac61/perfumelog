@@ -60,7 +60,7 @@ func TestDirectionColorsReachTheStylesheet(t *testing.T) {
 	for _, direction := range perfume.Directions() {
 		t.Run(string(direction), func(t *testing.T) {
 			tags := []perfume.Tag{{Kind: perfume.TagKindDirection, Value: string(direction)}}
-			class := colorClass.FindString(render(t, PerfumeDetail(perfume.Perfume{Tags: tags})))
+			class := colorClass.FindString(render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{Tags: tags}})))
 
 			variable := "--color-" + strings.TrimPrefix(class, "bg-") + ":"
 			if !strings.Contains(string(theme), variable) {

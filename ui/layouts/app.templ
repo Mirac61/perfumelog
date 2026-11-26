@@ -1,0 +1,57 @@
+package layouts
+
+import "perfumelog/ui/components/icon"
+
+type Section string
+
+const (
+	SectionWear       Section = "/"
+	SectionCollection Section = "/collection"
+	SectionAdd        Section = "/perfumes/new"
+	// SectionNone is for pages below a section, such as a single perfume.
+	SectionNone Section = ""
+)
+
+// App is the layout of all pages behind the login: content plus the navigation.
+templ App(title string, description string, current Section) {
+	@Base(title, description) {
+		@navigation(current)
+		{ children... }
+	}
+}
+
+// The bar sits at the bottom within reach of the thumb, on wide screens at the top.
+templ navigation(current Section) {
+	<nav aria-label="Hauptmenü" class="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:static sm:border-t-0 sm:border-b sm:pb-0">
+		<ul class="mx-auto grid max-w-xl grid-cols-3">
+			<li>
+				@navLink(SectionWear, current, "Was trage ich?") {
+					@icon.Sparkles(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+				}
+			</li>
+			<li>
+				@navLink(SectionCollection, current, "Inventur") {
+					@icon.LayoutGrid(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+				}
+			</li>
+			<li>
+				@navLink(SectionAdd, current, "Neues Parfüm") {
+					@icon.Plus(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+				}
+			</li>
+		</ul>
+	</nav>
+}
+
+templ navLink(target Section, current Section, text string) {
+	<a
+		href={ string(target) }
+		if target == current {
+			aria-current="page"
+		}
+		class="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-center text-sm text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+	>
+		{ children... }
+		<span>{ text }</span>
+	</a>
+}

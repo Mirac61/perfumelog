@@ -19,6 +19,6 @@ ssh "$PI" "DATA_DIR='$ZIEL/daten' '$ZIEL/perfumelog' backup '$PI_KOPIE'"
 echo "[PerfumeLog] Hole Kopie und Fotos nach $ORDNER ..."
 mkdir -p "$ORDNER"
 rsync -az "$PI:$PI_KOPIE" "$ORDNER/perfumelog.db"
-rsync -az "$PI:$ZIEL/daten/photos/" "$ORDNER/photos/" 2>/dev/null || true
+rsync -az "$PI:$ZIEL/daten/photos/" "$ORDNER/photos/"
 
 echo "[PerfumeLog] Sicherung fertig: $ORDNER"

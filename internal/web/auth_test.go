@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"perfumelog/internal/source/scento"
 	"strings"
 	"testing"
 )
@@ -20,6 +21,8 @@ func newTestServer(t *testing.T) *Server {
 		t.Fatalf("New: %v", err)
 	}
 	t.Cleanup(func() { _ = server.Close() })
+	// No test may reach a real API.
+	server.lookup = newLookup(nil, scento.New("http://127.0.0.1:1"))
 	return server
 }
 

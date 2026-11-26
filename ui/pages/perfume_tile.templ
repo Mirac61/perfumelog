@@ -7,8 +7,12 @@ import (
 	"perfumelog/ui/components/icon"
 )
 
+func perfumeHref(item perfume.Perfume) string {
+	return "/perfumes/" + strconv.FormatInt(item.ID, 10)
+}
+
 templ perfumeTile(item perfume.Perfume) {
-	<a href={ "/perfumes/" + strconv.FormatInt(item.ID, 10) } class="block space-y-2 rounded-xl">
+	<a href={ perfumeHref(item) } class="block space-y-2 rounded-xl">
 		@tilePhoto(item.Photos)
 		<div class="space-y-1">
 			<h2 class="line-clamp-2 font-heading leading-tight font-semibold">{ item.Name }</h2>

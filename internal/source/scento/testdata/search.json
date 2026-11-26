@@ -1,0 +1,5 @@
+{"detail":{"query":"testwald","kind":"perfume","total":3,"matches":[
+  {"kind":"perfume","name":"Testwald","house":"Haus Beispiel","family":"Wood & Root","page":"https://www.scento.com/perfumes/testwald-haus-beispiel"},
+  {"kind":"perfume","name":"Nur Marke","house":"Haus Beispiel","family":"Green Leaf","page":"https://www.scento.com/brand/haus-beispiel"},
+  {"kind":"perfume","name":"Boese Adresse","house":"Haus Beispiel","family":"","page":"https://www.scento.com/perfumes/../../admin"}
+]}}

@@ -29,13 +29,13 @@ type Source interface {
 }
 ```
 
-Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Treffer, Kontingent leer, nicht erreichbar, keine Details. Tests laufen gegen gespeicherte Beispielantworten mit `httptest`, **nie gegen die echten APIs**.
+Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Treffer (leere Liste), Kontingent leer (`429`, `402`), nicht erreichbar (alles andere, auch `503`), keine Details. Tests laufen gegen gespeicherte Beispielantworten mit `httptest`, **nie gegen die echten APIs**.
 
 ## Fragella
 
 [Doku](https://api.fragella.com/docs.html) · [Bedingungen](https://api.fragella.com/terms-of-use.html)
 
-**Laut Doku, noch nie mit echtem Key getestet.**
+**Laut Doku, noch nie mit echtem Key getestet.** Auch die Testdaten in `internal/source/fragella/testdata/` sind nach der Doku (Stand 1.11.2026) von Hand geschrieben, nicht aus einer echten Antwort. Die einfache Suche liefert laut Doku eine Liste, nur die gefilterte oder geblätterte ein Objekt mit `data`.
 
 - `GET https://api.fragella.com/api/v1/fragrances?search=…&limit=10`, Header `x-api-key`
 - Gratis: **20 Anfragen pro Monat**. Erfolgreiche leere Antworten zählen, Fehler nicht. Bei leerem Kontingent `429` (laut Doku auch `402` oder `503` möglich)
@@ -73,7 +73,7 @@ Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Tref
 
 [Doku](https://github.com/Scento-com/perfume-api) · [Entwicklerseite](https://www.scento.com/developers/perfume-api)
 
-Mit Stichproben getestet. Kostenlos, ohne Key. Die Entwicklerseite bittet um Caching und maßvolle Nutzung und verbietet laut ihrer Zusammenfassung, den Bestand zum Nachbau zu kopieren.
+Mit Stichproben getestet, die Antwortform am 26.11.2026 noch einmal geprüft. Die Testdaten sind erfunden und folgen nur dieser Form. Kostenlos, ohne Key. Die Entwicklerseite bittet um Caching und maßvolle Nutzung und verbietet laut ihrer Zusammenfassung, den Bestand zum Nachbau zu kopieren.
 
 - Basis `https://www.scento.com/api/perfume/v1`
 - Suche: `GET /search?q=…&kind=perfume`, Treffer in `detail.matches[]` mit `name`, `house`, `family`, `page`

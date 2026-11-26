@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"perfumelog/internal/auth"
 	"perfumelog/internal/photo"
+	"perfumelog/internal/source/fragella"
+	"perfumelog/internal/source/scento"
 	"perfumelog/internal/store"
 	"perfumelog/ui/assets"
 	"time"
@@ -22,6 +24,7 @@ type Server struct {
 	lockout  *loginLockout
 	perfumes *store.PerfumeStore
 	photos   *photo.Store
+	lookup   *lookup
 }
 
 // OpenAuth richtet Datenordner und Datenbank ein und baut den Auth-Dienst.
@@ -63,7 +66,15 @@ func New(cfg Config) (*Server, error) {
 		lockout:  newLoginLockout(),
 		perfumes: store.NewPerfumeStore(database.DB()),
 		photos:   photo.NewStore(photosDir),
+		lookup:   newLookup(fragellaClient(cfg.FragellaAPIKey), scento.New(scento.BaseURL)),
 	}, nil
+}
+
+func fragellaClient(apiKey string) *fragella.Client {
+	if apiKey == "" {
+		return nil
+	}
+	return fragella.New(apiKey, fragella.Options{})
 }
 
 func (s *Server) Close() error { return s.store.Close() }
@@ -78,6 +89,7 @@ func (s *Server) routes() http.Handler {
 	r.Use(crossOriginProtection)
 	r.Use(postLimit)
 	r.Use(pageViewLimit)
+	r.NotFound(notFound)
 
 	r.Get("/login", s.loginForm)
 	r.Post("/login", s.loginSubmit)
@@ -91,14 +103,17 @@ func (s *Server) routes() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(s.authentication())
 		r.Get("/", s.home)
+		r.Get("/collection", s.collection)
 
 		r.Get("/perfumes/new", s.perfumeForm)
 		r.Post("/perfumes", s.perfumeCreate)
+		r.With(lookupLimit()).Post("/perfumes/lookup", s.perfumeLookup)
 		r.Get("/perfumes/{id}", s.perfumeDetail)
 		r.Get("/perfumes/{id}/edit", s.perfumeEdit)
 		r.Post("/perfumes/{id}", s.perfumeUpdate)
 		r.Post("/perfumes/{id}/delete", s.perfumeDelete)
-		r.With(photoUploadLimit).Post("/perfumes/{id}/photos", s.photoUpload)
+		r.Post("/perfumes/{id}/fill-level", s.perfumeFillLevel)
+		r.With(photoUploadLimit()).Post("/perfumes/{id}/photos", s.photoUpload)
 
 		r.Get("/photos/{id}", s.photoServe)
 		r.Post("/photos/{id}/delete", s.photoDelete)

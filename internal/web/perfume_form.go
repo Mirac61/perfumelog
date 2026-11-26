@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"perfumelog/internal/perfume"
+	"perfumelog/internal/source"
 	"perfumelog/ui/pages"
 	"strconv"
 	"strings"
@@ -14,7 +15,11 @@ import (
 // zu zeigen.
 var errInvalidForm = errors.New("ungültige Eingabe")
 
-func parsePerfumeForm(r *http.Request) (pages.PerfumeFormData, error) {
+func parsePerfumeForm(w http.ResponseWriter, r *http.Request) (pages.PerfumeFormData, error) {
+	if err := parseForm(w, r); err != nil {
+		return pages.PerfumeFormData{}, errInvalidForm
+	}
+
 	form := pages.PerfumeFormData{
 		Name:            strings.TrimSpace(r.PostFormValue("name")),
 		Brand:           strings.TrimSpace(r.PostFormValue("brand")),
@@ -31,9 +36,14 @@ func parsePerfumeForm(r *http.Request) (pages.PerfumeFormData, error) {
 		ListedLongevity: r.PostFormValue("listed_longevity"),
 		OwnLongevity:    r.PostFormValue("own_longevity"),
 		Liking:          r.PostFormValue("liking"),
+		SourceReference: source.Text(r.PostFormValue("source_reference")),
+		ImageURL:        strings.TrimSpace(r.PostFormValue("image_url")),
 	}
 
 	var err error
+	if form.Source, err = parseOptionalDefault(r, "source", perfume.Sources(), perfume.SourceManual); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
 	if form.Concentration, err = parseOptional(r, "concentration", perfume.Concentrations()); err != nil {
 		return pages.PerfumeFormData{}, err
 	}
@@ -161,7 +171,8 @@ func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
 		Liking:          liking,
 		PersonalNote:    strings.TrimSpace(form.PersonalNote),
 		ReferenceURL:    form.ReferenceURL,
-		Source:          perfume.SourceManual,
+		Source:          form.Source,
+		SourceReference: form.SourceReference,
 	}
 
 	result.Notes = append(result.Notes, splitNotes(form.NotesTop, perfume.LayerTop)...)

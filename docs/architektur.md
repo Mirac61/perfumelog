@@ -128,7 +128,7 @@ Ohne Anmeldung erreichbar sind nur `/login`, `/register`, `/health` und `/assets
 | Duftdaten-Suche je Konto | 10 pro Minute |
 | Foto-Upload je Konto | 30 pro 10 Minuten |
 
-Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertrauen, es gibt keinen Proxy. Also weder `middleware.RealIP` noch `httprate.KeyByRealIP`. Alte Einträge der Login-Sperre regelmäßig löschen. Zähler im Arbeitsspeicher reichen.
+Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertrauen, es gibt keinen Proxy. Also weder `middleware.RealIP` noch `httprate.KeyByRealIP`. Fehlversuche verfallen nach 5 Minuten, dann werden auch ihre Einträge gelöscht. Zähler im Arbeitsspeicher reichen.
 
 **Webschutz**
 - CSRF: `http.NewCrossOriginProtection()` plus `SameSite=Lax`

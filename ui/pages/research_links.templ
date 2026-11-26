@@ -1,0 +1,27 @@
+package pages
+
+import (
+	"net/url"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+)
+
+// The app never reads these sites, it only opens a web search for them.
+func researchURL(item perfume.Perfume, site string) string {
+	return "https://duckduckgo.com/?q=" + url.QueryEscape(item.Brand+" "+item.Name+" "+site)
+}
+
+templ researchLinks(item perfume.Perfume) {
+	<section class="space-y-3">
+		@sectionTitle("Nachlesen")
+		<div class="flex flex-wrap gap-2">
+			@button.Button(button.Props{Href: researchURL(item, "parfumo"), Variant: button.VariantOutline, Class: "border-input", Attributes: templ.Attributes{"rel": "noopener noreferrer"}}) {
+				Bei Parfumo suchen
+			}
+			@button.Button(button.Props{Href: researchURL(item, "fragrantica"), Variant: button.VariantOutline, Class: "border-input", Attributes: templ.Attributes{"rel": "noopener noreferrer"}}) {
+				Bei Fragrantica suchen
+			}
+		</div>
+	</section>
+}

@@ -1,0 +1,35 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+)
+
+func stockText(item perfume.Perfume) string {
+	if item.SizeML == 0 {
+		return item.BottleKind.Label()
+	}
+	return item.BottleKind.Label() + " · " + strconv.Itoa(item.SizeML) + " ml"
+}
+
+// One tap per level: each button submits the form with its own value.
+templ stock(item perfume.Perfume) {
+	<section class="space-y-3">
+		@sectionTitle("Bestand")
+		<p>{ stockText(item) }</p>
+		<form method="post" action={ "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/fill-level" } class="flex flex-wrap gap-2" aria-label="Füllstand ändern">
+			for _, level := range perfume.FillLevels() {
+				<button
+					type="submit"
+					name="fill_level"
+					value={ string(level) }
+					aria-pressed={ strconv.FormatBool(item.FillLevel == level) }
+					class="min-h-11 rounded-lg border border-input px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+				>
+					{ level.Label() }
+				</button>
+			}
+		</form>
+	</section>
+}

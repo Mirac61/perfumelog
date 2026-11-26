@@ -1,0 +1,173 @@
+package pages
+
+import (
+	"net/url"
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/layouts"
+)
+
+type CollectionData struct {
+	Shown    []perfume.Perfume
+	Summary  perfume.Summary
+	Filter   perfume.Filter
+	HasNoOne bool
+}
+
+func collectionHref(filter perfume.Filter) string {
+	query := url.Values{}
+	if filter.Query != "" {
+		query.Set("q", filter.Query)
+	}
+	if filter.Direction != "" {
+		query.Set("direction", string(filter.Direction))
+	}
+	if filter.Fill != "" {
+		query.Set("fill", string(filter.Fill))
+	}
+	if len(query) == 0 {
+		return "/collection"
+	}
+	return "/collection?" + query.Encode()
+}
+
+// Tapping the chosen chip again removes that filter.
+func toggledDirection(filter perfume.Filter, direction perfume.Direction) perfume.Filter {
+	if filter.Direction == direction {
+		direction = ""
+	}
+	filter.Direction = direction
+	return filter
+}
+
+func toggledFill(filter perfume.Filter, level perfume.FillLevel) perfume.Filter {
+	if filter.Fill == level {
+		level = ""
+	}
+	filter.Fill = level
+	return filter
+}
+
+func summaryText(summary perfume.Summary) string {
+	text := strconv.Itoa(summary.Total) + " Düfte"
+	if summary.Total == 1 {
+		text = "1 Duft"
+	}
+	if summary.Low > 0 {
+		text += " · " + strconv.Itoa(summary.Low) + " fast leer"
+	}
+	return text
+}
+
+templ Collection(data CollectionData) {
+	@layouts.App("Inventur · PerfumeLog", "Deine Parfüm-Sammlung.", layouts.SectionCollection) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-8">
+			<header class="space-y-1">
+				<h1 class="font-heading text-[28px] leading-tight font-semibold">Inventur</h1>
+				if !data.HasNoOne {
+					<p class="text-muted-foreground">{ summaryText(data.Summary) }</p>
+				}
+			</header>
+			if data.HasNoOne {
+				@emptyState("Noch keine Parfüms in der Sammlung.", "/perfumes/new", "Erstes Parfüm anlegen")
+			} else {
+				@collectionSearch(data.Filter)
+				@collectionFilters(data)
+				if len(data.Shown) == 0 {
+					@emptyState("Keine Treffer.", "/collection", "Filter zurücksetzen")
+				} else {
+					@tileGrid(data.Shown)
+				}
+			}
+			<form method="post" action="/logout">
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost}) {
+					Abmelden
+				}
+			</form>
+		</main>
+	}
+}
+
+templ collectionSearch(filter perfume.Filter) {
+	<form method="get" action="/collection" role="search" class="space-y-1.5">
+		@label.Label(label.Props{For: "q"}) {
+			Suche nach Name, Marke oder Note
+		}
+		<div class="flex gap-2">
+			@input.Input(input.Props{ID: "q", Name: "q", Type: "search", Value: filter.Query})
+			if filter.Direction != "" {
+				<input type="hidden" name="direction" value={ string(filter.Direction) }/>
+			}
+			if filter.Fill != "" {
+				<input type="hidden" name="fill" value={ string(filter.Fill) }/>
+			}
+			@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+				Suchen
+			}
+		</div>
+	</form>
+}
+
+templ collectionFilters(data CollectionData) {
+	<nav aria-label="Filter" class="space-y-3">
+		if len(data.Summary.PerDirection) > 0 {
+			<ul class="flex flex-wrap gap-2">
+				for _, entry := range data.Summary.PerDirection {
+					<li>
+						@filterChip(collectionHref(toggledDirection(data.Filter, entry.Direction)), data.Filter.Direction == entry.Direction) {
+							@directionDot(entry.Direction)
+							{ entry.Direction.Label() } { strconv.Itoa(entry.Count) }
+						}
+					</li>
+				}
+			</ul>
+		}
+		<ul class="flex flex-wrap gap-2">
+			for _, level := range perfume.FillLevels() {
+				<li>
+					@filterChip(collectionHref(toggledFill(data.Filter, level)), data.Filter.Fill == level) {
+						{ level.Label() }
+					}
+				</li>
+			}
+		</ul>
+		if data.Filter.Active() && len(data.Shown) > 0 {
+			<a href="/collection" class="inline-flex min-h-11 items-center underline underline-offset-4">Filter zurücksetzen</a>
+		}
+	</nav>
+}
+
+templ filterChip(href string, active bool) {
+	<a
+		href={ href }
+		if active {
+			aria-current="true"
+		}
+		class="flex min-h-11 items-center gap-2 rounded-lg border border-input px-3 text-sm aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground"
+	>
+		{ children... }
+	</a>
+}
+
+templ emptyState(message string, href string, action string) {
+	<div class="space-y-3 rounded-xl border border-dashed p-8 text-center">
+		<p class="text-muted-foreground">{ message }</p>
+		@button.Button(button.Props{Href: href, Variant: button.VariantSecondary}) {
+			{ action }
+		}
+	</div>
+}
+
+templ tileGrid(perfumes []perfume.Perfume) {
+	<ul class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
+		for _, item := range perfumes {
+			<li class="min-w-0">
+				@perfumeTile(item)
+			</li>
+		}
+	</ul>
+}

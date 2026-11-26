@@ -1,8 +1,15 @@
 package pages
 
 templ choiceChip(name string, value string, checked bool) {
-	<label class="relative flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-input px-3 text-sm has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
-		<input type="checkbox" class="sr-only" name={ name } value={ value } checked?={ checked }/>
+	@chip("checkbox", name, value, checked) {
+		{ children... }
+	}
+}
+
+// chip keeps a native input inside the label, so a plain form sends the value without script.
+templ chip(inputType string, name string, value string, checked bool) {
+	<label class="relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input px-3 text-sm has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+		<input type={ inputType } class="sr-only" name={ name } value={ value } checked?={ checked }/>
 		{ children... }
 	</label>
 }

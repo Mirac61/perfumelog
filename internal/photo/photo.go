@@ -10,6 +10,7 @@ import (
 	"image/jpeg"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"golang.org/x/image/draw"
 )
@@ -22,34 +23,52 @@ var (
 // maxSide begrenzt eigene Fotos (docs/architektur.md, Abschnitt 6).
 const maxSide = 2000
 
+// maxSourceSide begrenzt Titelbilder aus einer Datenquelle (docs/datenquellen.md).
+const maxSourceSide = 4096
+
 // thumbSide ist die Kantenlänge des Vorschaubilds.
 const thumbSide = 600
 
 type Store struct {
 	dir string
+	// Immer nur ein Bild gleichzeitig, sonst reicht der Speicher auf dem Pi nicht.
+	mu sync.Mutex
 }
 
 func NewStore(dir string) *Store {
 	return &Store{dir: dir}
 }
 
-// Save prüft, dekodiert und kodiert ein JPEG neu (entfernt Metadaten) und
-// speichert Original und Vorschaubild. Gibt den Dateinamen (ohne Pfad) zurück.
+// Save speichert ein eigenes Foto und gibt den Dateinamen (ohne Pfad) zurück.
 func (s *Store) Save(data []byte) (string, error) {
+	return s.save(data, maxSide)
+}
+
+// SaveSource speichert ein Titelbild aus einer Datenquelle.
+func (s *Store) SaveSource(data []byte) (string, error) {
+	return s.save(data, maxSourceSide)
+}
+
+// save prüft, dekodiert und kodiert ein JPEG neu (entfernt Metadaten) und
+// schreibt Original und Vorschaubild.
+func (s *Store) save(data []byte, limit int) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	config, format, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
-		return "", fmt.Errorf("bild lesen: %w", err)
+		return "", fmt.Errorf("%w: read image: %w", ErrNotJPEG, err)
 	}
 	if format != "jpeg" {
 		return "", ErrNotJPEG
 	}
-	if config.Width > maxSide || config.Height > maxSide {
+	if config.Width > limit || config.Height > limit {
 		return "", ErrTooLarge
 	}
 
 	src, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
-		return "", fmt.Errorf("bild dekodieren: %w", err)
+		return "", fmt.Errorf("%w: decode image: %w", ErrNotJPEG, err)
 	}
 
 	fileName := randomName() + ".jpg"

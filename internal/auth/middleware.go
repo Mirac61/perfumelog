@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const sessionCookie = "session"
@@ -99,7 +100,9 @@ func ClearSessionCookie(w http.ResponseWriter, secure bool) {
 
 // SafeNext lässt nur Pfade auf diesem Server als Weiterleitung zu.
 func SafeNext(value string) string {
-	if strings.HasPrefix(value, "/") && !strings.HasPrefix(value, "//") && !strings.ContainsAny(value, "\\\r\n") {
+	// Browsers drop tabs and line breaks, so "/\t/host" would leave this server.
+	if strings.HasPrefix(value, "/") && !strings.HasPrefix(value, "//") &&
+		!strings.ContainsRune(value, '\\') && !strings.ContainsFunc(value, unicode.IsControl) {
 		return value
 	}
 	return "/"

@@ -39,8 +39,8 @@ templ photoGallery(item perfume.Perfume) {
 	}
 }
 
-templ photoManagement(item perfume.Perfume) {
-	<details class="group border-y py-2" open?={ len(item.Photos) == 0 }>
+templ photoManagement(item perfume.Perfume, forceOpen bool) {
+	<details id="photos" class="group border-y py-2" open?={ forceOpen || len(item.Photos) == 0 }>
 		<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-heading text-xl font-semibold [&::-webkit-details-marker]:hidden">
 			Fotos verwalten
 			@icon.ChevronDown(icon.Props{Class: "size-5 text-muted-foreground group-open:rotate-180", Attributes: templ.Attributes{"aria-hidden": "true"}})
@@ -61,7 +61,7 @@ templ photoManagement(item perfume.Perfume) {
 					@label.Label(label.Props{For: "photo"}) {
 						Neues Foto
 					}
-					@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/jpeg", Required: true})
+					@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/jpeg", Required: true, Attributes: templ.Attributes{"data-downscale": true}})
 				</div>
 				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
 					Foto hinzufügen
