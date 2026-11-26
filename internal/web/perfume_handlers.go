@@ -127,6 +127,31 @@ func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, perfumePath(id), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
 }
 
+func (s *Server) perfumeScales(w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	id, err := perfumeID(r)
+	if err != nil {
+		notFound(w, r)
+		return
+	}
+	scales, valid := parseScalesForm(w, r)
+	if !valid {
+		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
+		return
+	}
+
+	err = s.perfumes.SetScales(r.Context(), userID, id, scales, time.Now().UTC())
+	if errors.Is(err, store.ErrNotFound) {
+		notFound(w, r)
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, perfumePath(id), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
+}
+
 func (s *Server) perfumeDelete(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
 	id, err := perfumeID(r)

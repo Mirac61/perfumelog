@@ -1,0 +1,80 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+)
+
+var longevityTicks = []string{"0", "2", "4", "8", "ab 12"}
+
+// Each longevity level is as wide as its hours, each sillage level equally wide.
+func longevityWidths() []int {
+	var widths []int
+	for level := 1; level <= 5; level++ {
+		start, end, _ := perfume.LongevitySpan(level)
+		widths = append(widths, end-start)
+	}
+	return widths
+}
+
+var sillageWidths = []int{1, 1, 1, 1, 1}
+
+func grow(width int) string {
+	return "flex-grow:" + strconv.Itoa(width)
+}
+
+func segmentClass(level *int, segment int) string {
+	if level != nil && *level == segment {
+		return "bg-foreground"
+	}
+	return "bg-border"
+}
+
+func timelineText(level *int, word func(int) string) string {
+	if level == nil {
+		return openLevel
+	}
+	return word(*level)
+}
+
+templ longevityTimeline(listed, own *int) {
+	{{ widths := longevityWidths() }}
+	<div class="space-y-2">
+		<h3 class="font-semibold">Haltbarkeit</h3>
+		@timelineRow("angegeben", widths, listed, longevityWord)
+		@timelineRow("bei mir", widths, own, longevityWord)
+		<div class="flex gap-0.5 text-sm text-muted-foreground" aria-hidden="true">
+			for i, tick := range longevityTicks {
+				<span class="min-w-0 basis-0 whitespace-nowrap" style={ grow(widths[i]) }>{ tick }</span>
+			}
+		</div>
+	</div>
+}
+
+templ sillageTimeline(listed, own *int) {
+	<div class="space-y-2">
+		<h3 class="font-semibold">Sillage</h3>
+		@timelineRow("angegeben", sillageWidths, listed, perfume.SillageLabel)
+		@timelineRow("bei mir", sillageWidths, own, perfume.SillageLabel)
+		<div class="flex justify-between text-sm text-muted-foreground" aria-hidden="true">
+			<span>{ perfume.SillageLabel(1) }</span>
+			<span>{ perfume.SillageLabel(5) }</span>
+		</div>
+	</div>
+}
+
+// The word carries the value, the track only repeats it for the eye.
+templ timelineRow(rowTitle string, widths []int, level *int, word func(int) string) {
+	<div class="space-y-1">
+		<p class="flex flex-wrap items-baseline justify-between gap-x-3">
+			<span class="text-sm text-muted-foreground">{ rowTitle }</span>
+			<span>{ timelineText(level, word) }</span>
+		</p>
+		<div class="flex h-3 gap-0.5" aria-hidden="true" data-track>
+			for i, width := range widths {
+				<span class={ "rounded-sm", segmentClass(level, i+1) } style={ grow(width) }></span>
+			}
+		</div>
+	</div>
+}

@@ -183,6 +183,22 @@ func (s *PerfumeStore) SetFillLevel(ctx context.Context, userID, perfumeID int64
 	return nil
 }
 
+func (s *PerfumeStore) SetScales(ctx context.Context, userID, perfumeID int64, scales perfume.Scales, now time.Time) error {
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE perfumes SET listed_sillage = ?, own_sillage = ?, listed_longevity = ?, own_longevity = ?, updated_at = ?
+		WHERE id = ? AND user_id = ?`,
+		nullLevel(scales.ListedSillage), nullLevel(scales.OwnSillage),
+		nullLevel(scales.ListedLongevity), nullLevel(scales.OwnLongevity),
+		formatTime(now), perfumeID, userID)
+	if err != nil {
+		return fmt.Errorf("set scales: %w", err)
+	}
+	if affected, err := res.RowsAffected(); err == nil && affected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func (s *PerfumeStore) Delete(ctx context.Context, userID, perfumeID int64) error {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM perfumes WHERE id = ? AND user_id = ?`, perfumeID, userID)
 	if err != nil {

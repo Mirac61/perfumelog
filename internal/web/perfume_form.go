@@ -212,8 +212,10 @@ func parseNumber(value string) (int, bool) {
 	return number, err == nil
 }
 
+// parseLevel reads a slider or an empty field. Zero is the first notch and means open.
 func parseLevel(value string) (*int, bool) {
-	if value == "" {
+	isOpen := value == "" || value == "0"
+	if isOpen {
 		return nil, true
 	}
 	level, err := strconv.Atoi(value)
@@ -221,6 +223,33 @@ func parseLevel(value string) (*int, bool) {
 		return nil, false
 	}
 	return &level, true
+}
+
+func parseScalesForm(w http.ResponseWriter, r *http.Request) (perfume.Scales, bool) {
+	if err := parseForm(w, r); err != nil {
+		return perfume.Scales{}, false
+	}
+
+	listedSillage, listedSillageOK := parseSubmittedLevel(r, "listed_sillage")
+	ownSillage, ownSillageOK := parseSubmittedLevel(r, "own_sillage")
+	listedLongevity, listedLongevityOK := parseSubmittedLevel(r, "listed_longevity")
+	ownLongevity, ownLongevityOK := parseSubmittedLevel(r, "own_longevity")
+
+	scales := perfume.Scales{
+		ListedSillage:   listedSillage,
+		OwnSillage:      ownSillage,
+		ListedLongevity: listedLongevity,
+		OwnLongevity:    ownLongevity,
+	}
+	return scales, listedSillageOK && ownSillageOK && listedLongevityOK && ownLongevityOK
+}
+
+// A field that was not sent must not erase the stored level.
+func parseSubmittedLevel(r *http.Request, field string) (*int, bool) {
+	if !r.PostForm.Has(field) {
+		return nil, false
+	}
+	return parseLevel(r.PostFormValue(field))
 }
 
 func splitNotes(value string, layer perfume.Layer) []perfume.Note {

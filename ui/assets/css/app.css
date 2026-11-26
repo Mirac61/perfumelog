@@ -176,6 +176,11 @@
   padding-block: 0.5625rem;
 }
 
+input[type="range"] {
+  min-height: 2.75rem;
+  accent-color: var(--foreground);
+}
+
 /* Unter 16px zoomt das iPhone beim Antippen in das Feld. */
 [data-slot="input"],
 [data-slot="textarea"],

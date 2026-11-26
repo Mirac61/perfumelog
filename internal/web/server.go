@@ -113,6 +113,7 @@ func (s *Server) routes() http.Handler {
 		r.Post("/perfumes/{id}", s.perfumeUpdate)
 		r.Post("/perfumes/{id}/delete", s.perfumeDelete)
 		r.Post("/perfumes/{id}/fill-level", s.perfumeFillLevel)
+		r.Post("/perfumes/{id}/scales", s.perfumeScales)
 		r.With(photoUploadLimit()).Post("/perfumes/{id}/photos", s.photoUpload)
 
 		r.Get("/photos/{id}", s.photoServe)

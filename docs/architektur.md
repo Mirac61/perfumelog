@@ -101,6 +101,7 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `GET /perfumes/{id}`, `GET /perfumes/{id}/edit`, `POST /perfumes/{id}` | Ansehen, ändern |
 | `POST /perfumes/{id}/delete` | Löschen nach Rückfrage |
 | `POST /perfumes/{id}/fill-level` | Füllstand schnell ändern |
+| `POST /perfumes/{id}/scales` | Sillage und Haltbarkeit auf der Detailseite ändern |
 | `POST /perfumes/{id}/photos`, `GET /photos/{id}`, `POST /photos/{id}/delete` | Fotos (`GET` auch als Vorschaubild) |
 | `GET /credits` | Bildnachweis der Notenbilder (Phase 9) |
 | `GET /health`, `GET /assets/*` | Betrieb |

@@ -93,7 +93,9 @@ Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder n
 
 ## Sillage und Haltbarkeit: Regler und Zeitstrahl
 
-**Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5). Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** bleibt bei den Auswahl-Chips.
+**Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5). Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** ist ein fünfter Regler („noch offen“, „1 von 5“ bis „5 von 5“).
+
+**Auf der Detailseite** lassen sich die vier Werte für Sillage und Haltbarkeit unter „Werte verstellen“ ändern und speichern, ohne das ganze Formular.
 
 **Auf der Detailseite:**
 - **Haltbarkeit als Zeitstrahl** von 0 bis „über 12 Stunden“ mit zwei Zeilen, „angegeben“ und „bei mir“. Markiert ist der Zeitraum der Stufe. Die Abschnitte schließen lückenlos an: 0–2, 2–4, 4–8, 8–12, ab 12 Stunden. Als Text stehen die Wörter aus [datenquellen.md](datenquellen.md): „unter 2“, „2 bis 3“, „4 bis 7“, „8 bis 12“, „über 12 Stunden“
@@ -118,8 +120,7 @@ Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ 
 | Aktionen | Button |
 | Formulare | Field, Input, Textarea, Native Select, Radio Group |
 | Mehrfachauswahl (Duftrichtungen, Jahreszeit, Tageszeit, Anlass) | eigener Auswahl-Chip |
-| Sillage, Haltbarkeit | eigener Schieberegler |
-| Gefallen | eigener Auswahl-Chip, Einfachauswahl |
+| Sillage, Haltbarkeit, Gefallen | eigener Schieberegler |
 | Duftrichtungen | Badge |
 | Löschen bestätigen | Alert Dialog |
 | Filter am Handy | eigene Filter-Chips (Links), kein Sheet nötig |
@@ -129,7 +130,7 @@ Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ 
 
 Selbst gebaut werden nur: Navigation, Duftverlauf, Zeitstrahl, Schieberegler, Farbfläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
 
-Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, beim Gefallen ein Radioknopf mit „noch offen“ als erster Wahl: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
+Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer Einfachauswahl (Tag oder Abend auf der Startseite) ein Radioknopf: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
 
 ## htmx
 

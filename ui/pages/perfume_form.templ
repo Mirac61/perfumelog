@@ -264,14 +264,11 @@ templ PerfumeForm(data PerfumeFormData) {
 					</section>
 					<section class="space-y-4">
 						<h2 class="font-heading text-xl font-semibold">Sillage und Haltbarkeit</h2>
-						@ratingChips("listed_sillage", "Sillage, angegeben", data.ListedSillage, perfume.SillageLabel)
-						@ratingChips("own_sillage", "Sillage, bei mir", data.OwnSillage, perfume.SillageLabel)
-						@ratingChips("listed_longevity", "Haltbarkeit, angegeben", data.ListedLongevity, perfume.LongevityLabel)
-						@ratingChips("own_longevity", "Haltbarkeit, bei mir", data.OwnLongevity, perfume.LongevityLabel)
+						@scaleSliders(data.ListedSillage, data.OwnSillage, data.ListedLongevity, data.OwnLongevity)
 					</section>
 					<section class="space-y-3">
 						<h2 class="font-heading text-xl font-semibold">Gefallen</h2>
-						@ratingChips("liking", "1 wenig, 5 sehr", data.Liking, strconv.Itoa)
+						@levelSlider("liking", "Wie sehr gefällt er dir?", data.Liking, levelWords(likingWord))
 					</section>
 					<section class="space-y-4">
 						<div class="space-y-1.5">

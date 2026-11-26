@@ -1,0 +1,77 @@
+package pages
+
+import (
+	"strconv"
+	"strings"
+
+	"perfumelog/internal/perfume"
+)
+
+const openLevel = "noch offen"
+
+func levelWords(word func(int) string) []string {
+	words := []string{openLevel}
+	for level := 1; level <= 5; level++ {
+		words = append(words, word(level))
+	}
+	return words
+}
+
+func longevityWord(level int) string {
+	return perfume.LongevityLabel(level) + ", " + perfume.LongevityDuration(level)
+}
+
+func likingWord(level int) string {
+	return strconv.Itoa(level) + " von 5"
+}
+
+func levelValue(level *int) string {
+	if level == nil {
+		return ""
+	}
+	return strconv.Itoa(*level)
+}
+
+// sliderPosition puts everything that is not a level on the first notch, which means open.
+func sliderPosition(selected string) int {
+	level, err := strconv.Atoi(selected)
+	isLevel := err == nil && level >= 1 && level <= 5
+	if !isLevel {
+		return 0
+	}
+	return level
+}
+
+// A native range input, so the form also works without script. level-slider.js only updates the word.
+templ levelSlider(name string, title string, selected string, words []string) {
+	{{ position := sliderPosition(selected) }}
+	<div class="space-y-1">
+		<div class="flex flex-wrap items-baseline justify-between gap-x-3">
+			<label for={ name } class="text-sm font-semibold">{ title }</label>
+			<output for={ name }>{ words[position] }</output>
+		</div>
+		<input
+			id={ name }
+			name={ name }
+			type="range"
+			min="0"
+			max="5"
+			step="1"
+			value={ strconv.Itoa(position) }
+			aria-valuetext={ words[position] }
+			data-level-words={ strings.Join(words, "|") }
+			class="w-full"
+		/>
+		<div class="flex justify-between gap-4 text-sm text-muted-foreground" aria-hidden="true">
+			<span>{ words[1] }</span>
+			<span class="text-right">{ words[5] }</span>
+		</div>
+	</div>
+}
+
+templ scaleSliders(listedSillage, ownSillage, listedLongevity, ownLongevity string) {
+	@levelSlider("listed_sillage", "Sillage, angegeben", listedSillage, levelWords(perfume.SillageLabel))
+	@levelSlider("own_sillage", "Sillage, bei mir", ownSillage, levelWords(perfume.SillageLabel))
+	@levelSlider("listed_longevity", "Haltbarkeit, angegeben", listedLongevity, levelWords(longevityWord))
+	@levelSlider("own_longevity", "Haltbarkeit, bei mir", ownLongevity, levelWords(longevityWord))
+}

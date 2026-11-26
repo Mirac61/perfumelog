@@ -133,6 +133,14 @@ type Perfume struct {
 	Photos []Photo
 }
 
+// Scales are the levels 1 to 5 that change with experience. Nil means open.
+type Scales struct {
+	ListedSillage   *int
+	OwnSillage      *int
+	ListedLongevity *int
+	OwnLongevity    *int
+}
+
 type Note struct {
 	Layer    Layer
 	Position int

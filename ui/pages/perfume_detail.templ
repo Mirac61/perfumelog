@@ -55,8 +55,9 @@ templ PerfumeDetail(data PerfumeDetailData) {
 					}
 					<section class="space-y-3">
 						@sectionTitle("Sillage und Haltbarkeit")
-						@scaleComparison("Sillage", item.ListedSillage, item.OwnSillage, perfume.SillageLabel)
-						@scaleComparison("Haltbarkeit", item.ListedLongevity, item.OwnLongevity, perfume.LongevityLabel)
+						@sillageTimeline(item.ListedSillage, item.OwnSillage)
+						@longevityTimeline(item.ListedLongevity, item.OwnLongevity)
+						@scaleEditor(item)
 					</section>
 					if labels := suitabilityLabels(item.Tags); len(labels) > 0 {
 						<section class="space-y-3">
@@ -98,6 +99,19 @@ templ PerfumeDetail(data PerfumeDetailData) {
 			</div>
 		</main>
 	}
+}
+
+// The scales can be changed right here, without the whole form.
+templ scaleEditor(item perfume.Perfume) {
+	<details id="scales">
+		<summary class="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">Werte verstellen</summary>
+		<form method="post" action={ perfumeHref(item) + "/scales" } class="space-y-5 pt-3">
+			@scaleSliders(levelValue(item.ListedSillage), levelValue(item.OwnSillage), levelValue(item.ListedLongevity), levelValue(item.OwnLongevity))
+			@button.Button(button.Props{Type: button.TypeSubmit}) {
+				Werte speichern
+			}
+		</form>
+	</details>
 }
 
 templ savedNotice() {
