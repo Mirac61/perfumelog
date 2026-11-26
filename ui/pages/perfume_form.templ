@@ -13,20 +13,24 @@ import (
 )
 
 type PerfumeFormData struct {
-	ID              int64
-	Name            string
-	Brand           string
-	Concentration   perfume.Concentration
-	ReleaseYear     string
-	BottleKind      perfume.BottleKind
-	SizeML          string
-	FillLevel       perfume.FillLevel
-	NotesTop        string
-	NotesHeart      string
-	NotesBase       string
-	NotesList       string
-	Directions      []perfume.Direction
-	MainDirection   perfume.Direction
+	ID            int64
+	Name          string
+	Brand         string
+	Concentration perfume.Concentration
+	ReleaseYear   string
+	BottleKind    perfume.BottleKind
+	SizeML        string
+	FillLevel     perfume.FillLevel
+	NotesTop      string
+	NotesHeart    string
+	NotesBase     string
+	NotesList     string
+	Directions    []perfume.Direction
+	MainDirection perfume.Direction
+	DupeOfName    string
+	DupeOfBrand   string
+	// Owned feeds the suggestions for the original of a dupe.
+	Owned           []perfume.Perfume
 	Seasons         []perfume.Season
 	Daytimes        []perfume.Daytime
 	Occasions       []perfume.Occasion
@@ -230,6 +234,7 @@ templ PerfumeForm(data PerfumeFormData) {
 							}
 						</div>
 					</section>
+					@dupeFields(data)
 				</div>
 				<div class="space-y-6">
 					<section class="space-y-3">

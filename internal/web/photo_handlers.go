@@ -33,17 +33,17 @@ func (s *Server) photoUpload(w http.ResponseWriter, r *http.Request) {
 
 	data, problem := readUpload(w, r)
 	if problem != "" {
-		rejectUpload(w, r, owned, problem)
+		s.rejectUpload(w, r, owned, problem)
 		return
 	}
 
 	fileName, err := s.photos.Save(data)
 	switch {
 	case errors.Is(err, photo.ErrNotJPEG):
-		rejectUpload(w, r, owned, photo.ErrNotJPEG.Error()+".")
+		s.rejectUpload(w, r, owned, photo.ErrNotJPEG.Error()+".")
 		return
 	case errors.Is(err, photo.ErrTooLarge):
-		rejectUpload(w, r, owned, photo.ErrTooLarge.Error()+".")
+		s.rejectUpload(w, r, owned, photo.ErrTooLarge.Error()+".")
 		return
 	case err != nil:
 		s.internalError(w, r, err)
@@ -87,9 +87,9 @@ func readUpload(w http.ResponseWriter, r *http.Request) (data []byte, problem st
 	return data, ""
 }
 
-func rejectUpload(w http.ResponseWriter, r *http.Request, item perfume.Perfume, problem string) {
+func (s *Server) rejectUpload(w http.ResponseWriter, r *http.Request, item perfume.Perfume, problem string) {
 	data := pages.PerfumeDetailData{Perfume: item, PhotoError: problem}
-	renderPage(w, r, pages.PerfumeDetail(data), http.StatusUnprocessableEntity)
+	s.renderDetail(w, r, data, http.StatusUnprocessableEntity)
 }
 
 func (s *Server) photoServe(w http.ResponseWriter, r *http.Request) {

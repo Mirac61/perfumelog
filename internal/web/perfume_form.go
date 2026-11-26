@@ -37,6 +37,8 @@ func parsePerfumeForm(w http.ResponseWriter, r *http.Request) (pages.PerfumeForm
 		OwnLongevity:    r.PostFormValue("own_longevity"),
 		Liking:          r.PostFormValue("liking"),
 		SourceReference: source.Text(r.PostFormValue("source_reference")),
+		DupeOfName:      source.Text(r.PostFormValue("dupe_of_name")),
+		DupeOfBrand:     source.Text(r.PostFormValue("dupe_of_brand")),
 		ImageURL:        strings.TrimSpace(r.PostFormValue("image_url")),
 	}
 
@@ -126,6 +128,8 @@ func formFromPerfume(value perfume.Perfume) pages.PerfumeFormData {
 		PersonalNote:    value.PersonalNote,
 		ReferenceURL:    value.ReferenceURL,
 		MainDirection:   value.MainDirection,
+		DupeOfName:      value.DupeOfName,
+		DupeOfBrand:     value.DupeOfBrand,
 	}
 	if value.ReleaseYear != 0 {
 		form.ReleaseYear = strconv.Itoa(value.ReleaseYear)
@@ -176,6 +180,8 @@ func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
 		PersonalNote:    strings.TrimSpace(form.PersonalNote),
 		ReferenceURL:    form.ReferenceURL,
 		MainDirection:   form.MainDirection,
+		DupeOfName:      form.DupeOfName,
+		DupeOfBrand:     form.DupeOfBrand,
 		Source:          form.Source,
 		SourceReference: form.SourceReference,
 	}

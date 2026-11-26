@@ -31,7 +31,7 @@ func (p Perfume) HasTag(kind TagKind, value string) bool {
 }
 
 func (p Perfume) mentions(query string) bool {
-	texts := []string{p.Name, p.Brand}
+	texts := []string{p.Name, p.Brand, p.DupeOfName, p.DupeOfBrand}
 	for _, note := range p.Notes {
 		texts = append(texts, note.Name)
 	}

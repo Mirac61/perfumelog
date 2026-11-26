@@ -122,6 +122,8 @@ type Perfume struct {
 	PersonalNote    string
 	ReferenceURL    string
 	MainDirection   Direction
+	DupeOfName      string
+	DupeOfBrand     string
 	Source          Source
 	SourceReference string
 	SourceFetchedAt time.Time

@@ -1,0 +1,95 @@
+package pages
+
+import (
+	"slices"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+)
+
+// DupeLinks is what the collection knows about the dupes of one perfume.
+type DupeLinks struct {
+	Original    perfume.Perfume
+	HasOriginal bool
+	Dupes       []perfume.Perfume
+}
+
+func originalText(name, brand string) string {
+	if brand == "" {
+		return name
+	}
+	return name + " (" + brand + ")"
+}
+
+templ dupeNotes(item perfume.Perfume, links DupeLinks) {
+	if links.HasOriginal {
+		<p>
+			Dupe von
+			<a href={ perfumeHref(links.Original) } class="inline-flex min-h-11 items-center underline underline-offset-4">{ originalText(links.Original.Name, links.Original.Brand) }</a>
+		</p>
+	} else if item.DupeOfName != "" {
+		<p>Dupe von { originalText(item.DupeOfName, item.DupeOfBrand) }</p>
+	}
+	if len(links.Dupes) > 0 {
+		<div>
+			<p class="text-sm text-muted-foreground">Dupes davon in deiner Sammlung</p>
+			<ul class="flex flex-wrap gap-x-5">
+				for _, dupe := range links.Dupes {
+					<li>
+						<a href={ perfumeHref(dupe) } class="inline-flex min-h-11 items-center underline underline-offset-4">{ originalText(dupe.Name, dupe.Brand) }</a>
+					</li>
+				}
+			</ul>
+		</div>
+	}
+}
+
+// suggestedValues lists each value once, in order, without the perfume being edited.
+func suggestedValues(owned []perfume.Perfume, editedID int64, value func(perfume.Perfume) string) []string {
+	var values []string
+	for _, item := range owned {
+		if item.ID != editedID {
+			values = append(values, value(item))
+		}
+	}
+	slices.Sort(values)
+	return slices.Compact(values)
+}
+
+func perfumeName(item perfume.Perfume) string {
+	return item.Name
+}
+
+func perfumeBrand(item perfume.Perfume) string {
+	return item.Brand
+}
+
+templ dupeFields(data PerfumeFormData) {
+	<section class="space-y-4">
+		<h2 class="font-heading text-xl font-semibold">Dupe</h2>
+		<p class="text-sm text-muted-foreground">Nur ausfüllen, wenn dieser Duft einem anderen nachempfunden ist.</p>
+		<div class="space-y-1.5">
+			@label.Label(label.Props{For: "dupe_of_name"}) {
+				Dupe von: Name
+			}
+			@input.Input(input.Props{ID: "dupe_of_name", Name: "dupe_of_name", Value: data.DupeOfName, Attributes: templ.Attributes{"list": "dupe-names", "maxlength": "200", "autocomplete": "off"}})
+			@suggestionList("dupe-names", suggestedValues(data.Owned, data.ID, perfumeName))
+		</div>
+		<div class="space-y-1.5">
+			@label.Label(label.Props{For: "dupe_of_brand"}) {
+				Marke des Originals
+			}
+			@input.Input(input.Props{ID: "dupe_of_brand", Name: "dupe_of_brand", Value: data.DupeOfBrand, Attributes: templ.Attributes{"list": "dupe-brands", "maxlength": "200", "autocomplete": "off"}})
+			@suggestionList("dupe-brands", suggestedValues(data.Owned, data.ID, perfumeBrand))
+		</div>
+	</section>
+}
+
+templ suggestionList(id string, values []string) {
+	<datalist id={ id }>
+		for _, value := range values {
+			<option value={ value }></option>
+		}
+	</datalist>
+}

@@ -13,7 +13,8 @@ var ErrNotFound = errors.New("store: nicht gefunden")
 
 const perfumeColumns = `id, user_id, name, brand, concentration, release_year, bottle_kind, size_ml,
 	fill_level, listed_sillage, own_sillage, listed_longevity, own_longevity, liking,
-	personal_note, reference_url, main_direction, source, source_reference, source_fetched_at, created_at, updated_at`
+	personal_note, reference_url, main_direction, dupe_of_name, dupe_of_brand, source, source_reference,
+	source_fetched_at, created_at, updated_at`
 
 type PerfumeStore struct {
 	db *sql.DB
@@ -33,12 +34,14 @@ func (s *PerfumeStore) Create(ctx context.Context, userID int64, p perfume.Perfu
 	res, err := tx.ExecContext(ctx, `
 		INSERT INTO perfumes (user_id, name, brand, concentration, release_year, bottle_kind, size_ml,
 			fill_level, listed_sillage, own_sillage, listed_longevity, own_longevity, liking,
-			personal_note, reference_url, main_direction, source, source_reference, source_fetched_at, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			personal_note, reference_url, main_direction, dupe_of_name, dupe_of_brand, source, source_reference,
+			source_fetched_at, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		userID, p.Name, p.Brand, p.Concentration, p.ReleaseYear, p.BottleKind, p.SizeML,
 		p.FillLevel, nullLevel(p.ListedSillage), nullLevel(p.OwnSillage),
 		nullLevel(p.ListedLongevity), nullLevel(p.OwnLongevity), nullLevel(p.Liking),
-		p.PersonalNote, p.ReferenceURL, p.MainDirection, p.Source, p.SourceReference, formatTime(p.SourceFetchedAt),
+		p.PersonalNote, p.ReferenceURL, p.MainDirection, p.DupeOfName, p.DupeOfBrand,
+		p.Source, p.SourceReference, formatTime(p.SourceFetchedAt),
 		formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
 	if err != nil {
 		return 0, err
@@ -142,12 +145,14 @@ func (s *PerfumeStore) Update(ctx context.Context, userID int64, p perfume.Perfu
 	res, err := tx.ExecContext(ctx, `
 		UPDATE perfumes SET name = ?, brand = ?, concentration = ?, release_year = ?, bottle_kind = ?,
 			size_ml = ?, fill_level = ?, listed_sillage = ?, own_sillage = ?, listed_longevity = ?,
-			own_longevity = ?, liking = ?, personal_note = ?, reference_url = ?, main_direction = ?, updated_at = ?
+			own_longevity = ?, liking = ?, personal_note = ?, reference_url = ?, main_direction = ?,
+			dupe_of_name = ?, dupe_of_brand = ?, updated_at = ?
 		WHERE id = ? AND user_id = ?`,
 		p.Name, p.Brand, p.Concentration, p.ReleaseYear, p.BottleKind, p.SizeML,
 		p.FillLevel, nullLevel(p.ListedSillage), nullLevel(p.OwnSillage),
 		nullLevel(p.ListedLongevity), nullLevel(p.OwnLongevity), nullLevel(p.Liking),
-		p.PersonalNote, p.ReferenceURL, p.MainDirection, formatTime(p.UpdatedAt), p.ID, userID)
+		p.PersonalNote, p.ReferenceURL, p.MainDirection, p.DupeOfName, p.DupeOfBrand,
+		formatTime(p.UpdatedAt), p.ID, userID)
 	if err != nil {
 		return err
 	}
@@ -287,7 +292,7 @@ func scanPerfume(row scanner) (perfume.Perfume, error) {
 	err := row.Scan(&p.ID, &p.UserID, &p.Name, &p.Brand, &p.Concentration, &p.ReleaseYear,
 		&p.BottleKind, &p.SizeML, &p.FillLevel, &p.ListedSillage, &p.OwnSillage,
 		&p.ListedLongevity, &p.OwnLongevity, &p.Liking, &p.PersonalNote, &p.ReferenceURL,
-		&p.MainDirection, &p.Source, &p.SourceReference, &fetchedAt, &createdAt, &updatedAt)
+		&p.MainDirection, &p.DupeOfName, &p.DupeOfBrand, &p.Source, &p.SourceReference, &fetchedAt, &createdAt, &updatedAt)
 	if err != nil {
 		return perfume.Perfume{}, fmt.Errorf("perfume scannen: %w", err)
 	}

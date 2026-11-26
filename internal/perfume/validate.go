@@ -15,6 +15,9 @@ var (
 	ErrSizeInvalid   = errors.New("Die Menge ist ungültig")                     //nolint:staticcheck
 	ErrURLInvalid    = errors.New("Der Link muss mit http oder https beginnen") //nolint:staticcheck
 	ErrLevelInvalid  = errors.New("Die Bewertung ist ungültig")                 //nolint:staticcheck
+
+	ErrDupeNameRequired = errors.New("Beim Dupe fehlt der Name des Originals")         //nolint:staticcheck
+	ErrDupeOfItself     = errors.New("Ein Parfüm kann kein Dupe von sich selbst sein") //nolint:staticcheck
 )
 
 // Validate prüft die Pflichtfelder und Werte eines Parfüms. Wertelisten
@@ -43,6 +46,20 @@ func (p *Perfume) Validate() error {
 		!validScale(p.ListedLongevity) || !validScale(p.OwnLongevity) ||
 		!validScale(p.Liking) {
 		return ErrLevelInvalid
+	}
+	return p.validateDupe()
+}
+
+func (p *Perfume) validateDupe() error {
+	hasName := strings.TrimSpace(p.DupeOfName) != ""
+	hasBrand := strings.TrimSpace(p.DupeOfBrand) != ""
+	if hasBrand && !hasName {
+		return ErrDupeNameRequired
+	}
+
+	namesItself := sameText(p.DupeOfName, p.Name) && sameText(p.DupeOfBrand, p.Brand)
+	if namesItself {
+		return ErrDupeOfItself
 	}
 	return nil
 }

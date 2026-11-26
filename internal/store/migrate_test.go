@@ -56,7 +56,12 @@ func TestExistingPerfumeSurvivesTheMigrations(t *testing.T) {
 		t.Errorf("got main direction %q, want it empty", item.MainDirection)
 	}
 
+	if item.DupeOfName != "" || item.DupeOfBrand != "" {
+		t.Errorf("got dupe of %q by %q, want both empty", item.DupeOfName, item.DupeOfBrand)
+	}
+
 	item.MainDirection = perfume.DirectionWoody
+	item.DupeOfName = "Paragon"
 	item.UpdatedAt = time.Now()
 	if err := perfumes.Update(t.Context(), 1, item); err != nil {
 		t.Fatalf("update: %v", err)
@@ -65,6 +70,9 @@ func TestExistingPerfumeSurvivesTheMigrations(t *testing.T) {
 	saved, err := perfumes.Get(t.Context(), 1, 1)
 	if err != nil {
 		t.Fatalf("get after update: %v", err)
+	}
+	if saved.DupeOfName != "Paragon" {
+		t.Errorf("got dupe of %q, want %q", saved.DupeOfName, "Paragon")
 	}
 	if saved.MainDirection != perfume.DirectionWoody || saved.Name != "Alter Duft" {
 		t.Errorf("got %q with main direction %q, want %q with %q", saved.Name, saved.MainDirection, "Alter Duft", perfume.DirectionWoody)

@@ -40,7 +40,7 @@ func (s *Server) perfumeForm(w http.ResponseWriter, r *http.Request) {
 	}
 	data.Lookup.HasFragella = s.lookup.fragella != nil
 	data.Lookup.Remaining = s.remainingSearches(r.Context())
-	renderPage(w, r, pages.PerfumeForm(data), http.StatusOK)
+	s.renderForm(w, r, data)
 }
 
 func (s *Server) formFromResult(r *http.Request, resultID string) (pages.PerfumeFormData, error) {
@@ -120,7 +120,7 @@ func (s *Server) perfumeLookup(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) renderLookup(w http.ResponseWriter, r *http.Request, result pages.LookupData) {
 	result.Remaining = s.remainingSearches(r.Context())
-	renderPage(w, r, pages.PerfumeForm(pages.PerfumeFormData{Lookup: result}), http.StatusOK)
+	s.renderForm(w, r, pages.PerfumeFormData{Lookup: result})
 }
 
 // remainingSearches is nil without a key or when Fragella does not answer in time.

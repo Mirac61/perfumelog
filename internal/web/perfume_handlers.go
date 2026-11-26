@@ -27,7 +27,7 @@ func (s *Server) perfumeCreate(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 			return
 		}
-		renderPage(w, r, pages.PerfumeForm(withError(form, err.Error())), http.StatusOK)
+		s.renderForm(w, r, withError(form, err.Error()))
 		return
 	}
 
@@ -58,7 +58,7 @@ func (s *Server) perfumeDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := pages.PerfumeDetailData{Perfume: item, JustSaved: r.URL.Query().Get("saved") == "1"}
-	renderPage(w, r, pages.PerfumeDetail(data), http.StatusOK)
+	s.renderDetail(w, r, data, http.StatusOK)
 }
 
 func (s *Server) perfumeEdit(w http.ResponseWriter, r *http.Request) {
@@ -66,7 +66,7 @@ func (s *Server) perfumeEdit(w http.ResponseWriter, r *http.Request) {
 	if !found {
 		return
 	}
-	renderPage(w, r, pages.PerfumeForm(formFromPerfume(item)), http.StatusOK)
+	s.renderForm(w, r, formFromPerfume(item))
 }
 
 // loadPerfume reads the perfume named in the path. When it reports false, the response is already written.
@@ -110,7 +110,7 @@ func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		form.ID = id
-		renderPage(w, r, pages.PerfumeForm(withError(form, err.Error())), http.StatusOK)
+		s.renderForm(w, r, withError(form, err.Error()))
 		return
 	}
 
@@ -180,6 +180,31 @@ func (s *Server) perfumeDelete(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	http.Redirect(w, r, "/collection", http.StatusSeeOther)
+}
+
+// renderForm adds the own collection, which feeds the suggestions for the original of a dupe.
+func (s *Server) renderForm(w http.ResponseWriter, r *http.Request, data pages.PerfumeFormData) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	owned, err := s.perfumes.List(r.Context(), userID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	data.Owned = owned
+	renderPage(w, r, pages.PerfumeForm(data), http.StatusOK)
+}
+
+// renderDetail looks up dupes in the own collection only, so nothing foreign is ever linked.
+func (s *Server) renderDetail(w http.ResponseWriter, r *http.Request, data pages.PerfumeDetailData, status int) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	owned, err := s.perfumes.List(r.Context(), userID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	original, hasOriginal := perfume.OriginalOf(data.Perfume, owned)
+	data.Dupes = pages.DupeLinks{Original: original, HasOriginal: hasOriginal, Dupes: perfume.DupesOf(data.Perfume, owned)}
+	renderPage(w, r, pages.PerfumeDetail(data), status)
 }
 
 func perfumePath(id int64) string {

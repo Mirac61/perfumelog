@@ -17,6 +17,9 @@ templ perfumeTile(item perfume.Perfume) {
 		<div>
 			<h2 class="line-clamp-2 font-heading leading-tight font-semibold break-words">{ item.Name }</h2>
 			<p class="truncate text-sm text-muted-foreground">{ item.Brand }</p>
+			if item.DupeOfName != "" {
+				<p class="truncate text-sm">Dupe von { item.DupeOfName }</p>
+			}
 			if item.FillLevel == perfume.FillLevelEmpty {
 				<p class="text-sm font-semibold">leer</p>
 			}

@@ -1,0 +1,2 @@
+ALTER TABLE perfumes ADD COLUMN dupe_of_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE perfumes ADD COLUMN dupe_of_brand TEXT NOT NULL DEFAULT '';

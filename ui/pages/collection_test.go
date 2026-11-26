@@ -35,6 +35,11 @@ func TestCollectionShowsPerfumeTiles(t *testing.T) {
 			unwanted: []string{"Winter"},
 		},
 		{
+			name:    "dupe",
+			perfume: perfume.Perfume{DupeOfName: "Paragon"},
+			want:    []string{"Dupe von Paragon"},
+		},
+		{
 			name:    "empty bottle",
 			perfume: perfume.Perfume{FillLevel: perfume.FillLevelEmpty},
 			want:    []string{">leer<"},
