@@ -1,5 +1,5 @@
 {
-  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md, Phasen in docs/plan.md",
+  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md. Als Nächstes: docs/superpowers/plans/2026-11-26-design-v2.md",
   "tasks": [
     {
       "id": "1",
@@ -58,8 +58,13 @@
     },
     {
       "id": "12",
-      "title": "Neues Design: Nutzer findet es langweilig/typisch AI, Duftfarben nicht integriert, zu viele Kästen, Laptop-Layout fehlt. Richtung vorschlagen und Zustimmung abwarten",
-      "status": "IN_PROGRESS"
+      "title": "Neue Design-Richtung abgenommen, Plan geschrieben",
+      "status": "DONE"
+    },
+    {
+      "id": "13",
+      "title": "Phase 9 nach docs/superpowers/plans/2026-11-26-design-v2.md: Design v2, Regler/Zeitstrahl, Notenfotos, Dupes",
+      "status": "TODO"
     }
   ]
 }

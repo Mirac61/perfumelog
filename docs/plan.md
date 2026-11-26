@@ -12,6 +12,9 @@
 - Duftrichtungen, Jahreszeiten, Tag/Abend, Anlässe, eigene Notiz, Link
 - Sillage und Haltbarkeit jeweils **angegeben** und **bei mir** (5 Stufen oder „noch offen“). „Angegeben“ kommt von Fragella oder wird von Hand eingetragen
 - Gefallen (1 bis 5)
+- Dupe von: Name und Marke des Originals (freiwillig), siehe [design.md](design.md)
+- Hauptrichtung: bestimmt die Farbe des Dufts
+- Bilder zu den Noten (frei lizenziert, im Programm enthalten)
 - Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos
 
 **Inventur:** Der Nutzer hat noch keine Bestandsliste, sie entsteht in der App.
@@ -60,6 +63,7 @@ Eine Phase nach der anderen. Jede endet mit grünem `make check`.
 | 6 | Duftdaten: Scento und Fragella, Titelbild | Treffer, keine Treffer, keine Details, Kontingent leer, Ausfall und fehlender Key getestet |
 | 7 | Was trage ich? | Jede Regel hat einen Test, jede Anzeige-Situation wurde ausprobiert |
 | 8 | Abschluss: Security- und UX-Prüfung, README | Befunde behoben oder dem Nutzer genannt |
+| 9 | Design v2, Regler und Zeitstrahl, Notenbilder, Dupes ([Plan](superpowers/plans/2026-11-26-design-v2.md)) | Bei 1280 und 375 px vom Nutzer abgenommen |
 
 Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
 

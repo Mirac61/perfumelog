@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerfumeLog: Skizze v2 (Laptop)</title>
+<!--
+  Am 26.11.2026 vom Nutzer abgenommen ("ansonsten passt es"). Sie zeigt Aufbau und Farbe, nicht die genauen Maße.
+  Helle Rechtecke stehen für die eigenen Fotos. Schriften und Farbwerte gelten wie in design.md.
+  Noch nicht eingezeichnet: Notenbilder, Zeitstrahl, Dupe (siehe design.md).
+-->
+<style>
+  :root { --page: #F6F7F9; --surface: #FFFFFF; --text: #1C1F2A; --soft: #555B6E; --line: #D5D9E2; }
+  @media (prefers-color-scheme: dark) { :root { --page: #16171E; --surface: #20222C; --text: #ECEDF3; --soft: #A9AEBF; --line: #363948; } }
+  body { background: var(--page); color: var(--text); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; max-width: 680px; margin: 24px auto; padding: 0 16px; }
+  .top { display: flex; align-items: baseline; gap: 20px; padding: 0 0 10px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+  .top b { font-weight: 600; font-size: 15px; color: var(--text); margin-right: auto; }
+  .on { color: var(--text); border-bottom: 2px solid var(--text); padding-bottom: 9px; margin-bottom: -11px; }
+  .photo { background: #F4F2EE; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #55524c; font-size: 12px; }
+  .band { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 7px 0 4px; }
+  .band i, .shelf i { flex: 1; }
+  .soft { color: var(--soft); }
+  .mini { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .mini > div:first-child { width: 58px; height: 70px; border-radius: 6px; padding: 6px; box-sizing: border-box; }
+  .mini .photo { height: 100%; }
+  .field { border-radius: 8px; padding: 10px; }
+  .field .photo { height: 104px; }
+</style>
+
+<div class="top"><b>PerfumeLog</b><span class="on">Was trage ich?</span><span>Inventur</span><span>Neues Parfüm</span><span>Abmelden</span></div>
+<div style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;padding-top:18px">
+  <div>
+    <div class="soft" style="font-size:12px;margin-bottom:4px">Wofür?</div>
+    <div class="soft" style="font-size:21px;line-height:1.65">
+      <div>Uni/Arbeit</div><div>Alltag</div>
+      <div style="color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px">Date<span style="width:28px;height:4px;background:#9C6B98"></span></div>
+      <div>Ausgehen</div><div>Sport</div><div>festlich</div>
+    </div>
+    <div class="soft" style="font-size:13px;margin-top:16px;border-top:1px solid var(--line);padding-top:10px">Abend · Herbst<br>Richtung egal</div>
+  </div>
+  <div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#9C6B98;border-radius:12px;overflow:hidden">
+      <div style="padding:22px"><div class="photo" style="height:230px">dein Foto</div></div>
+      <div style="background:var(--surface);padding:18px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:26px;font-weight:600;line-height:1.2">Le Male</div>
+        <div class="soft" style="font-size:13px;margin-bottom:14px">Jean Paul Gaultier</div>
+        <div style="display:grid;grid-template-columns:5px 1fr;column-gap:10px;font-size:13px;line-height:1.35">
+          <span style="background:#9C6B98;opacity:.35"></span><div style="padding-bottom:7px"><span class="soft">Kopf</span><br>Minze, Lavendel</div>
+          <span style="background:#9C6B98;opacity:.65"></span><div style="padding-bottom:7px"><span class="soft">Herz</span><br>Zimt, Orangenblüte</div>
+          <span style="background:#9C6B98"></span><div><span class="soft">Basis</span><br>Vanille, Tonka</div>
+        </div>
+        <div style="font-size:13px;margin-top:14px">Passt: Date, Herbst, hält lang</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px">
+      <div class="mini"><div style="background:#7A5230"><div class="photo"></div></div><div><b>Terre d'Hermès</b><br><span class="soft">Date, Herbst</span></div></div>
+      <div class="mini"><div style="background:#2E86AB"><div class="photo"></div></div><div><b>Bleu de Chanel</b><br><span class="soft">Date</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="top" style="margin-top:40px"><b>PerfumeLog</b><span>Was trage ich?</span><span class="on">Inventur</span><span>Neues Parfüm</span><span>Abmelden</span></div>
+<div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding:14px 0 6px"><span style="font-size:24px;font-weight:600">5 Düfte</span><span class="soft" style="font-size:13px">1 fast leer</span><span class="soft" style="margin-left:auto;font-size:13px;border-bottom:1px solid var(--soft);width:170px;padding-bottom:3px">Suche</span></div>
+<div class="soft" style="font-size:12px;margin-bottom:4px">Dein Regal nach Richtung, antippen zum Filtern</div>
+<div class="shelf" style="display:flex;height:14px;border-radius:4px;overflow:hidden"><i style="flex:2;background:#D9A400"></i><i style="background:#2E86AB"></i><i style="background:#4F7942"></i><i style="background:#7A5230"></i><i style="flex:2;background:#9C6B98"></i><i style="background:#C07A0E"></i></div>
+<div class="soft" style="display:flex;font-size:11px;margin:4px 0 16px"><span style="flex:2">frisch 2</span><span style="flex:1">aqua 1</span><span style="flex:1">grün 1</span><span style="flex:1">holzig 1</span><span style="flex:2">süß 2</span><span style="flex:1">Amber 1</span></div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;font-size:13px">
+  <div><div class="field" style="background:#2E86AB"><div class="photo"></div></div><div class="band"><i style="background:#2E86AB"></i></div><b>Acqua di Giò</b></div>
+  <div><div class="field" style="background:#D9A400"><div class="photo"></div></div><div class="band"><i style="background:#D9A400"></i><i style="background:#4F7942"></i><i style="background:#9C6B98"></i></div><b>Layton</b></div>
+  <div><div class="field" style="background:#9C6B98"><div class="photo"></div></div><div class="band"><i style="background:#9C6B98"></i><i style="background:#C07A0E"></i></div><b>Le Male</b></div>
+  <div><div class="field" style="background:#7A5230"><div class="photo"></div></div><div class="band"><i style="background:#7A5230"></i><i style="background:#D9A400"></i></div><b>Terre d'Hermès</b></div>
+  <div><div style="background:#4F7942;border-radius:8px;height:124px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:600">BC</div><div class="band"><i style="background:#4F7942"></i></div><b>Bleu de Chanel</b></div>
+</div>
+</html>

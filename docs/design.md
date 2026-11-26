@@ -2,9 +2,11 @@
 
 ## Idee
 
-Eine ruhige, genaue Oberfläche wie ein gut sortiertes Regal. **Farbe kommt nur von zwei Dingen: den Flakonfotos und den Duftrichtungen.** Deshalb gibt es keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt.
+Farbig, ruhig, genau, wie Flakons aus farbigem Glas in einem Regal. **Farbe kommt nur von zwei Dingen: den Flakonfotos und den Duftrichtungen.** Deshalb gibt es keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt. Die Duftfarben **tragen** das Design: als Flächen und Bänder, nicht nur als kleine Punkte.
 
-Das eine Wiedererkennungsmerkmal ist der **Duftverlauf**: Kopf, Herz und Basis untereinander in der Reihenfolge, in der man sie riecht. Ein senkrechter Balken links wird von Schicht zu Schicht kräftiger. Keine gezeichnete Dreiecks-Pyramide, auf 375 px wäre darin kein Platz für Text. Keine erfundenen Zeitangaben.
+> **Stand v2 (26.11.2026):** Der Nutzer fand den ersten Entwurf langweilig und „typisch AI“: Farben kaum sichtbar, zu viele Kästen, kein Laptop-Layout. Abgenommen ist die Skizze [design-skizze-v2.html](design-skizze-v2.html). Umsetzung: [Plan](superpowers/plans/2026-11-26-design-v2.md).
+
+Das eine Wiedererkennungsmerkmal ist der **Duftverlauf**: Kopf, Herz und Basis untereinander in der Reihenfolge, in der man sie riecht. Ein senkrechter Balken links wird von Schicht zu Schicht kräftiger. Keine gezeichnete Dreiecks-Pyramide, auf 375 px wäre darin kein Platz für Text. Der Duftverlauf bekommt keine Zeitangaben. Zeiten gibt es nur beim Zeitstrahl der Haltbarkeit, und nur die dokumentierten (siehe unten).
 
 ## Farben
 
@@ -26,7 +28,7 @@ Punkte der Duftrichtungen haben einen dünnen Ring in der umgebenden Textfarbe, 
 
 Hell und dunkel richten sich nach dem Gerät (`prefers-color-scheme`), ohne Umschalter. Dafür die `.dark`-Logik der Komponentenbibliothek passend einstellen.
 
-**Duftrichtungen** (nur für Punkte, Streifen und den Duftverlauf, **nie als Textfarbe**, immer mit Namen daneben):
+**Duftrichtungen** (für Flächen, Bänder, Punkte und den Duftverlauf, **nie als Textfarbe**, nie ohne Namen in der Nähe):
 
 | Richtung | Farbe |
 |---|---|
@@ -51,33 +53,61 @@ Größen: 14, 16 (Fließtext, auch in Eingaben, sonst zoomt das iPhone), 20, 28 
 
 ## Layout
 
-Zuerst für 375 px, bis 1280 px benutzbar. Raster in 4-px-Schritten. Linksbündig. Tippziele mindestens 44 px. Für Knöpfe, Eingaben und Auswahlfelder setzt `app.css` das zentral, nicht jede Seite einzeln. Unten eine feste Leiste mit drei Zielen, mit Abstand für `safe-area-inset-bottom`. Am Desktop rückt die Navigation nach oben.
+Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 px. Raster in 4-px-Schritten. Linksbündig. Tippziele mindestens 44 px. Für Knöpfe, Eingaben und Auswahlfelder setzt `app.css` das zentral, nicht jede Seite einzeln.
 
-```
- Was trage ich?                    Inventur
- [Uni/Arbeit] [Date] [Ausgehen]    24 Düfte · 3 fast leer
- [Alltag] [Sport] [festlich]       [Suche…]
- [Tag] [Abend]   [Herbst ▾]        [holzig] [süß] [fast leer]
- Richtung: egal ▾
-                                   ┌────┐ ┌────┐
- ┌──────────────────────┐          │Foto│ │Foto│
- │      Foto, groß      │          └────┘ └────┘
- │ Name · Marke         │          Name   Name
- │ ▍Kopf  …             │          ▬▬▬    ▬▬  ← Richtungsfarben
- │ █Basis …             │
- │ Passt: Abend, Herbst │
- └──────────────────────┘
- [Foto] Zweiter Treffer
- [Foto] Dritter Treffer
- ─────────────────────────────────
-  Was trage ich?   Inventur    +
-```
+**Navigation:** Am Handy eine feste Leiste unten mit drei Zielen, mit Abstand für `safe-area-inset-bottom`. Ab 1024 px eine Leiste oben: links „PerfumeLog“, rechts die drei Ziele und „Abmelden“. Der Inhalt ist dann bis 1152 px breit, keine schmale Spalte in der Mitte. Am Handy bleibt „Abmelden“ unten in der Inventur.
 
-- Bester Vorschlag groß, die zwei anderen kompakt. Die Rangfolge ist sichtbar
-- **Inventur:** Parfümkacheln in zwei Spalten (ab 640 px drei): Foto im Format 3:4, darunter Name, Marke und die Duftrichtungen als Punkt mit Name. Ohne Foto steht dort eine ruhige Fläche mit „Kein Foto“. Die Kacheln stehen in der Inventur, darüber Zahlen, Suche und Filter. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf. Die Zahl pro Duftrichtung steht im Filter selbst
-- **Detail:** oben ein Weg zurück, wie auch im Formular. Das Verwalten der Fotos (hinzufügen, löschen mit Rückfrage) steht eingeklappt unten, ohne Fotos ist es offen. Auf den Fotos selbst liegen keine Knöpfe
-- **Detail, Reihenfolge:** Fotos, Name mit Duftrichtungen, Duftverlauf, dann ein Vergleich „angegeben / bei mir“ für Sillage und Haltbarkeit als zwei fünfstufige Balken direkt untereinander, immer mit Wort. Weiter unten „Bestand“ mit Art, Menge und vier Knöpfen für den Füllstand
-- **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, Bewertungen als Tipp-Knöpfe, nur Name und Marke sind Pflicht, nach dem Speichern „Nächstes hinzufügen“
+| Seite | Ab 1024 px | Handy |
+|---|---|---|
+| Was trage ich? | Auswahl links, Vorschläge rechts | untereinander, Anlässe als große Wörter in zwei Spalten |
+| Inventur | 4 Spalten, ab 1280 px 5, darüber das Farbregal | 2 Spalten (ab 640 px 3) |
+| Parfüm | Fotos links, Angaben rechts | untereinander |
+| Anlegen, Ändern | zwei Spalten | eine Spalte |
+
+**Wenige Kästen.** Ordnung entsteht durch Abstand, Schriftgröße und Trennlinien. Einen Rahmen bekommen nur Eingaben und Auswahlknöpfe, die man daran erkennt. Keine Rahmen um Vorschläge, Meldungen, Trefferlisten und leere Ansichten. Meldungen sind eine ruhig gefüllte Fläche, Trefferlisten haben Trennlinien.
+
+## Farbe im Einsatz
+
+- **Hauptrichtung:** Jeder Duft hat eine. Sie ist wählbar, sobald er mehrere Richtungen hat. Ohne Wahl gilt die erste in der Reihenfolge der Tabelle oben. Aus einer Datenquelle ist es deren erste (stärkste) Richtung
+- **Farbfläche:** Das Foto liegt mit Rand auf einer Fläche in der Farbe der Hauptrichtung. Ohne Richtung ist die Fläche ruhig (`--muted`). Ohne Foto stehen dort die Anfangsbuchstaben auf einem ruhigen Feld, nie als Text direkt auf der Farbe
+- **Farbband:** ein Streifen mit gleich breiten Abschnitten für alle Richtungen eines Dufts, darunter die Namen als kleiner Text
+- **Duftverlauf:** Der Balken hat die Farbe der Hauptrichtung und wird von Kopf zu Basis kräftiger (35, 65, 100 Prozent)
+- **Farbregal** (Inventur): ein Band, dessen Abschnitte so breit sind wie der Anteil der Richtung an allen vergebenen Richtungen. Jeder Abschnitt hat Name und Zahl, ist ein Filter-Link und am Handy mindestens 44 px hoch antippbar
+
+## Seiten
+
+- **Was trage ich?:** Die Anlässe sind große Wörter, der gewählte ist kräftig mit einem Farbstrich darunter in der Farbe des besten Vorschlags (ohne Vorschlag in Textfarbe). Bester Vorschlag groß auf seiner Farbfläche, die zwei anderen kompakt. Die Rangfolge ist sichtbar
+- **Inventur:** Kacheln mit Farbfläche (3:4), darunter Farbband, Name, Marke. Zahlen, Suche, Farbregal und Füllstand-Filter darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
+- **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos, Name mit Richtungen und Dupe, Duftverlauf mit Notenbildern, Sillage, Haltbarkeit, weitere Angaben, „Bestand“ mit vier Knöpfen für den Füllstand, „Nachlesen“, eingeklappt „Fotos verwalten“ (ohne Fotos offen). Auf den Fotos selbst liegen keine Knöpfe
+- **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht, nach dem Speichern „Nächstes hinzufügen“
+
+## Notenbilder
+
+Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder neben dem Namen, wie bei Fragrantica.
+
+- Nur frei lizenzierte Fotos von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA, **kein** NC oder ND), fest im Programm unter `ui/assets/notes/`. Nie Bilder von Fragrantica oder Parfumo, nie von fremden Servern nachladen
+- Jedes Bild hat in `ui/assets/notes/credits.json` Titel, Urheber, Lizenz und Quelle. Die Seite `/credits` („Bildnachweis“, verlinkt unter dem Duftverlauf) zeigt das an
+- Eine Note findet ihr Bild über eine Namenstabelle in Deutsch und Englisch, ohne Rücksicht auf Groß- und Kleinschreibung und doppelte Leerzeichen. Nur ganze Namen zählen („Rosmarin“ ist keine „Rose“)
+- Unbekannte Noten bekommen einen ruhigen Kreis mit dem Anfangsbuchstaben
+- Das Bild ist Schmuck (`alt=""`), der Name steht immer als Text daneben
+
+## Sillage und Haltbarkeit: Regler und Zeitstrahl
+
+**Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5). Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** bleibt bei den Auswahl-Chips.
+
+**Auf der Detailseite:**
+- **Haltbarkeit als Zeitstrahl** von 0 bis „über 12 Stunden“ mit zwei Zeilen, „angegeben“ und „bei mir“. Markiert ist der Zeitraum der Stufe. Die Abschnitte schließen lückenlos an: 0–2, 2–4, 4–8, 8–12, ab 12 Stunden. Als Text stehen die Wörter aus [datenquellen.md](datenquellen.md): „unter 2“, „2 bis 3“, „4 bis 7“, „8 bis 12“, „über 12 Stunden“
+- **Sillage** hat keine Zeit: dieselbe Darstellung mit fünf gleich breiten Stufen von „hautnah“ bis „raumfüllend“
+- Beide immer mit Wort, nie nur als Grafik
+
+## Dupe
+
+Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ ist ein Dupe von „Paragon“). Im Formular zwei freie Felder, „Dupe von: Name“ und „Marke“, mit Vorschlägen aus der eigenen Sammlung (`datalist`). Das Original muss nicht in der Sammlung sein.
+
+- Detailseite: „Dupe von Paragon (Marke)“. Ist das Original in der Sammlung, ist es ein Link
+- Detailseite des Originals: „Dupes davon in deiner Sammlung“ mit Links
+- Kachel: eine kleine Zeile „Dupe von Paragon“
+- Die Suche der Inventur findet den Dupe auch über Name und Marke des Originals
 
 ## UI-Bibliothek
 
@@ -88,7 +118,8 @@ Zuerst für 375 px, bis 1280 px benutzbar. Raster in 4-px-Schritten. Linksbündi
 | Aktionen | Button |
 | Formulare | Field, Input, Textarea, Native Select, Radio Group |
 | Mehrfachauswahl (Duftrichtungen, Jahreszeit, Tageszeit, Anlass) | eigener Auswahl-Chip |
-| Bewertungen | eigener Auswahl-Chip, Einfachauswahl |
+| Sillage, Haltbarkeit | eigener Schieberegler |
+| Gefallen | eigener Auswahl-Chip, Einfachauswahl |
 | Duftrichtungen | Badge |
 | Löschen bestätigen | Alert Dialog |
 | Filter am Handy | eigene Filter-Chips (Links), kein Sheet nötig |
@@ -96,9 +127,9 @@ Zuerst für 375 px, bis 1280 px benutzbar. Raster in 4-px-Schritten. Linksbündi
 | Leere Ansichten | eigener Baustein mit Knopf zum nächsten Schritt |
 | Laden | Spinner, Skeleton |
 
-Selbst gebaut werden nur: untere Navigation, Duftverlauf, Vergleichsbalken, Parfümkachel, Auswahl-Chip.
+Selbst gebaut werden nur: Navigation, Duftverlauf, Zeitstrahl, Schieberegler, Farbfläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
 
-Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei den Bewertungen ein Radioknopf mit „noch offen“ als erster Wahl: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
+Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, beim Gefallen ein Radioknopf mit „noch offen“ als erster Wahl: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
 
 ## htmx
 
