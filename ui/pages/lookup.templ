@@ -61,7 +61,7 @@ templ lookupSection(data LookupData) {
 			}
 		</form>
 		if data.Notice != "" {
-			<p class="rounded-xl border bg-card p-4" role="status">{ data.Notice }</p>
+			<p class="rounded-lg bg-muted p-4" role="status">{ data.Notice }</p>
 		}
 		if data.Searched != "" {
 			@lookupHits(data)

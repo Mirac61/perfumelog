@@ -90,3 +90,13 @@ func TestNavigationMarksTheCurrentPage(t *testing.T) {
 		})
 	}
 }
+
+func TestNavigationOffersLogoutOnWideScreens(t *testing.T) {
+	server := newTestServer(t)
+	cookie := signUp(t, server)
+
+	page := getAs(t, server, "/", cookie).Body.String()
+
+	navigation, _, _ := strings.Cut(page, "</nav>")
+	assertPage(t, navigation, []string{"PerfumeLog</p>", `action="/logout"`, "Abmelden"}, nil)
+}
