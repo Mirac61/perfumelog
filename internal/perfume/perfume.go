@@ -121,6 +121,7 @@ type Perfume struct {
 	Liking          *int
 	PersonalNote    string
 	ReferenceURL    string
+	MainDirection   Direction
 	Source          Source
 	SourceReference string
 	SourceFetchedAt time.Time

@@ -26,6 +26,7 @@ type PerfumeFormData struct {
 	NotesBase       string
 	NotesList       string
 	Directions      []perfume.Direction
+	MainDirection   perfume.Direction
 	Seasons         []perfume.Season
 	Daytimes        []perfume.Daytime
 	Occasions       []perfume.Occasion
@@ -207,6 +208,21 @@ templ PerfumeForm(data PerfumeFormData) {
 							@choiceChip("directions", string(direction), contains(data.Directions, direction)) {
 								@directionDot(direction)
 								{ direction.Label() }
+							}
+						}
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "main_direction"}) {
+							Hauptrichtung
+						}
+						@nativeselect.NativeSelect(nativeselect.Props{ID: "main_direction", Name: "main_direction", Class: "w-full"}) {
+							@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.MainDirection == ""}) {
+								automatisch
+							}
+							for _, direction := range perfume.Directions() {
+								@nativeselect.Option(nativeselect.OptionProps{Value: string(direction), Selected: data.MainDirection == direction}) {
+									{ direction.Label() }
+								}
 							}
 						}
 					</div>

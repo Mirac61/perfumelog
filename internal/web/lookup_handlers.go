@@ -158,6 +158,9 @@ func formFromDraft(draft perfume.Draft, candidate source.Candidate) pages.Perfum
 		Notes:           draft.Notes,
 	})
 	form.Directions = draft.Directions
+	if len(draft.Directions) > 0 {
+		form.MainDirection = draft.Directions[0]
+	}
 	form.Seasons = draft.Seasons
 	form.Daytimes = draft.Daytimes
 	form.Occasions = draft.Occasions

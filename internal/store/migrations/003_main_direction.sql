@@ -1,0 +1,1 @@
+ALTER TABLE perfumes ADD COLUMN main_direction TEXT NOT NULL DEFAULT '';

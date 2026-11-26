@@ -56,6 +56,9 @@ func parsePerfumeForm(w http.ResponseWriter, r *http.Request) (pages.PerfumeForm
 	if form.Directions, err = parseMulti(r, "directions", perfume.Directions()); err != nil {
 		return pages.PerfumeFormData{}, err
 	}
+	if form.MainDirection, err = parseOptional(r, "main_direction", perfume.Directions()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
 	if form.Seasons, err = parseMulti(r, "seasons", perfume.Seasons()); err != nil {
 		return pages.PerfumeFormData{}, err
 	}
@@ -122,6 +125,7 @@ func formFromPerfume(value perfume.Perfume) pages.PerfumeFormData {
 		Liking:          levelString(value.Liking),
 		PersonalNote:    value.PersonalNote,
 		ReferenceURL:    value.ReferenceURL,
+		MainDirection:   value.MainDirection,
 	}
 	if value.ReleaseYear != 0 {
 		form.ReleaseYear = strconv.Itoa(value.ReleaseYear)
@@ -171,6 +175,7 @@ func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
 		Liking:          liking,
 		PersonalNote:    strings.TrimSpace(form.PersonalNote),
 		ReferenceURL:    form.ReferenceURL,
+		MainDirection:   form.MainDirection,
 		Source:          form.Source,
 		SourceReference: form.SourceReference,
 	}
