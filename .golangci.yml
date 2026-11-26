@@ -1,0 +1,67 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gocognit
+    - gocritic
+    - gosec
+    - misspell
+    - nestif
+    - nilerr
+    - noctx
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+    - unparam
+    - varnamelen
+  settings:
+    gocognit:
+      min-complexity: 15
+    varnamelen:
+      max-distance: 1
+      min-name-length: 3
+      check-receiver: false
+      ignore-names:
+        - w
+        - r
+        - t
+        - i
+        - id
+        - db
+        - tx
+        - ok
+        - err
+        - ctx
+        - mu
+        - wg
+        # p = perfume.Perfume; der volle Name perfume kollidiert mit dem Paket
+        # perfumelog/internal/perfume und würde Typverweise wie perfume.Perfume
+        # verdecken.
+        - p
+      ignore-decls:
+        - w http.ResponseWriter
+        - r *http.Request
+        - t *testing.T
+        - tx *sql.Tx
+  exclusions:
+    generated: strict
+    presets:
+      - comments
+    # Von shadcn-templ erzeugt bzw. mitgeliefert, wird beim `add` neu geschrieben.
+    paths:
+      - "ui/components/"
+      - "utils/"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: strict
+    paths:
+      - "ui/components/"
+      - "utils/"

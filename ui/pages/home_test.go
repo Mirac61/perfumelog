@@ -1,0 +1,60 @@
+package pages
+
+import (
+	"perfumelog/internal/perfume"
+	"strings"
+	"testing"
+)
+
+func TestHomeShowsPerfumeTiles(t *testing.T) {
+	cases := []struct {
+		name     string
+		perfume  perfume.Perfume
+		want     []string
+		unwanted []string
+	}{
+		{
+			name:     "first photo as preview",
+			perfume:  perfume.Perfume{ID: 7, Name: "Testduft", Photos: []perfume.Photo{{ID: 3}, {ID: 4}}},
+			want:     []string{`href="/perfumes/7"`, `src="/photos/3?size=thumb"`, "Testduft"},
+			unwanted: []string{"/photos/4", "Kein Foto"},
+		},
+		{
+			name:     "placeholder without photo",
+			perfume:  perfume.Perfume{ID: 7},
+			want:     []string{"Kein Foto"},
+			unwanted: []string{"<img"},
+		},
+		{
+			name: "scent directions with color and name",
+			perfume: perfume.Perfume{Tags: []perfume.Tag{
+				{Kind: perfume.TagKindDirection, Value: string(perfume.DirectionWoody)},
+				{Kind: perfume.TagKindSeason, Value: string(perfume.SeasonWinter)},
+			}},
+			want:     []string{"bg-direction-woody", "holzig"},
+			unwanted: []string{"Winter"},
+		},
+		{
+			name:    "empty bottle",
+			perfume: perfume.Perfume{FillLevel: perfume.FillLevelEmpty},
+			want:    []string{">leer<"},
+		},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			html := render(t, Home([]perfume.Perfume{testCase.perfume}))
+
+			for _, part := range testCase.want {
+				if !strings.Contains(html, part) {
+					t.Errorf("got no %q, want it on the tile", part)
+				}
+			}
+			for _, part := range testCase.unwanted {
+				if strings.Contains(html, part) {
+					t.Errorf("got %q, want it left out", part)
+				}
+			}
+		})
+	}
+}

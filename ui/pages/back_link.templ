@@ -1,0 +1,10 @@
+package pages
+
+import "perfumelog/ui/components/icon"
+
+templ backLink(href string, label string) {
+	<a href={ href } class="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-muted-foreground hover:text-foreground" data-back-link>
+		@icon.ChevronLeft(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+		{ label }
+	</a>
+}

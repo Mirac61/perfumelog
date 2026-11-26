@@ -1,0 +1,285 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/components/nativeselect"
+	"perfumelog/ui/components/textarea"
+	"perfumelog/ui/layouts"
+)
+
+type PerfumeFormData struct {
+	ID              int64
+	Name            string
+	Brand           string
+	Concentration   perfume.Concentration
+	ReleaseYear     string
+	BottleKind      perfume.BottleKind
+	SizeML          string
+	FillLevel       perfume.FillLevel
+	NotesTop        string
+	NotesHeart      string
+	NotesBase       string
+	NotesList       string
+	Directions      []perfume.Direction
+	Seasons         []perfume.Season
+	Daytimes        []perfume.Daytime
+	Occasions       []perfume.Occasion
+	ListedSillage   string
+	OwnSillage      string
+	ListedLongevity string
+	OwnLongevity    string
+	Liking          string
+	PersonalNote    string
+	ReferenceURL    string
+	Error           string
+}
+
+func (d PerfumeFormData) title() string {
+	if d.ID == 0 {
+		return "Parfüm anlegen"
+	}
+	return "Parfüm ändern"
+}
+
+func (d PerfumeFormData) action() string {
+	if d.ID == 0 {
+		return "/perfumes"
+	}
+	return "/perfumes/" + strconv.FormatInt(d.ID, 10)
+}
+
+func (d PerfumeFormData) backHref() string {
+	if d.ID == 0 {
+		return "/"
+	}
+	return d.action()
+}
+
+func (d PerfumeFormData) backLabel() string {
+	if d.ID == 0 {
+		return "Zur Sammlung"
+	}
+	return "Zum Parfüm"
+}
+
+func contains[T comparable](values []T, wanted T) bool {
+	for _, value := range values {
+		if value == wanted {
+			return true
+		}
+	}
+	return false
+}
+
+func emptyScaleLabel(int) string { return "" }
+
+templ PerfumeForm(data PerfumeFormData) {
+	@layouts.Base(data.title(), "Trage ein Parfüm in deine Sammlung ein.") {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-24 pt-4">
+			@backLink(data.backHref(), data.backLabel())
+			<header class="space-y-2">
+				<h1 class="font-heading text-[28px] leading-tight font-semibold">{ data.title() }</h1>
+				<p class="text-muted-foreground">Nur Name und Marke sind Pflicht.</p>
+			</header>
+			if data.Error != "" {
+				<p class="text-destructive text-sm" role="alert">{ data.Error }</p>
+			}
+			<form method="post" action={ data.action() } class="space-y-6">
+				<section class="space-y-4">
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "name"}) {
+							Name
+						}
+						@input.Input(input.Props{ID: "name", Name: "name", Value: data.Name, Required: true})
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "brand"}) {
+							Marke
+						}
+						@input.Input(input.Props{ID: "brand", Name: "brand", Value: data.Brand, Required: true})
+					</div>
+					<div class="grid grid-cols-2 gap-4">
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "concentration"}) {
+								Konzentration
+							}
+							@nativeselect.NativeSelect(nativeselect.Props{ID: "concentration", Name: "concentration", Class: "w-full"}) {
+								@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.Concentration == ""}) {
+									–
+								}
+								for _, concentration := range perfume.Concentrations() {
+									@nativeselect.Option(nativeselect.OptionProps{Value: string(concentration), Selected: data.Concentration == concentration}) {
+										{ concentration.Label() }
+									}
+								}
+							}
+						</div>
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "release_year"}) {
+								Jahr
+							}
+							@input.Input(input.Props{ID: "release_year", Name: "release_year", Type: "number", Value: data.ReleaseYear, Attributes: templ.Attributes{"min": "1800", "max": "2100"}})
+						</div>
+					</div>
+					<div class="grid grid-cols-3 gap-4">
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "bottle_kind"}) {
+								Art
+							}
+							@nativeselect.NativeSelect(nativeselect.Props{ID: "bottle_kind", Name: "bottle_kind", Class: "w-full"}) {
+								for _, kind := range perfume.BottleKinds() {
+									@nativeselect.Option(nativeselect.OptionProps{Value: string(kind), Selected: data.BottleKind == kind}) {
+										{ kind.Label() }
+									}
+								}
+							}
+						</div>
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "size_ml"}) {
+								ml
+							}
+							@input.Input(input.Props{ID: "size_ml", Name: "size_ml", Type: "number", Value: data.SizeML, Attributes: templ.Attributes{"min": "0"}})
+						</div>
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "fill_level"}) {
+								Füllstand
+							}
+							@nativeselect.NativeSelect(nativeselect.Props{ID: "fill_level", Name: "fill_level", Class: "w-full"}) {
+								for _, level := range perfume.FillLevels() {
+									@nativeselect.Option(nativeselect.OptionProps{Value: string(level), Selected: data.FillLevel == level}) {
+										{ level.Label() }
+									}
+								}
+							}
+						</div>
+					</div>
+				</section>
+				<section class="space-y-4">
+					<h2 class="font-heading text-xl font-semibold">Duftverlauf</h2>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "notes_top"}) {
+							Kopfnoten
+						}
+						@input.Input(input.Props{ID: "notes_top", Name: "notes_top", Value: data.NotesTop, Attributes: templ.Attributes{"placeholder": "Bergamotte, Apfel"}})
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "notes_heart"}) {
+							Herznoten
+						}
+						@input.Input(input.Props{ID: "notes_heart", Name: "notes_heart", Value: data.NotesHeart, Attributes: templ.Attributes{"placeholder": "Rose, Lavendel"}})
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "notes_base"}) {
+							Basisnoten
+						}
+						@input.Input(input.Props{ID: "notes_base", Name: "notes_base", Value: data.NotesBase, Attributes: templ.Attributes{"placeholder": "Moschus, Vanille"}})
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "notes_list"}) {
+							Noten ohne Aufteilung
+						}
+						@input.Input(input.Props{ID: "notes_list", Name: "notes_list", Value: data.NotesList})
+					</div>
+				</section>
+				<section class="space-y-3">
+					<h2 class="font-heading text-xl font-semibold">Duftrichtungen</h2>
+					<div class="flex flex-wrap gap-2">
+						for _, direction := range perfume.Directions() {
+							@choiceChip("directions", string(direction), contains(data.Directions, direction)) {
+								@directionDot(direction)
+								{ direction.Label() }
+							}
+						}
+					</div>
+				</section>
+				<section class="space-y-3">
+					<h2 class="font-heading text-xl font-semibold">Jahreszeiten</h2>
+					<div class="flex flex-wrap gap-2">
+						for _, season := range perfume.Seasons() {
+							@choiceChip("seasons", string(season), contains(data.Seasons, season)) {
+								{ season.Label() }
+							}
+						}
+					</div>
+				</section>
+				<section class="space-y-3">
+					<h2 class="font-heading text-xl font-semibold">Tag oder Abend</h2>
+					<div class="flex flex-wrap gap-2">
+						for _, daytime := range perfume.Daytimes() {
+							@choiceChip("daytimes", string(daytime), contains(data.Daytimes, daytime)) {
+								{ daytime.Label() }
+							}
+						}
+					</div>
+				</section>
+				<section class="space-y-3">
+					<h2 class="font-heading text-xl font-semibold">Anlässe</h2>
+					<div class="flex flex-wrap gap-2">
+						for _, occasion := range perfume.Occasions() {
+							@choiceChip("occasions", string(occasion), contains(data.Occasions, occasion)) {
+								{ occasion.Label() }
+							}
+						}
+					</div>
+				</section>
+				<section class="space-y-4">
+					<h2 class="font-heading text-xl font-semibold">Sillage und Haltbarkeit</h2>
+					<div class="grid grid-cols-2 gap-4">
+						@scaleField("listed_sillage", "Sillage (angegeben)", data.ListedSillage, perfume.SillageLabel)
+						@scaleField("own_sillage", "Sillage (bei mir)", data.OwnSillage, perfume.SillageLabel)
+						@scaleField("listed_longevity", "Haltbarkeit (angegeben)", data.ListedLongevity, perfume.LongevityLabel)
+						@scaleField("own_longevity", "Haltbarkeit (bei mir)", data.OwnLongevity, perfume.LongevityLabel)
+					</div>
+					<div class="max-w-40 space-y-1.5">
+						@scaleField("liking", "Gefallen", data.Liking, emptyScaleLabel)
+					</div>
+				</section>
+				<section class="space-y-4">
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "personal_note"}) {
+							Eigene Notiz
+						}
+						@textarea.Textarea(textarea.Props{ID: "personal_note", Name: "personal_note", Value: data.PersonalNote, Rows: 3})
+					</div>
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "reference_url"}) {
+							Link
+						}
+						@input.Input(input.Props{ID: "reference_url", Name: "reference_url", Type: "url", Value: data.ReferenceURL})
+					</div>
+				</section>
+				<div class="flex flex-wrap gap-2">
+					@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
+						Parfüm speichern
+					}
+				</div>
+			</form>
+		</main>
+	}
+}
+
+templ scaleField(name string, title string, selected string, labelFunc func(int) string) {
+	<div class="space-y-1.5">
+		@label.Label(label.Props{For: name}) {
+			{ title }
+		}
+		@nativeselect.NativeSelect(nativeselect.Props{ID: name, Name: name, Class: "w-full"}) {
+			@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: selected == ""}) {
+				noch offen
+			}
+			for i := 1; i <= 5; i++ {
+				@nativeselect.Option(nativeselect.OptionProps{Value: strconv.Itoa(i), Selected: selected == strconv.Itoa(i)}) {
+					{ strconv.Itoa(i) }
+					if labelFunc(i) != "" {
+						· { labelFunc(i) }
+					}
+				}
+			}
+		}
+	</div>
+}

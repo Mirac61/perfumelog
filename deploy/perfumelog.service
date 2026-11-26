@@ -1,0 +1,30 @@
+[Unit]
+Description=PerfumeLog (Parfüm-Sammlung)
+After=network.target wg-quick@wg0.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/perfumelog
+Environment=DATA_DIR=/home/pi/perfumelog/daten
+# Port, Hosts und Geheimnisse per "sudo systemctl edit perfumelog.service" in
+# die Override-Datei (Rechte 600), nicht ins Repo:
+#   [Service]
+#   Environment=LISTEN_ADDR=:8090
+#   Environment=ALLOWED_HOSTS=<vpn-adresse>
+#   Environment=SETUP_TOKEN=<langes-zufaelliges-token>
+#   Environment=FRAGELLA_API_KEY=<key>   (optional)
+# Ohne ALLOWED_HOSTS und SETUP_TOKEN startet der Dienst nicht.
+ExecStart=/home/pi/perfumelog/perfumelog serve
+Restart=on-failure
+RestartSec=3
+
+# Hartung für den kleinen Pi hinter WireGuard.
+MemoryMax=256M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pi/perfumelog/daten
+
+[Install]
+WantedBy=multi-user.target

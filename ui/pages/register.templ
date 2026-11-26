@@ -1,0 +1,50 @@
+package pages
+
+import (
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/layouts"
+)
+
+type RegisterData struct {
+	Email string
+	Error string
+}
+
+templ Register(data RegisterData) {
+	@layouts.Base("Konto einrichten", "Richte dein PerfumeLog-Konto ein.") {
+		<main class="mx-auto max-w-sm space-y-6 px-6 py-10">
+			<header class="space-y-2">
+				<h1 class="font-heading text-[28px] leading-tight font-semibold">Konto einrichten</h1>
+				<p class="text-muted-foreground">Für das erste Konto brauchst du den Setup-Token.</p>
+			</header>
+			if data.Error != "" {
+				<p class="text-destructive text-sm" role="alert">{ data.Error }</p>
+			}
+			<form method="post" action="/register" class="space-y-4">
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "email"}) {
+						E-Mail
+					}
+					@input.Input(input.Props{ID: "email", Name: "email", Type: "email", Value: data.Email, Required: true})
+				</div>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "password"}) {
+						Passwort
+					}
+					@input.Input(input.Props{ID: "password", Name: "password", Type: "password", Required: true, Attributes: templ.Attributes{"minlength": "12", "autocomplete": "new-password"}})
+				</div>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "setup_token"}) {
+						Setup-Token
+					}
+					@input.Input(input.Props{ID: "setup_token", Name: "setup_token", Type: "text", Required: true, Attributes: templ.Attributes{"autocomplete": "off"}})
+				</div>
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
+					Konto einrichten
+				}
+			</form>
+		</main>
+	}
+}

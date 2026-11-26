@@ -1,0 +1,150 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/alertdialog"
+	"perfumelog/ui/components/badge"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/layouts"
+)
+
+templ PerfumeDetail(item perfume.Perfume) {
+	@layouts.Base(item.Name+" · "+item.Brand, "Details zu einem Parfüm.") {
+		<main class="mx-auto max-w-xl space-y-8 px-6 pb-24 pt-4">
+			@backLink("/", "Zur Sammlung")
+			@photoGallery(item)
+			<header class="space-y-3">
+				<div class="space-y-1">
+					<h1 class="font-heading text-[28px] leading-tight font-semibold">{ item.Name }</h1>
+					<p class="text-muted-foreground">
+						{ item.Brand }
+						if item.Concentration != "" {
+							· { item.Concentration.Label() }
+						}
+						if item.ReleaseYear != 0 {
+							· { strconv.Itoa(item.ReleaseYear) }
+						}
+					</p>
+				</div>
+				@directionBadges(tagsOf(item.Tags, perfume.TagKindDirection))
+			</header>
+			if len(item.Notes) > 0 {
+				<section class="space-y-3">
+					@sectionTitle("Duftverlauf")
+					@scentTrail(item.Notes)
+				</section>
+			}
+			<section class="space-y-3">
+				@sectionTitle("Sillage und Haltbarkeit")
+				@scaleComparison("Sillage", item.ListedSillage, item.OwnSillage, perfume.SillageLabel)
+				@scaleComparison("Haltbarkeit", item.ListedLongevity, item.OwnLongevity, perfume.LongevityLabel)
+			</section>
+			if labels := suitabilityLabels(item.Tags); len(labels) > 0 {
+				<section class="space-y-3">
+					@sectionTitle("Passt zu")
+					<div class="flex flex-wrap gap-2">
+						for _, text := range labels {
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary}) {
+								{ text }
+							}
+						}
+					</div>
+				</section>
+			}
+			if item.Liking != nil {
+				<section class="space-y-3">
+					@sectionTitle("Gefallen")
+					@likingDots(*item.Liking)
+				</section>
+			}
+			if item.PersonalNote != "" {
+				<section class="space-y-3">
+					@sectionTitle("Notiz")
+					<p class="whitespace-pre-wrap">{ item.PersonalNote }</p>
+				</section>
+			}
+			if item.ReferenceURL != "" {
+				<a href={ item.ReferenceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Link öffnen</a>
+			}
+			@photoManagement(item)
+			<div class="flex flex-wrap gap-2">
+				@button.Button(button.Props{Href: "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/edit", Variant: button.VariantOutline, Class: "border-input"}) {
+					Parfüm ändern
+				}
+				@deletePerfume(item)
+			</div>
+		</main>
+	}
+}
+
+templ sectionTitle(title string) {
+	<h2 class="font-heading text-xl font-semibold">{ title }</h2>
+}
+
+templ directionBadges(tags []perfume.Tag) {
+	if len(tags) > 0 {
+		<ul class="flex flex-wrap gap-2" aria-label="Duftrichtungen">
+			for _, tag := range tags {
+				<li>
+					@badge.Badge(badge.Props{Variant: badge.VariantOutline}) {
+						@directionDot(perfume.Direction(tag.Value))
+						{ perfume.Direction(tag.Value).Label() }
+					}
+				</li>
+			}
+		</ul>
+	}
+}
+
+templ likingDots(liking int) {
+	<div class="flex items-center gap-3">
+		<div class="flex gap-1" aria-hidden="true">
+			for i := 1; i <= 5; i++ {
+				<div class={ "size-4 rounded-full " + likingClass(i, liking) }></div>
+			}
+		</div>
+		<span class="text-sm">{ strconv.Itoa(liking) } von 5</span>
+	</div>
+}
+
+templ deletePerfume(item perfume.Perfume) {
+	@alertdialog.AlertDialog(alertdialog.Props{}) {
+		@button.Button(button.Props{Variant: button.VariantDestructive, Attributes: alertdialog.Trigger(ctx)}) {
+			Parfüm löschen
+		}
+		@confirmDelete("Wirklich löschen?", item.Name+" von "+item.Brand+" wird samt Fotos gelöscht.", "/perfumes/"+strconv.FormatInt(item.ID, 10)+"/delete")
+	}
+}
+
+func likingClass(i int, liking int) string {
+	if i <= liking {
+		return "bg-foreground"
+	}
+	return "bg-border"
+}
+
+func tagsOf(tags []perfume.Tag, kind perfume.TagKind) []perfume.Tag {
+	var result []perfume.Tag
+	for _, tag := range tags {
+		if tag.Kind == kind {
+			result = append(result, tag)
+		}
+	}
+	return result
+}
+
+func suitabilityLabels(tags []perfume.Tag) []string {
+	var labels []string
+	for _, tag := range tagsOf(tags, perfume.TagKindSeason) {
+		labels = append(labels, perfume.Season(tag.Value).Label())
+	}
+	for _, tag := range tagsOf(tags, perfume.TagKindDaytime) {
+		labels = append(labels, perfume.Daytime(tag.Value).Label())
+	}
+	for _, tag := range tagsOf(tags, perfume.TagKindOccasion) {
+		labels = append(labels, perfume.Occasion(tag.Value).Label())
+	}
+	return labels
+}

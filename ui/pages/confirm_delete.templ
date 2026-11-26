@@ -1,0 +1,29 @@
+package pages
+
+import (
+	"perfumelog/ui/components/alertdialog"
+	"perfumelog/ui/components/button"
+)
+
+templ confirmDelete(title string, description string, action string) {
+	@alertdialog.Content(alertdialog.ContentProps{}) {
+		@alertdialog.Header(alertdialog.HeaderProps{}) {
+			@alertdialog.Title(alertdialog.TitleProps{}) {
+				{ title }
+			}
+			@alertdialog.Description(alertdialog.DescriptionProps{}) {
+				{ description }
+			}
+		}
+		@alertdialog.Footer(alertdialog.FooterProps{}) {
+			@alertdialog.Cancel(alertdialog.CancelProps{Class: "border-input"}) {
+				Abbrechen
+			}
+			<form method="post" action={ action }>
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantDestructive, Class: "w-full sm:w-auto"}) {
+					Löschen
+				}
+			</form>
+		}
+	}
+}

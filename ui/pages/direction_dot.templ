@@ -1,0 +1,32 @@
+package pages
+
+import "perfumelog/internal/perfume"
+
+// Written out in full because Tailwind cannot see class names assembled at runtime.
+func directionColor(direction perfume.Direction) string {
+	switch direction {
+	case perfume.DirectionCitrusFresh:
+		return "bg-direction-citrus-fresh"
+	case perfume.DirectionAquatic:
+		return "bg-direction-aquatic"
+	case perfume.DirectionGreenAromatic:
+		return "bg-direction-green-aromatic"
+	case perfume.DirectionFloral:
+		return "bg-direction-floral"
+	case perfume.DirectionFruity:
+		return "bg-direction-fruity"
+	case perfume.DirectionWoody:
+		return "bg-direction-woody"
+	case perfume.DirectionSpicy:
+		return "bg-direction-spicy"
+	case perfume.DirectionSweetGourmand:
+		return "bg-direction-sweet-gourmand"
+	case perfume.DirectionAmber:
+		return "bg-direction-amber"
+	}
+	return ""
+}
+
+templ directionDot(direction perfume.Direction) {
+	<span class={ "size-2.5 shrink-0 rounded-full ring-1 ring-current/50 " + directionColor(direction) } aria-hidden="true"></span>
+}

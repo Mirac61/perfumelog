@@ -1,0 +1,151 @@
+package web
+
+import (
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"path/filepath"
+	"perfumelog/internal/auth"
+	"perfumelog/internal/photo"
+	"perfumelog/internal/store"
+	"perfumelog/ui/assets"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+)
+
+type Server struct {
+	config   Config
+	store    *store.Store
+	auth     *auth.Service
+	lockout  *loginLockout
+	perfumes *store.PerfumeStore
+	photos   *photo.Store
+}
+
+// OpenAuth richtet Datenordner und Datenbank ein und baut den Auth-Dienst.
+// Wird von New und von `perfumelog set-password` benutzt.
+func OpenAuth(dataDir string) (*auth.Service, *store.Store, error) {
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return nil, nil, fmt.Errorf("data dir: %w", err)
+	}
+
+	database, err := store.Open(filepath.Join(dataDir, "perfumelog.db"))
+	if err != nil {
+		return nil, nil, err
+	}
+
+	service := auth.NewService(
+		auth.NewSQLiteUserStore(database.DB()),
+		auth.NewSQLiteSessionStore(database.DB()),
+		auth.NewHasher(),
+	)
+	return service, database, nil
+}
+
+// New richtet Datenordner, Datenbank und Auth-Dienst ein.
+func New(cfg Config) (*Server, error) {
+	service, database, err := OpenAuth(cfg.DataDir)
+	if err != nil {
+		return nil, err
+	}
+
+	photosDir := filepath.Join(cfg.DataDir, "photos")
+	if err := os.MkdirAll(photosDir, 0o700); err != nil {
+		return nil, fmt.Errorf("photos dir: %w", err)
+	}
+
+	return &Server{
+		config:   cfg,
+		store:    database,
+		auth:     service,
+		lockout:  newLoginLockout(),
+		perfumes: store.NewPerfumeStore(database.DB()),
+		photos:   photo.NewStore(photosDir),
+	}, nil
+}
+
+func (s *Server) Close() error { return s.store.Close() }
+
+func (s *Server) Auth() *auth.Service { return s.auth }
+
+func (s *Server) routes() http.Handler {
+	r := chi.NewRouter()
+
+	r.Use(securityHeaders)
+	r.Use(func(next http.Handler) http.Handler { return hostCheck(s.config.AllowedHosts, next) })
+	r.Use(crossOriginProtection)
+	r.Use(postLimit)
+	r.Use(pageViewLimit)
+
+	r.Get("/login", s.loginForm)
+	r.Post("/login", s.loginSubmit)
+	r.Get("/register", s.registerForm)
+	r.With(registerLimit).Post("/register", s.registerSubmit)
+	r.Post("/logout", s.logout)
+
+	r.Get("/health", s.health)
+	r.Handle("/assets/*", http.StripPrefix("/assets", assetHandler()))
+
+	r.Group(func(r chi.Router) {
+		r.Use(s.authentication())
+		r.Get("/", s.home)
+
+		r.Get("/perfumes/new", s.perfumeForm)
+		r.Post("/perfumes", s.perfumeCreate)
+		r.Get("/perfumes/{id}", s.perfumeDetail)
+		r.Get("/perfumes/{id}/edit", s.perfumeEdit)
+		r.Post("/perfumes/{id}", s.perfumeUpdate)
+		r.Post("/perfumes/{id}/delete", s.perfumeDelete)
+		r.With(photoUploadLimit).Post("/perfumes/{id}/photos", s.photoUpload)
+
+		r.Get("/photos/{id}", s.photoServe)
+		r.Post("/photos/{id}/delete", s.photoDelete)
+	})
+
+	return r
+}
+
+func (s *Server) authentication() func(http.Handler) http.Handler {
+	if s.config.DevNoLogin {
+		return auth.SkipLogin(s.auth)
+	}
+	return auth.RequireAuth(s.auth, s.config.CookieSecure)
+}
+
+func (s *Server) Run() error {
+	server := &http.Server{
+		Addr:              s.config.ListenAddr,
+		Handler:           s.routes(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+	slog.Info("PerfumeLog läuft", "addr", s.config.ListenAddr)
+	if s.config.DevNoLogin {
+		slog.Warn("Login ist abgeschaltet (DEV_NO_LOGIN), nur für die Entwicklung")
+	}
+	return server.ListenAndServe()
+}
+
+func (s *Server) health(w http.ResponseWriter, r *http.Request) {
+	if err := s.store.DB().PingContext(r.Context()); err != nil {
+		http.Error(w, "Datenbank nicht erreichbar", http.StatusServiceUnavailable)
+		return
+	}
+	if _, err := w.Write([]byte("ok")); err != nil {
+		slog.Error("health antwort schreiben", "error", err)
+	}
+}
+
+// assetHandler liefert ui/assets aus. In der Entwicklung direkt von der
+// Platte, im gebauten Programm aus dem eingebetteten Dateisystem.
+func assetHandler() http.Handler {
+	if os.Getenv("SHADCN_TEMPL_DEV") == "true" || os.Getenv("TEMPL_DEV_MODE") == "true" {
+		return http.FileServer(http.Dir("./ui/assets"))
+	}
+	return http.FileServer(http.FS(assets.Files))
+}

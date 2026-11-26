@@ -1,0 +1,46 @@
+package pages
+
+import (
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/layouts"
+)
+
+type LoginData struct {
+	Email string
+	Next  string
+	Error string
+}
+
+templ Login(data LoginData) {
+	@layouts.Base("Anmelden", "Melde dich bei PerfumeLog an.") {
+		<main class="mx-auto max-w-sm space-y-6 px-6 py-10">
+			<header class="space-y-2">
+				<h1 class="font-heading text-[28px] leading-tight font-semibold">Anmelden</h1>
+				<p class="text-muted-foreground">Deine Parfüm-Sammlung.</p>
+			</header>
+			if data.Error != "" {
+				<p class="text-destructive text-sm" role="alert">{ data.Error }</p>
+			}
+			<form method="post" action="/login" class="space-y-4">
+				<input type="hidden" name="next" value={ data.Next }/>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "email"}) {
+						E-Mail
+					}
+					@input.Input(input.Props{ID: "email", Name: "email", Type: "email", Value: data.Email, Required: true})
+				</div>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "password"}) {
+						Passwort
+					}
+					@input.Input(input.Props{ID: "password", Name: "password", Type: "password", Required: true})
+				</div>
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
+					Anmelden
+				}
+			</form>
+		</main>
+	}
+}

@@ -1,0 +1,37 @@
+# Binaries
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Tests
+*.test
+*.out
+
+# Go workspace
+go.work
+
+# Env
+.env
+
+# Generiert von templ
+*_templ.go
+
+# Build-Artefakte (Tailwind, shadcn-templ)
+ui/assets/css/output.css
+ui/assets/js/shadcn-templ-*.js
+
+# Datenbank und Datenordner
+*.db
+*.db-wal
+*.db-shm
+data/
+
+# macOS
+.DS_Store
+
+# Lokale Werkzeug-Einstellungen
+.claude/

@@ -1,0 +1,65 @@
+{
+  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md, Phasen in docs/plan.md",
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Dokumentation schreiben (AGENTS.md, docs/)",
+      "status": "DONE"
+    },
+    {
+      "id": "2",
+      "title": "Stack und Datenbank entscheiden (SQLite, nur ein Nutzer)",
+      "status": "DONE"
+    },
+    {
+      "id": "3",
+      "title": "Phase 0: Pi, shadcn-templ v2, Fragella und Scento prüfen",
+      "status": "DONE"
+    },
+    {
+      "id": "4",
+      "title": "Phase 1: Projektgerüst und Design-Tokens",
+      "status": "DONE"
+    },
+    {
+      "id": "5",
+      "title": "Phase 2: Datenbank, Login, Rate Limits",
+      "status": "DONE"
+    },
+    {
+      "id": "6",
+      "title": "Phase 3: Erster Deploy und Backup (Artefakte geschrieben, echter Deploy wartet auf Pi)",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "7",
+      "title": "Phase 4: Parfüm pflegen und Fotos",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "8",
+      "title": "Phase 5: Inventur",
+      "status": "TODO"
+    },
+    {
+      "id": "9",
+      "title": "Phase 6: Duftdaten (Fragella, Scento)",
+      "status": "TODO"
+    },
+    {
+      "id": "10",
+      "title": "Phase 7: Was trage ich?",
+      "status": "TODO"
+    },
+    {
+      "id": "11",
+      "title": "Phase 8: Security- und UX-Prüfung, README",
+      "status": "TODO"
+    },
+    {
+      "id": "12",
+      "title": "Design-Überarbeitung: Schritte 1 bis 3, Fotokacheln, Dev ohne Login und echte Testfotos (nur in temporären Testdaten) fertig. Offen: Handyfotos im Browser verkleinern (architektur.md 6), Formular mit antippbaren Bewertungen",
+      "status": "IN_PROGRESS"
+    }
+  ]
+}

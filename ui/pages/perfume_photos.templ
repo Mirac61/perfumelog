@@ -1,0 +1,81 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/alertdialog"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+)
+
+func photoURL(photo perfume.Photo) string {
+	return "/photos/" + strconv.FormatInt(photo.ID, 10)
+}
+
+// A narrower slide leaves the next photo peeking in, which shows that the row can be swiped.
+func slideWidth(photoCount int) string {
+	if photoCount > 1 {
+		return "w-[85%]"
+	}
+	return "w-full"
+}
+
+// Screen readers need to tell apart buttons that look identical.
+func namedTrigger(trigger templ.Attributes, name string) templ.Attributes {
+	trigger["aria-label"] = name
+	return trigger
+}
+
+templ photoGallery(item perfume.Perfume) {
+	if len(item.Photos) > 0 {
+		<div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+			for _, photo := range item.Photos {
+				<img src={ photoURL(photo) } alt={ item.Name } class={ "aspect-3/4 max-h-[60svh] shrink-0 snap-center rounded-xl bg-muted object-contain " + slideWidth(len(item.Photos)) }/>
+			}
+		</div>
+	}
+}
+
+templ photoManagement(item perfume.Perfume) {
+	<details class="group border-y py-2" open?={ len(item.Photos) == 0 }>
+		<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-heading text-xl font-semibold [&::-webkit-details-marker]:hidden">
+			Fotos verwalten
+			@icon.ChevronDown(icon.Props{Class: "size-5 text-muted-foreground group-open:rotate-180", Attributes: templ.Attributes{"aria-hidden": "true"}})
+		</summary>
+		<div class="space-y-4 py-2">
+			if len(item.Photos) > 0 {
+				<ul class="space-y-3">
+					for i, photo := range item.Photos {
+						<li class="flex items-center justify-between gap-3">
+							<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } class="size-16 rounded-lg bg-muted object-contain"/>
+							@deletePhoto(photo, i+1)
+						</li>
+					}
+				</ul>
+			}
+			<form method="post" action={ "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/photos" } enctype="multipart/form-data" class="space-y-3">
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "photo"}) {
+						Neues Foto
+					}
+					@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/jpeg", Required: true})
+				</div>
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+					Foto hinzufügen
+				}
+			</form>
+		</div>
+	</details>
+}
+
+templ deletePhoto(photo perfume.Photo, number int) {
+	@alertdialog.AlertDialog(alertdialog.Props{}) {
+		@button.Button(button.Props{Variant: button.VariantDestructive, Attributes: namedTrigger(alertdialog.Trigger(ctx), "Foto "+strconv.Itoa(number)+" löschen")}) {
+			Foto löschen
+		}
+		@confirmDelete("Foto löschen?", "Foto "+strconv.Itoa(number)+" wird endgültig gelöscht.", photoURL(photo)+"/delete")
+	}
+}

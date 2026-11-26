@@ -1,0 +1,235 @@
+package web
+
+import (
+	"errors"
+	"net/http"
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/pages"
+	"strconv"
+	"strings"
+)
+
+// errInvalidForm steht für eine technisch ungültige Eingabe (z. B. keine Zahl
+// im Zahlenfeld). Darauf antwortet der Handler mit 400 statt das Formular neu
+// zu zeigen.
+var errInvalidForm = errors.New("ungültige Eingabe")
+
+func parsePerfumeForm(r *http.Request) (pages.PerfumeFormData, error) {
+	form := pages.PerfumeFormData{
+		Name:            strings.TrimSpace(r.PostFormValue("name")),
+		Brand:           strings.TrimSpace(r.PostFormValue("brand")),
+		ReleaseYear:     strings.TrimSpace(r.PostFormValue("release_year")),
+		SizeML:          strings.TrimSpace(r.PostFormValue("size_ml")),
+		NotesTop:        r.PostFormValue("notes_top"),
+		NotesHeart:      r.PostFormValue("notes_heart"),
+		NotesBase:       r.PostFormValue("notes_base"),
+		NotesList:       r.PostFormValue("notes_list"),
+		PersonalNote:    r.PostFormValue("personal_note"),
+		ReferenceURL:    strings.TrimSpace(r.PostFormValue("reference_url")),
+		ListedSillage:   r.PostFormValue("listed_sillage"),
+		OwnSillage:      r.PostFormValue("own_sillage"),
+		ListedLongevity: r.PostFormValue("listed_longevity"),
+		OwnLongevity:    r.PostFormValue("own_longevity"),
+		Liking:          r.PostFormValue("liking"),
+	}
+
+	var err error
+	if form.Concentration, err = parseOptional(r, "concentration", perfume.Concentrations()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.BottleKind, err = parseOptionalDefault(r, "bottle_kind", perfume.BottleKinds(), perfume.BottleKindBottle); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.FillLevel, err = parseOptionalDefault(r, "fill_level", perfume.FillLevels(), perfume.FillLevelFull); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.Directions, err = parseMulti(r, "directions", perfume.Directions()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.Seasons, err = parseMulti(r, "seasons", perfume.Seasons()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.Daytimes, err = parseMulti(r, "daytimes", perfume.Daytimes()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	if form.Occasions, err = parseMulti(r, "occasions", perfume.Occasions()); err != nil {
+		return pages.PerfumeFormData{}, err
+	}
+	return form, nil
+}
+
+func parseOptional[T ~string](r *http.Request, field string, allowed []T) (T, error) {
+	var zero T
+	if r.PostFormValue(field) == "" {
+		return zero, nil
+	}
+	return parseValue(r.PostFormValue(field), allowed)
+}
+
+func parseOptionalDefault[T ~string](r *http.Request, field string, allowed []T, fallback T) (T, error) {
+	if r.PostFormValue(field) == "" {
+		return fallback, nil
+	}
+	return parseValue(r.PostFormValue(field), allowed)
+}
+
+func parseMulti[T ~string](r *http.Request, field string, allowed []T) ([]T, error) {
+	var result []T
+	for _, value := range r.PostForm[field] {
+		parsed, ok := perfume.ParseValue(value, allowed)
+		if !ok {
+			return nil, errInvalidForm
+		}
+		result = append(result, parsed)
+	}
+	return result, nil
+}
+
+func parseValue[T ~string](value string, allowed []T) (T, error) {
+	parsed, ok := perfume.ParseValue(value, allowed)
+	if !ok {
+		return parsed, errInvalidForm
+	}
+	return parsed, nil
+}
+
+func formFromPerfume(value perfume.Perfume) pages.PerfumeFormData {
+	form := pages.PerfumeFormData{
+		ID:              value.ID,
+		Name:            value.Name,
+		Brand:           value.Brand,
+		Concentration:   value.Concentration,
+		BottleKind:      value.BottleKind,
+		FillLevel:       value.FillLevel,
+		NotesTop:        joinNotes(value.Notes, perfume.LayerTop),
+		NotesHeart:      joinNotes(value.Notes, perfume.LayerHeart),
+		NotesBase:       joinNotes(value.Notes, perfume.LayerBase),
+		NotesList:       joinNotes(value.Notes, perfume.LayerUnsorted),
+		ListedSillage:   levelString(value.ListedSillage),
+		OwnSillage:      levelString(value.OwnSillage),
+		ListedLongevity: levelString(value.ListedLongevity),
+		OwnLongevity:    levelString(value.OwnLongevity),
+		Liking:          levelString(value.Liking),
+		PersonalNote:    value.PersonalNote,
+		ReferenceURL:    value.ReferenceURL,
+	}
+	if value.ReleaseYear != 0 {
+		form.ReleaseYear = strconv.Itoa(value.ReleaseYear)
+	}
+	if value.SizeML != 0 {
+		form.SizeML = strconv.Itoa(value.SizeML)
+	}
+	for _, tag := range value.Tags {
+		switch tag.Kind {
+		case perfume.TagKindDirection:
+			form.Directions = append(form.Directions, perfume.Direction(tag.Value))
+		case perfume.TagKindSeason:
+			form.Seasons = append(form.Seasons, perfume.Season(tag.Value))
+		case perfume.TagKindDaytime:
+			form.Daytimes = append(form.Daytimes, perfume.Daytime(tag.Value))
+		case perfume.TagKindOccasion:
+			form.Occasions = append(form.Occasions, perfume.Occasion(tag.Value))
+		}
+	}
+	return form
+}
+
+func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
+	releaseYear, yearOK := parseNumber(form.ReleaseYear)
+	sizeML, sizeOK := parseNumber(form.SizeML)
+	listedSillage, listedOK := parseLevel(form.ListedSillage)
+	ownSillage, ownOK := parseLevel(form.OwnSillage)
+	listedLongevity, listedLongOK := parseLevel(form.ListedLongevity)
+	ownLongevity, ownLongOK := parseLevel(form.OwnLongevity)
+	liking, likingOK := parseLevel(form.Liking)
+	if !yearOK || !sizeOK || !listedOK || !ownOK || !listedLongOK || !ownLongOK || !likingOK {
+		return perfume.Perfume{}, errInvalidForm
+	}
+
+	result := perfume.Perfume{
+		Name:            form.Name,
+		Brand:           form.Brand,
+		Concentration:   form.Concentration,
+		ReleaseYear:     releaseYear,
+		BottleKind:      form.BottleKind,
+		SizeML:          sizeML,
+		FillLevel:       form.FillLevel,
+		ListedSillage:   listedSillage,
+		OwnSillage:      ownSillage,
+		ListedLongevity: listedLongevity,
+		OwnLongevity:    ownLongevity,
+		Liking:          liking,
+		PersonalNote:    strings.TrimSpace(form.PersonalNote),
+		ReferenceURL:    form.ReferenceURL,
+		Source:          perfume.SourceManual,
+	}
+
+	result.Notes = append(result.Notes, splitNotes(form.NotesTop, perfume.LayerTop)...)
+	result.Notes = append(result.Notes, splitNotes(form.NotesHeart, perfume.LayerHeart)...)
+	result.Notes = append(result.Notes, splitNotes(form.NotesBase, perfume.LayerBase)...)
+	result.Notes = append(result.Notes, splitNotes(form.NotesList, perfume.LayerUnsorted)...)
+
+	for _, direction := range form.Directions {
+		result.Tags = append(result.Tags, perfume.Tag{Kind: perfume.TagKindDirection, Value: string(direction)})
+	}
+	for _, season := range form.Seasons {
+		result.Tags = append(result.Tags, perfume.Tag{Kind: perfume.TagKindSeason, Value: string(season)})
+	}
+	for _, daytime := range form.Daytimes {
+		result.Tags = append(result.Tags, perfume.Tag{Kind: perfume.TagKindDaytime, Value: string(daytime)})
+	}
+	for _, occasion := range form.Occasions {
+		result.Tags = append(result.Tags, perfume.Tag{Kind: perfume.TagKindOccasion, Value: string(occasion)})
+	}
+
+	if err := result.Validate(); err != nil {
+		return perfume.Perfume{}, err
+	}
+	return result, nil
+}
+
+func parseNumber(value string) (int, bool) {
+	if value == "" {
+		return 0, true
+	}
+	number, err := strconv.Atoi(value)
+	return number, err == nil
+}
+
+func parseLevel(value string) (*int, bool) {
+	if value == "" {
+		return nil, true
+	}
+	level, err := strconv.Atoi(value)
+	if err != nil || level < 1 || level > 5 {
+		return nil, false
+	}
+	return &level, true
+}
+
+func splitNotes(value string, layer perfume.Layer) []perfume.Note {
+	var notes []perfume.Note
+	for _, part := range strings.Split(value, ",") {
+		if name := strings.TrimSpace(part); name != "" {
+			notes = append(notes, perfume.Note{Layer: layer, Name: name})
+		}
+	}
+	return notes
+}
+
+func joinNotes(notes []perfume.Note, layer perfume.Layer) string {
+	var names []string
+	for _, note := range notes {
+		if note.Layer == layer {
+			names = append(names, note.Name)
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
+func levelString(level *int) string {
+	if level == nil {
+		return ""
+	}
+	return strconv.Itoa(*level)
+}

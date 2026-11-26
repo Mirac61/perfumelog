@@ -1,0 +1,84 @@
+# Funktionen und Bauphasen
+
+## Funktionen
+
+**Konto:** Registrierung (vorerst nur ein Konto), Login, Logout.
+
+**Parfüm anlegen:** Suchen, Treffer wählen, prüfen, ergänzen, speichern, oder alles selbst eintragen. Ablauf in [datenquellen.md](datenquellen.md).
+
+**Pro Parfüm:**
+- Name, Marke, Konzentration, Jahr
+- Kopf-, Herz- und Basisnoten, oder eine Liste ohne Aufteilung
+- Duftrichtungen, Jahreszeiten, Tag/Abend, Anlässe, eigene Notiz, Link
+- Sillage und Haltbarkeit jeweils **angegeben** und **bei mir** (5 Stufen oder „noch offen“). „Angegeben“ kommt von Fragella oder wird von Hand eingetragen
+- Gefallen (1 bis 5)
+- Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos
+
+**Inventur:** Der Nutzer hat noch keine Bestandsliste, sie entsteht in der App.
+- Art (Flakon, Probe, Abfüllung), ml, Füllstand (voll, halb, fast leer, leer)
+- Zahlen oben: gesamt (ohne leere), pro Duftrichtung, fast leer
+- Suche nach Name, Marke, Note. Filter nach Richtung und Füllstand
+
+**Was trage ich?** (Startseite): Anlass wählen, optional Tag/Abend und Duftrichtung. Die Jahreszeit ist nach Datum vorausgewählt (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember) und änderbar.
+
+Anlässe: Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
+
+## Regeln der Empfehlung
+
+| Trifft zu | Punkte |
+|---|---|
+| Anlass beim Parfüm angehakt | +3 |
+| Gewünschte Duftrichtung | +3 |
+| Jahreszeit | +2 |
+| Tag oder Abend wie gewählt | +1 |
+| Uni/Arbeit: Sillage 1 bis 3 | +1 |
+| Date: Sillage 3 | +1 |
+| Date: Haltbarkeit 4 oder 5 | +1 |
+| Ausgehen: Sillage 4 oder 5 | +1 |
+| Ausgehen: Haltbarkeit 4 oder 5 | +1 |
+| Sport: Sillage 1 oder 2 | +1 |
+
+- Für Sillage und Haltbarkeit zählt „bei mir“, sonst „angegeben“. Fehlt beides, gibt es 0 Punkte
+- Leere Flaschen fallen raus
+- Gleichstand: höheres „Gefallen“ zuerst (ohne Angabe zuletzt), dann Name
+- Gezeigt werden die besten drei mit mehr als 0 Punkten, mit Bild, Duftverlauf und den **Gründen** („Passt: Date, Herbst, hält lang“)
+- Gibt es die gewünschte Richtung in der Sammlung nicht, steht das über den anderen Vorschlägen
+- Hat kein Parfüm Punkte, sagt die Seite das
+
+## Bauphasen
+
+Eine Phase nach der anderen. Jede endet mit grünem `make check`.
+
+| Nr. | Inhalt | Fertig, wenn |
+|---|---|---|
+| 0 | Prüfen, siehe unten | Ergebnisse stehen in der Doku |
+| 1 | Projektgerüst: `git init`, `.gitignore`, Makefile, `go.mod`, shadcn-templ, Tailwind, Layout, Design-Tokens, Sicherheits-Header | Eine Beispielseite mit Komponenten läuft ohne CSP-Fehler in der Konsole |
+| 2 | Datenbank, Registrierung, Login, Sitzungen, Rate Limits, `set-password` | Sicherheitstests zu Konto, Sperre und `Origin` sind grün |
+| 3 | Erster Deploy: systemd, `ufw`, `backup`, Wiederherstellung | Login am Handy geht, Backup in einem Testordner wiederhergestellt |
+| 4 | Parfüm von Hand anlegen, ändern, löschen, ansehen mit Duftverlauf und Vergleich. Fotos, Schriften | Parfüm mit Foto vom Handy angelegt, Konto-Trennung getestet |
+| 5 | Inventur mit Zahlen, Suche, Filtern, Füllstand | Bei 375 px gut bedienbar, auch leer und ohne Treffer |
+| 6 | Duftdaten: Scento und Fragella, Titelbild | Treffer, keine Treffer, keine Details, Kontingent leer, Ausfall und fehlender Key getestet |
+| 7 | Was trage ich? | Jede Regel hat einen Test, jede Anzeige-Situation wurde ausprobiert |
+| 8 | Abschluss: Security- und UX-Prüfung, README | Befunde behoben oder dem Nutzer genannt |
+
+Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
+
+## Phase 0: prüfen, bevor gebaut wird
+
+1. **Pi:** `uname -m`, freier RAM und Speicher, freier Port, Name des VPN-Interfaces. Nur lesende Befehle, vorher fragen
+2. **shadcn-templ v2:** in einem Wegwerf-Ordner eine Seite mit Button, Toggle Group, Native Select, Radio Group, Alert Dialog und Toast bauen. Laufen sie mit der CSP aus der Architektur? Auf Konsolenfehler achten, auch durch Icons als `data:`-Adresse in Formularelementen. Stimmen die Befehle aus [architektur.md](architektur.md)? Braucht wirklich nichts Node?
+3. **Fragella:** Den Nutzer fragen, ob er einen Gratis-Key anlegen will. Wenn ja: **eine** Suche (z. B. Chanel) und die Antwort mit der Doku vergleichen: Feldnamen, Skalenwörter, Bildadresse. Antwort als Testdatei ablegen, ohne Key. Auch den Hinweis zu den Bildrechten nennen
+4. **Scento:** ein paar Parfüms des Nutzers suchen
+
+Ohne Fragella-Key wird trotzdem gebaut. Dann gibt es kein Titelbild aus dem Netz und keine automatischen Werte für Sillage und Haltbarkeit.
+
+### Ergebnis (26.11.2026)
+
+1. **Pi:** noch nicht geprüft — der Pi war gerade nicht erreichbar (VPN/Heimnetz aus). Wird vor Phase 3 nachgeholt.
+2. **shadcn-templ v2:** läuft ohne Node. Icons sind Inline-SVG, keine `data:`-Adressen. Die Komponenten setzen aber Inline-`style`-Attribute, deshalb braucht die CSP `style-src-attr 'unsafe-inline'` (siehe [architektur.md](architektur.md), Abschnitt 6). Korrektur der Befehle: `add` ohne `--path`, stattdessen `aliases.components` setzen.
+3. **Fragella:** noch kein Key, wird nachgereicht. Bis dahin wird ohne gebaut (Scento + Handeingabe).
+4. **Scento:** funktioniert wie dokumentiert, inklusive der Ungenauigkeit („Bleu de Chanel“ → Layton zuerst) und dem `page → /brand/…`-Fall ohne Details.
+
+## Später
+
+Wunschliste mit Kaufprüfung (als Erstes sinnvoll), Link einfügen, Trage-Tagebuch, mehrere Nutzer, ähnliche Düfte, Wetter, HTTPS mit Offline-Modus. Wie sie andocken: [architektur.md](architektur.md), Abschnitt 8.

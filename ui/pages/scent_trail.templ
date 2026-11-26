@@ -1,0 +1,38 @@
+package pages
+
+import (
+	"strings"
+
+	"perfumelog/internal/perfume"
+)
+
+func notesOfLayer(notes []perfume.Note, layer perfume.Layer) string {
+	var names []string
+	for _, note := range notes {
+		if note.Layer == layer {
+			names = append(names, note.Name)
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
+templ scentTrail(notes []perfume.Note) {
+	<div class="space-y-1">
+		@trailLayer("Kopf", notesOfLayer(notes, perfume.LayerTop), "opacity-40")
+		@trailLayer("Herz", notesOfLayer(notes, perfume.LayerHeart), "opacity-70")
+		@trailLayer("Basis", notesOfLayer(notes, perfume.LayerBase), "opacity-100")
+		@trailLayer("Noten", notesOfLayer(notes, perfume.LayerUnsorted), "opacity-40")
+	</div>
+}
+
+templ trailLayer(name string, content string, opacity string) {
+	if content != "" {
+		<div class="flex items-stretch gap-3">
+			<div class={ "w-1 shrink-0 rounded-full bg-foreground " + opacity } aria-hidden="true"></div>
+			<div class="py-1">
+				<span class="text-sm text-muted-foreground">{ name }</span>
+				<p>{ content }</p>
+			</div>
+		</div>
+	}
+}
