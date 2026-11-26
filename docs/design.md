@@ -72,7 +72,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 - **Farbfläche:** Das Foto liegt mit Rand auf einer Fläche in der Farbe der Hauptrichtung. Ohne Richtung ist die Fläche ruhig (`--muted`). Ohne Foto stehen dort die Anfangsbuchstaben auf einem ruhigen Feld, nie als Text direkt auf der Farbe
 - **Farbband:** ein Streifen mit gleich breiten Abschnitten für alle Richtungen eines Dufts, darunter die Namen als kleiner Text
 - **Duftverlauf:** Der Balken hat die Farbe der Hauptrichtung und wird von Kopf zu Basis kräftiger (35, 65, 100 Prozent)
-- **Farbregal** (Inventur): ein Band, dessen Abschnitte so breit sind wie der Anteil der Richtung an allen vergebenen Richtungen. Jeder Abschnitt hat Name und Zahl, ist ein Filter-Link und am Handy mindestens 44 px hoch antippbar
+- **Farbregal** (Inventur): ein durchgehendes Band ohne Lücken, auch am Handy in einer Zeile. Seine Abschnitte sind so breit wie der Anteil der Richtung an allen vergebenen Richtungen. Darunter eine Legende mit Farbe, Name und Zahl, am Handy zweispaltig. Die Legendeneinträge sind die Filter-Links, mindestens 44 px hoch. Beim Filtern treten die anderen Abschnitte im Band zurück
 
 ## Seiten
 

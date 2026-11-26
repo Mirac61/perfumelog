@@ -4,7 +4,6 @@ import (
 	"strconv"
 
 	"perfumelog/internal/perfume"
-	"perfumelog/ui/components/icon"
 )
 
 func perfumeHref(item perfume.Perfume) string {
@@ -13,34 +12,14 @@ func perfumeHref(item perfume.Perfume) string {
 
 templ perfumeTile(item perfume.Perfume) {
 	<a href={ perfumeHref(item) } class="block space-y-2 rounded-xl">
-		@tilePhoto(item.Photos)
-		<div class="space-y-1">
-			<h2 class="line-clamp-2 font-heading leading-tight font-semibold">{ item.Name }</h2>
+		@colorField(item, thumbPhoto, "aspect-3/4 w-full rounded-xl")
+		@colorBand(item.ColorDirections())
+		<div>
+			<h2 class="line-clamp-2 font-heading leading-tight font-semibold break-words">{ item.Name }</h2>
 			<p class="truncate text-sm text-muted-foreground">{ item.Brand }</p>
-			if directions := tagsOf(item.Tags, perfume.TagKindDirection); len(directions) > 0 {
-				<ul class="flex flex-wrap gap-x-3 text-sm" aria-label="Duftrichtungen">
-					for _, tag := range directions {
-						<li class="flex items-center gap-1.5">
-							@directionDot(perfume.Direction(tag.Value))
-							{ perfume.Direction(tag.Value).Label() }
-						</li>
-					}
-				</ul>
-			}
 			if item.FillLevel == perfume.FillLevelEmpty {
 				<p class="text-sm font-semibold">leer</p>
 			}
 		</div>
 	</a>
-}
-
-templ tilePhoto(photos []perfume.Photo) {
-	if len(photos) > 0 {
-		<img src={ photoURL(photos[0]) + "?size=thumb" } alt="" loading="lazy" class="aspect-3/4 w-full rounded-xl bg-muted object-cover"/>
-	} else {
-		<div class="flex aspect-3/4 w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted text-muted-foreground">
-			@icon.SprayCan(icon.Props{Class: "size-8", Attributes: templ.Attributes{"aria-hidden": "true"}})
-			<span class="text-sm">Kein Foto</span>
-		</div>
-	}
 }

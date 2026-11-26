@@ -1,0 +1,47 @@
+package pages
+
+import (
+	"strconv"
+
+	"perfumelog/internal/perfume"
+)
+
+// While a direction is chosen, the other pieces step back so the chosen share stands out.
+func shelfFade(filter perfume.Filter, direction perfume.Direction) string {
+	isOtherDirection := filter.Direction != "" && filter.Direction != direction
+	if isOtherDirection {
+		return "opacity-30"
+	}
+	return ""
+}
+
+// One joined band shows the shares. The entries below it name them and are the filters.
+templ colorShelf(summary perfume.Summary, filter perfume.Filter) {
+	if len(summary.PerDirection) > 0 {
+		<div class="space-y-2">
+			<p class="text-sm text-muted-foreground">Dein Regal nach Richtung, antippen zum Filtern</p>
+			<div class="flex h-6 overflow-hidden rounded-md" aria-hidden="true">
+				for _, entry := range summary.PerDirection {
+					<span class={ directionColor(entry.Direction), shelfFade(filter, entry.Direction) } style={ "flex-grow:" + strconv.Itoa(entry.Count) }></span>
+				}
+			</div>
+			<ul class="grid grid-cols-2 gap-x-4 lg:flex lg:flex-wrap lg:gap-x-8">
+				for _, entry := range summary.PerDirection {
+					<li class="min-w-0">
+						<a
+							href={ collectionHref(toggledDirection(filter, entry.Direction)) }
+							if filter.Direction == entry.Direction {
+								aria-current="true"
+							}
+							class="flex min-h-11 items-center gap-2 text-sm leading-tight text-muted-foreground hover:text-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground aria-[current=true]:underline aria-[current=true]:underline-offset-4"
+						>
+							<span class={ "size-3.5 shrink-0 rounded-sm", directionColor(entry.Direction) } aria-hidden="true"></span>
+							<span class="min-w-0">{ entry.Direction.Label() }</span>
+							<span class="font-semibold text-foreground">{ strconv.Itoa(entry.Count) }</span>
+						</a>
+					</li>
+				}
+			</ul>
+		</div>
+	}
+}

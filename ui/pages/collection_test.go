@@ -17,13 +17,13 @@ func TestCollectionShowsPerfumeTiles(t *testing.T) {
 			name:     "first photo as preview",
 			perfume:  perfume.Perfume{ID: 7, Name: "Testduft", Photos: []perfume.Photo{{ID: 3}, {ID: 4}}},
 			want:     []string{`href="/perfumes/7"`, `src="/photos/3?size=thumb"`, "Testduft"},
-			unwanted: []string{"/photos/4", "Kein Foto"},
+			unwanted: []string{"/photos/4"},
 		},
 		{
-			name:     "placeholder without photo",
-			perfume:  perfume.Perfume{ID: 7},
-			want:     []string{"Kein Foto"},
-			unwanted: []string{"<img"},
+			name:     "initials on the calm field without photo and direction",
+			perfume:  perfume.Perfume{ID: 7, Name: "Testduft"},
+			want:     []string{"bg-muted", "bg-card", ">T<"},
+			unwanted: []string{"<img", "bg-direction-"},
 		},
 		{
 			name: "scent directions with color and name",
@@ -31,7 +31,7 @@ func TestCollectionShowsPerfumeTiles(t *testing.T) {
 				{Kind: perfume.TagKindDirection, Value: string(perfume.DirectionWoody)},
 				{Kind: perfume.TagKindSeason, Value: string(perfume.SeasonWinter)},
 			}},
-			want:     []string{"bg-direction-woody", "holzig"},
+			want:     []string{"relative overflow-hidden bg-direction-woody", `flex-1 bg-direction-woody`, "holzig"},
 			unwanted: []string{"Winter"},
 		},
 		{
