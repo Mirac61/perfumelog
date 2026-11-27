@@ -9,7 +9,8 @@ import (
 	"unicode"
 )
 
-const sessionCookie = "session"
+// Eigener Name: Ein Secure-Cookie "session" einer HTTPS-App auf demselben Host lässt sich über HTTP nicht überschreiben.
+const sessionCookie = "perfumelog_session"
 
 // extendInterval: Sitzungen höchstens alle 15 Minuten verlängern.
 const extendInterval = 15 * time.Minute

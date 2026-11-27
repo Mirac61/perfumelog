@@ -116,7 +116,7 @@ Ohne Anmeldung erreichbar sind nur `/login`, `/register`, `/health` und `/assets
 - Passwort 12 bis 128 Zeichen. Argon2id mit 19 MiB, 2 Durchläufen, Parallelität 1, höchstens 2 Hashes gleichzeitig
 - Gleiche Fehlermeldung und ähnliche Antwortzeit bei falscher E-Mail und falschem Passwort (Dummy-Hash)
 - Sitzungs-Token: 32 Zufallsbytes, in der Datenbank nur als SHA-256. 30 Tage, gleitend, höchstens alle 15 Minuten verlängert. Neu bei jedem Login (dabei werden abgelaufene Sitzungen gelöscht), gelöscht bei Logout
-- Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` über `COOKIE_SECURE` (im VPN über HTTP auf `false`)
+- Cookie `perfumelog_session`: `HttpOnly`, `SameSite=Lax`, `Secure` über `COOKIE_SECURE` (im VPN über HTTP auf `false`). Der eigene Name ist Pflicht: Cookies gelten für alle Ports eines Hosts, und ein `Secure`-Cookie gleichen Namens einer HTTPS-App auf dem Pi lässt der Browser über HTTP nicht überschreiben. Der Login schlägt dann ohne Meldung fehl
 - Passwort vergessen: `perfumelog set-password` auf dem Pi. Das beendet alle Sitzungen
 - Das Ziel nach dem Login (`?next=`) darf nur ein Pfad der eigenen Seite sein
 - Nur in der Entwicklung schaltet `DEV_NO_LOGIN=true` den Login ab (`make dev` tut das). Jede Anfrage gilt dann als erstes Konto, ohne Konto wird eines angelegt. Der Server startet damit nur auf einer Loopback-Adresse, das Handy erreicht ihn dann nicht
@@ -138,7 +138,7 @@ Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertr
 - CSRF: `http.NewCrossOriginProtection()` plus `SameSite=Lax`
 - `Host`-Header gegen `ALLOWED_HOSTS` prüfen
 - CSP: `default-src 'self'; img-src 'self' blob:; style-src-attr 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`. Kein `unsafe-inline` und `eval` für Skripte. htmx entsprechend einstellen, und zwar per `<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>`, nicht per Inline-Skript (das würde die CSP blockieren). `style-src-attr 'unsafe-inline'` ist nötig und begründet: shadcn-templ v2 setzt in mehreren Komponenten Inline-`style`-Attribute (Toggle Group `--gap`, Radio Group `clip-path` fürs visuelle Verstecken der Eingabe, Dialog und Alert Dialog `user-select`). Ohne den Zusatz blockiert die CSP genau diese Attribute (in Phase 0 im Browser verifiziert); Skripte bleiben weiterhin ohne Inline und `eval`.
-- `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
+- `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`. Nicht `no-referrer`: Dann senden Browser bei eigenen Formularen `Origin: null`, und weil über HTTP an eine VPN-Adresse `Sec-Fetch-Site` fehlt, blockt der CSRF-Schutz jedes Formular
 - `reference_url` nur mit `http` oder `https`
 - SQL nur mit Platzhaltern
 - Server-Timeouts setzen (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) und `MaxHeaderBytes`
@@ -153,20 +153,20 @@ Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertr
 **Betrieb**
 - Protokoll mit `log/slog`: fehlgeschlagene Logins und Fehler. Nie Passwörter, Tokens, Cookies oder API-Keys
 - Fehlerseiten verraten keine Interna
-- Geheimnisse nur in der systemd-Override-Datei auf dem Pi (Rechte `600`)
-- systemd: `MemoryMax=256M`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` nur für den Datenordner
+- Geheimnisse nur in der systemd-Override-Datei auf dem Pi. `systemctl edit` legt sie mit `644` an, deshalb danach `chmod 600`. Über `systemctl show` bleiben die Werte für lokale Benutzer lesbar
+- systemd: `MemoryMax=256M`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` nur für den Datenordner. `MemoryMax` ist auf dem Pi derzeit **wirkungslos**, weil der Memory-cgroup-Controller nicht aktiviert ist. Den Speicher begrenzen praktisch die Upload-Grenzen und dass nur ein Bild gleichzeitig verarbeitet wird
 
 **Mit Tests absichern:** Konto B sieht nichts von Konto A (auch keine Fotos), Login-Sperre, zweite Registrierung abgelehnt, fremder `Origin` abgelehnt, geschützte Route ohne Sitzung, zu großes oder falsches Bild.
 
 ## 7. Raspberry Pi, Deploy, Backup
 
-**Ungeprüfte Annahme:** Pi 3 Model B, SSH eingerichtet, VPN ist WireGuard (`wg0`), dort laufen schon andere eigene Dienste. In Phase 0 prüfen.
+Geprüft beim ersten Deploy (27.11.2026): 32-Bit-ARM (`armv7l`), Raspbian 13, reichlich freier RAM und Speicher, `rsync` und `ufw` vorhanden, ufw weist eingehende Verbindungen standardmäßig ab. Dort laufen schon andere eigene Dienste, teils über HTTPS auf derselben Adresse. Das VPN für PerfumeLog ist WireGuard (`wg0`). Tailscale läuft zusätzlich, wird aber nicht benutzt. Anleitung: [deploy/README.md](../deploy/README.md).
 
 - `deploy.sh` fragt `uname -m` ab und baut passend (`armv7l`: `GOARCH=arm GOARM=7`, `armv6l`: `GOARM=6`, `aarch64`: `arm64`), immer mit `CGO_ENABLED=0`
-- Der Port ist in `ufw` nur auf `wg0` offen. WireGuard muss deshalb auch zu Hause an sein
+- Die App lauscht nur auf der WireGuard-Adresse (`LISTEN_ADDR`), und der Port ist in `ufw` nur auf `wg0` offen. WireGuard muss deshalb auch zu Hause an sein. Die Adresse allein reicht nicht als Schutz und ufw allein auch nicht: Tailscale lässt seinen Verkehr normalerweise an ufw vorbei
 - Deploy ersetzt Programm und Dienstdatei, **nie** den Datenordner. Vorher läuft `backup.sh` und bricht bei Fehlern ab (außer beim ersten Mal)
 - `backup.sh`: `perfumelog backup <ziel>` schreibt per `VACUUM INTO` eine konsistente Kopie, dann holt `rsync` Kopie und Fotos in einen Ordner mit Datum auf den Mac
-- Wiederherstellen in `deploy/README.md` beschreiben und einmal in einem Testordner durchspielen
+- Wiederherstellen steht in `deploy/README.md` und wurde mit einem Backup vom Pi in einem Testordner durchgespielt. Der Datenordner wird dabei als Ganzes ersetzt, weil eine liegengebliebene WAL-Datei sonst den neueren Stand zurückbringt
 - HTTP reicht, weil WireGuard verschlüsselt. Einen Offline-Modus (Service Worker) gibt es ohne HTTPS nicht
 
 ## 8. Spätere Erweiterungen

@@ -2,7 +2,7 @@
 
 Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi, nur über VPN erreichbar. Ein Nutzer. Eingetragen wird meist am Laptop, vor dem Rausgehen zählt das Handy; alles muss auf beiden gehen.
 
-**Stand:** Phasen 0–2 und 4–10 gebaut (siehe `.waypoint.json`). Echter Deploy auf dem Pi (Phase 3) steht noch aus.
+**Stand:** Phasen 0–10 gebaut (siehe `.waypoint.json`). Die App läuft seit dem 27.11.2026 auf dem Pi, Login am Handy und Wiederherstellen eines Backups sind geprüft. Einspielen einer neuen Version: [deploy/README.md](deploy/README.md).
 
 ## Zuerst lesen
 

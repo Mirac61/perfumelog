@@ -1,8 +1,8 @@
 # Security Audit: PerfumeLog – 26.11.2026
 
 ## Top 3 zuerst
-1. Alle Befunde unten sind behoben, je mit Test außer Nr. 5 und 6
-2. Offen: Deploy und Wiederherstellung auf dem Pi nie ausgeführt
+1. Nr. 1 bis 13 sind behoben, je mit automatischem Test außer Nr. 5, 6, 11, 12 und 13
+2. Offen: fehlgeschlagene Logins werden nicht protokolliert (Nachtrag Deploy, Nr. 14)
 3. Offen: Fragella nur nach Doku gebaut, nie mit echtem Key
 
 ## Findings
@@ -36,7 +36,7 @@ Nr. 5 und 6 haben keinen eigenen Test.
 Argon2id, Dummy-Hash, Sitzungs-Token (nur Hash gespeichert, Ablauf getestet), Cookie-Flags, Konto-Trennung aller Parfüm- und Foto-Routen, SQL mit Platzhaltern, XSS (templ), CSRF, Host-Prüfung, CSP, Upload-Grenzen, SSRF (Bild-Host, Scento-Slug, Weiterleitungen), API-Key nicht in Logs, `DEV_NO_LOGIN` nur auf Loopback, govulncheck
 
 ## Nicht geprüft
-Pi (ufw, systemd, Rechte der Override-Datei), Fragella mit echtem Key
+Pi (ufw, systemd, Rechte der Override-Datei; inzwischen geprüft, siehe Nachtrag Deploy), Fragella mit echtem Key
 
 ## Nachtrag 27.11.2026: Design v2
 
@@ -57,3 +57,26 @@ Geprüft ohne Befund:
 | `level-slider.js` | schreibt nur über `textContent`, Wörter kommen aus dem Programm, CSP unverändert |
 
 Nicht geprüft: unverändert Pi und Fragella.
+
+## Nachtrag 27.11.2026: erster Deploy
+
+| # | Schwere | Kategorie | Ort | Problem | Auswirkung | Fix |
+|---|---------|-----------|-----|---------|------------|-----|
+| 9 | Hoch | Verfügbarkeit | `securityHeaders` | `Referrer-Policy: no-referrer`: Browser senden `Origin: null`, über HTTP im VPN fehlt `Sec-Fetch-Site` | CSRF-Schutz blockt die eigenen Formulare | behoben: `same-origin` (Test, im Browser vorher und nachher nachgestellt) |
+| 10 | Hoch | Verfügbarkeit | Sitzungs-Cookie | Name `session` wie in einer HTTPS-App auf demselben Host | Browser verwirft das Cookie, Login scheitert ohne Meldung | behoben: `perfumelog_session` (Test, Browser-Regel mit Testcookie nachgestellt) |
+| 11 | Niedrig | Geheimnisse | Override-Datei | `systemctl edit` legt sie mit `644` an, die Anleitung behauptete `600` | lokale Benutzer lesen den `SETUP_TOKEN` | behoben auf dem Pi und in der Anleitung (`chmod 600`) |
+| 12 | Niedrig | Netz | `LISTEN_ADDR` | Anleitung: nur Port, also alle Interfaces; Tailscale läuft an ufw vorbei | App auch außerhalb von WireGuard erreichbar | behoben: lauscht auf der WireGuard-Adresse (Anleitung und Pi) |
+| 13 | Mittel | Datenverlust | Skripte und Anleitung | SSH-Fehler galt als erstes Deploy ohne Backup; Zurückspielen ließ die alte WAL-Datei liegen | Deploy ohne Sicherung; Wiederherstellung bringt unbemerkt den neueren Stand | behoben: Skript bricht ab; Anleitung ersetzt den ganzen Datenordner (WAL-Fall lokal nachgestellt) |
+| 14 | Niedrig | Protokoll | `loginSubmit` | [docs/architektur.md](docs/architektur.md) verlangt ein Protokoll fehlgeschlagener Logins, es gibt keines | Angriffe und Login-Probleme sind nicht nachvollziehbar | offen |
+
+Offene Hinweise vom Pi:
+
+| Schwere | Ort | Hinweis |
+|---|---|---|
+| Niedrig | `perfumelog.service` | `MemoryMax=256M` wirkt nicht, der Memory-cgroup-Controller ist nicht aktiviert |
+| Niedrig | `Environment=` | Werte sind für lokale Benutzer über `systemctl show` lesbar |
+
+Geprüft auf dem Pi: ufw ist aktiv, weist eingehende Verbindungen standardmäßig ab und gibt den Port nur auf `wg0` frei; die App lauscht nur auf der WireGuard-Adresse; über die Heimnetz-Adresse ist sie nicht erreichbar; Rechte der Override-Datei.
+
+Nicht geprüft: Zugriff von einem anderen VPN-Gerät oder über Tailscale, Verhalten nach einem Neustart des Pi, Zurückspielen auf dem Pi selbst, Fragella mit echtem Key.
+

@@ -56,7 +56,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 		renderPage(w, r, pages.Login(pages.LoginData{
 			Email: email,
 			Next:  next,
-			Error: "Zu viele Fehlversuche. Bitte später noch einmal versuchen.",
+			Error: lockoutMessage(remaining),
 		}), http.StatusTooManyRequests)
 		return
 	}

@@ -1,6 +1,6 @@
 #!/bin/sh
 # PerfumeLog auf den Raspberry Pi bringen. Eigener Dienst neben den anderen.
-#   PI=<benutzer>@<adresse> ./deploy.sh
+#   PI=<benutzer>@<adresse> ./deploy.sh        (PI darf auch ein SSH-Alias sein)
 #   PI=<benutzer>@<adresse> ZIEL=/home/<benutzer>/perfumelog ./deploy.sh
 # Vorher läuft deploy/backup.sh (außer beim ersten Mal). Der Datenordner wird
 # nie ersetzt. Geheimnisse stehen in der Override-Datei auf dem Pi, nicht hier.
@@ -8,10 +8,11 @@ set -e
 cd "$(dirname "$0")/.."
 
 PI="${PI:?Benutzer und Adresse angeben, z. B.: PI=<benutzer>@<adresse> ./deploy.sh}"
-ZIEL="${ZIEL:-/home/${PI%@*}/perfumelog}"
+PI_USER=$(ssh "$PI" "id -un")
+ZIEL="${ZIEL:-$(ssh "$PI" 'echo "$HOME"')/perfumelog}"
 
 echo "[PerfumeLog] Ermittle Architektur ..."
-ARCH=$(ssh "$PI" "uname -m" 2>/dev/null || echo "armv7l")
+ARCH=$(ssh "$PI" "uname -m")
 echo "[PerfumeLog] Architektur: $ARCH"
 
 echo "[PerfumeLog] Baue ..."
@@ -30,10 +31,12 @@ case "$ARCH" in
 esac
 go build -trimpath -ldflags="-s -w" -o dist/perfumelog ./cmd/perfumelog
 
-sed -e "s|^User=.*|User=${PI%@*}|" -e "s|/home/pi/perfumelog|$ZIEL|g" deploy/perfumelog.service > dist/perfumelog.service
+sed -e "s|^User=.*|User=$PI_USER|" -e "s|/home/pi/perfumelog|$ZIEL|g" deploy/perfumelog.service > dist/perfumelog.service
 
 echo "[PerfumeLog] Sichere vor dem Deploy ..."
-if ssh "$PI" "test -f '$ZIEL/daten/perfumelog.db'" 2>/dev/null; then
+# Ein SSH-Fehler muss abbrechen und darf nicht wie "keine Datenbank" aussehen.
+HAS_DATABASE=$(ssh "$PI" "if test -f '$ZIEL/daten/perfumelog.db'; then echo yes; else echo no; fi")
+if [ "$HAS_DATABASE" = yes ]; then
   PI="$PI" ZIEL="$ZIEL" ./deploy/backup.sh
 else
   echo "[PerfumeLog] Erste Bereitstellung, keine Sicherung nötig."

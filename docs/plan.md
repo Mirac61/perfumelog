@@ -83,7 +83,7 @@ Ohne Fragella-Key wird trotzdem gebaut. Dann gibt es kein Titelbild aus dem Netz
 
 ### Ergebnis (26.11.2026)
 
-1. **Pi:** noch nicht geprüft — der Pi war gerade nicht erreichbar (VPN/Heimnetz aus). Wird vor Phase 3 nachgeholt.
+1. **Pi** (am 27.11.2026 vor Phase 3 nachgeholt): `armv7l`, Raspbian 13, genug RAM und Speicher, der vorgesehene Port war frei, das VPN-Interface heißt `wg0`. Zusätzlich läuft Tailscale. Der Memory-cgroup-Controller fehlt, deshalb wirkt `MemoryMax` nicht.
 2. **shadcn-templ v2:** läuft ohne Node. Icons sind Inline-SVG, keine `data:`-Adressen. Die Komponenten setzen aber Inline-`style`-Attribute, deshalb braucht die CSP `style-src-attr 'unsafe-inline'` (siehe [architektur.md](architektur.md), Abschnitt 6). Korrektur der Befehle: `add` ohne `--path`, stattdessen `aliases.components` setzen.
 3. **Fragella:** noch kein Key, wird nachgereicht. Bis dahin wird ohne gebaut (Scento + Handeingabe).
 4. **Scento:** funktioniert wie dokumentiert, inklusive der Ungenauigkeit („Bleu de Chanel“ → Layton zuerst) und dem `page → /brand/…`-Fall ohne Details.

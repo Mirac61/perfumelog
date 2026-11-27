@@ -1,6 +1,8 @@
 package web
 
 import (
+	"fmt"
+	"math"
 	"net"
 	"net/http"
 	"perfumelog/internal/auth"
@@ -148,6 +150,14 @@ func (l *loginLockout) reset(keys ...string) {
 	for _, key := range keys {
 		delete(l.attempts, key)
 	}
+}
+
+func lockoutMessage(remaining time.Duration) string {
+	minutes := int(math.Ceil(remaining.Minutes()))
+	if minutes == 1 {
+		return "Zu viele Fehlversuche. Versuch es in 1 Minute noch einmal."
+	}
+	return fmt.Sprintf("Zu viele Fehlversuche. Versuch es in %d Minuten noch einmal.", minutes)
 }
 
 // loginKeys liefert IP und normalisierte E-Mail als Schlüssel.

@@ -7,9 +7,9 @@ User=pi
 WorkingDirectory=/home/pi/perfumelog
 Environment=DATA_DIR=/home/pi/perfumelog/daten
 # Port, Hosts und Geheimnisse per "sudo systemctl edit perfumelog.service" in
-# die Override-Datei (Rechte 600), nicht ins Repo:
+# die Override-Datei, danach chmod 600 (siehe deploy/README.md), nicht ins Repo:
 #   [Service]
-#   Environment=LISTEN_ADDR=:8090
+#   Environment=LISTEN_ADDR=<vpn-adresse>:<port>
 #   Environment=ALLOWED_HOSTS=<vpn-adresse>
 #   Environment=SETUP_TOKEN=<langes-zufaelliges-token>
 #   Environment=FRAGELLA_API_KEY=<key>   (optional)
@@ -19,6 +19,7 @@ Restart=on-failure
 RestartSec=3
 
 # Hartung für den kleinen Pi hinter WireGuard.
+# Wirkt nur, wenn der Kernel den Memory-cgroup-Controller aktiviert hat.
 MemoryMax=256M
 NoNewPrivileges=true
 PrivateTmp=true

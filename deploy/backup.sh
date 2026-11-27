@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 PI="${PI:?Benutzer und Adresse angeben, z. B.: PI=<benutzer>@<adresse> ./backup.sh}"
-ZIEL="${ZIEL:-/home/${PI%@*}/perfumelog}"
+ZIEL="${ZIEL:-$(ssh "$PI" 'echo "$HOME"')/perfumelog}"
 LOKAL="${LOKAL:-$HOME/perfumelog-sicherungen}"
 
 DATUM=$(date +%Y-%m-%d_%H-%M-%S)
