@@ -47,6 +47,25 @@ func TestPointRules(t *testing.T) {
 		{name: "listed value counts without an own one", item: perfume.Perfume{ListedSillage: level(2)}, request: Request{Occasion: perfume.OccasionSport}, points: 1, reasons: []string{"Sillage leicht"}},
 		{name: "own value beats the listed one", item: perfume.Perfume{ListedSillage: level(2), OwnSillage: level(5)}, request: Request{Occasion: perfume.OccasionSport}},
 		{name: "nothing known gives nothing", item: perfume.Perfume{}, request: Request{Occasion: perfume.OccasionSport}},
+		{
+			name: "all-rounder counts three occasions plus season",
+			item: perfume.Perfume{Tags: []perfume.Tag{
+				{Kind: perfume.TagKindOccasion, Value: "work"},
+				{Kind: perfume.TagKindOccasion, Value: "daily"},
+				{Kind: perfume.TagKindOccasion, Value: "date"},
+				{Kind: perfume.TagKindSeason, Value: "autumn"},
+			}},
+			request: Request{Season: perfume.SeasonAutumn},
+			points:  5,
+			reasons: []string{"3 Anlässe", "Herbst"},
+		},
+		{
+			name:    "all-rounder singular reason for one occasion",
+			item:    tagged(perfume.TagKindOccasion, "daily"),
+			request: Request{},
+			points:  1,
+			reasons: []string{"1 Anlass"},
+		},
 	}
 
 	for _, testCase := range cases {
@@ -119,6 +138,20 @@ func TestRecommendRanking(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("all-rounder includes perfume with zero points while chosen occasion excludes it", func(t *testing.T) {
+		untagged := perfume.Perfume{Name: "Pur", FillLevel: perfume.FillLevelFull}
+
+		allRounder := Recommend([]perfume.Perfume{untagged}, Request{})
+		if len(allRounder.Suggestions) != 1 || allRounder.Suggestions[0].Points != 0 || len(allRounder.Suggestions[0].Reasons) != 0 {
+			t.Errorf("got %+v, want Pur with 0 points and no reasons", allRounder.Suggestions)
+		}
+
+		daily := Recommend([]perfume.Perfume{untagged}, Request{Occasion: perfume.OccasionDaily})
+		if len(daily.Suggestions) != 0 {
+			t.Errorf("got %v, want no suggestions for daily", suggestedNames(daily))
+		}
+	})
 }
 
 func TestRecommendSaysWhenTheDirectionIsMissing(t *testing.T) {

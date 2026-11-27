@@ -5,21 +5,23 @@ import (
 	"cmp"
 	"perfumelog/internal/perfume"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
 
 const (
-	occasionPoints  = 3
-	directionPoints = 3
-	seasonPoints    = 2
-	daytimePoints   = 1
-	scalePoints     = 1
+	allRounderPoints = 1
+	occasionPoints   = 3
+	directionPoints  = 3
+	seasonPoints     = 2
+	daytimePoints    = 1
+	scalePoints      = 1
 
 	maxSuggestions = 3
 )
 
-// Request is what the user wants right now. Empty fields give no points.
+// Request is what the user wants right now. An empty Occasion means all-rounder.
 type Request struct {
 	Occasion  perfume.Occasion
 	Daytime   perfume.Daytime
@@ -40,6 +42,8 @@ type Result struct {
 
 func Recommend(perfumes []perfume.Perfume, request Request) Result {
 	result := Result{DirectionMissing: request.Direction != ""}
+	isAllRounder := request.Occasion == ""
+
 	for _, item := range perfumes {
 		if item.FillLevel == perfume.FillLevelEmpty {
 			continue
@@ -48,7 +52,7 @@ func Recommend(perfumes []perfume.Perfume, request Request) Result {
 			result.DirectionMissing = false
 		}
 		points, reasons := score(item, request)
-		if points > 0 {
+		if isAllRounder || points > 0 {
 			result.Suggestions = append(result.Suggestions, Suggestion{Perfume: item, Points: points, Reasons: reasons})
 		}
 	}
@@ -74,6 +78,23 @@ func likingOf(item perfume.Perfume) int {
 	return *item.Liking
 }
 
+func occasionCount(item perfume.Perfume) int {
+	count := 0
+	for _, tag := range item.Tags {
+		if tag.Kind == perfume.TagKindOccasion {
+			count++
+		}
+	}
+	return count
+}
+
+func occasionCountReason(count int) string {
+	if count == 1 {
+		return "1 Anlass"
+	}
+	return strconv.Itoa(count) + " Anlässe"
+}
+
 func score(item perfume.Perfume, request Request) (int, []string) {
 	points := 0
 	var reasons []string
@@ -82,7 +103,11 @@ func score(item perfume.Perfume, request Request) (int, []string) {
 		reasons = append(reasons, reason)
 	}
 
-	if item.HasTag(perfume.TagKindOccasion, string(request.Occasion)) {
+	if request.Occasion == "" {
+		if count := occasionCount(item); count > 0 {
+			add(count*allRounderPoints, occasionCountReason(count))
+		}
+	} else if item.HasTag(perfume.TagKindOccasion, string(request.Occasion)) {
 		add(occasionPoints, request.Occasion.Label())
 	}
 	if item.HasTag(perfume.TagKindDirection, string(request.Direction)) {
