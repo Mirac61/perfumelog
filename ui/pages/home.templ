@@ -144,7 +144,7 @@ templ suggestions(data HomeData) {
 		if total == 0 {
 			<p role="status">{ emptySuggestionsText(data.Request.Occasion) }</p>
 		} else {
-			<ol class="flex snap-x snap-mandatory gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible">
+			<ol class="flex snap-x snap-mandatory items-start gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible">
 				for i, suggestion := range data.Result.Suggestions {
 					if i == 0 {
 						<li id="suggestion-1" class="w-full shrink-0 snap-center lg:col-span-2">
@@ -194,10 +194,7 @@ templ bestSuggestion(suggestion recommend.Suggestion, total int) {
 				<p class="text-[17px] text-muted-foreground">{ suggestion.Perfume.Brand }</p>
 			</div>
 			if len(suggestion.Perfume.Notes) > 0 {
-				<div class="hidden lg:block">
-					@scentTrail(suggestion.Perfume)
-				</div>
-				<p class="truncate text-sm text-muted-foreground lg:hidden">{ compactNotesText(suggestion.Perfume.Notes) }</p>
+				@scentTrail(suggestion.Perfume)
 			}
 			if len(suggestion.Reasons) > 0 {
 				<p class="font-semibold">{ reasonsText(suggestion.Reasons) }</p>
@@ -212,21 +209,20 @@ templ otherSuggestion(suggestion recommend.Suggestion, index int, total int) {
 			@photoField(suggestion.Perfume, fullPhoto, "h-56 w-full rounded-lg lg:h-20 lg:w-16 lg:rounded-md")
 			@colorBar(suggestion.Perfume.ColorDirections())
 		</div>
-		<div class="min-w-0 space-y-1 lg:space-y-0">
-			<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(index, total) }</p>
-			<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words lg:text-lg lg:tracking-normal">{ suggestion.Perfume.Name }</h2>
-			<p class="text-[17px] text-muted-foreground lg:text-sm">{ suggestion.Perfume.Brand }</p>
+		<div class="min-w-0 space-y-3 lg:space-y-0">
+			<div class="space-y-1 lg:space-y-0">
+				<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(index, total) }</p>
+				<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words lg:text-lg lg:tracking-normal">{ suggestion.Perfume.Name }</h2>
+				<p class="text-[17px] text-muted-foreground lg:text-sm">{ suggestion.Perfume.Brand }</p>
+			</div>
+			if len(suggestion.Perfume.Notes) > 0 {
+				<div class="lg:hidden">
+					@scentTrail(suggestion.Perfume)
+				</div>
+			}
 			if len(suggestion.Reasons) > 0 {
 				<p class="font-semibold lg:text-sm lg:font-normal">{ reasonsText(suggestion.Reasons) }</p>
 			}
 		</div>
 	</a>
-}
-
-func compactNotesText(notes []perfume.Note) string {
-	var names []string
-	for _, note := range notes[:min(len(notes), 5)] {
-		names = append(names, note.Name)
-	}
-	return strings.Join(names, " · ")
 }

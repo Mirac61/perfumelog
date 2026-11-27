@@ -2,6 +2,7 @@ package pages
 
 import (
 	"perfumelog/internal/perfume"
+	"perfumelog/internal/recommend"
 	"strings"
 	"testing"
 )
@@ -54,4 +55,26 @@ func TestScentTrailPyramidLayersAndUnsorted(t *testing.T) {
 			t.Errorf("got pyramid icon in %q, want none for unsorted notes", html)
 		}
 	})
+}
+
+func TestHomeSuggestionsShowNotePicturesOnAllSlides(t *testing.T) {
+	data := HomeData{
+		Result: recommend.Result{
+			Suggestions: []recommend.Suggestion{
+				{Perfume: perfume.Perfume{ID: 1, Name: "Eins", Brand: "M", Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Orange"}}}},
+				{Perfume: perfume.Perfume{ID: 2, Name: "Zwei", Brand: "M", Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}}}},
+			},
+		},
+	}
+
+	html := render(t, suggestions(data))
+
+	for _, want := range []string{`/assets/notes/orange.jpg`, `/assets/notes/bergamot.jpg`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("got %q, want %q on home slides", html, want)
+		}
+	}
+	if strings.Contains(html, "hidden lg:block") {
+		t.Errorf("got hidden lg:block hiding mobile scent trail in %q", html)
+	}
 }
