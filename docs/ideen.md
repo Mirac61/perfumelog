@@ -1,6 +1,6 @@
 # Ideen: Wie es weitergeht
 
-Stand 27.11.2026. **Entwurf aus einem Brain-Dump, noch nichts abgenommen.** Gebaut wird erst, wenn eine Etappe einen eigenen Plan hat und [plan.md](plan.md) angepasst ist.
+Stand 27.11.2026. **Entwurf aus einem Brain-Dump.** Das Icon ist gebaut, für Etappe 2 und 3 gibt es einen [Plan](superpowers/plans/2026-11-27-richtungen-und-teilen.md). Gebaut wird erst, wenn eine Etappe einen eigenen Plan hat und [plan.md](plan.md) angepasst ist.
 
 ## Warum
 

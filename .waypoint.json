@@ -98,17 +98,27 @@
     },
     {
       "id": "20",
-      "title": "Suche und Handy beschleunigt: Kontingent nach Fragella-Suche selbst abziehen, gzip und ETag/Cache für /assets, Suchdauer im Log. make check grün, gebaute App lokal geprüft; committet, nicht deployed, am Handy ungemessen",
+      "title": "Suche und Handy beschleunigt: Kontingent nach Fragella-Suche selbst abziehen, gzip und ETag/Cache für /assets, Suchdauer im Log. make check grün, gebaute App lokal geprüft; committet und per deploy.sh auf dem Pi (Dienststatus danach nicht geprüft), am Handy ungemessen",
       "status": "DONE"
     },
     {
       "id": "21",
-      "title": "Ladeanzeige in der Duftdaten-Suche (loading.js): make check grün, bei 375 px mit verlangsamtem Testserver geprüft; committet, nicht deployed, auf dem iPhone ungeprüft",
+      "title": "Ladeanzeige in der Duftdaten-Suche (loading.js): make check grün, bei 375 px mit verlangsamtem Testserver geprüft; committet und per deploy.sh auf dem Pi (Dienststatus danach nicht geprüft), auf dem iPhone ungeprüft",
       "status": "DONE"
     },
     {
       "id": "22",
-      "title": "Ideen-Entwurf docs/ideen.md (Icon, mehr Duftrichtungen, Nutzung durch andere, Extended): Entscheidung offen, wie andere es nutzen sollen",
+      "title": "Ideen-Entwurf docs/ideen.md (Icon, mehr Duftrichtungen, Nutzung durch andere, Extended): Entscheidungen im Plan 2026-11-27-richtungen-und-teilen.md getroffen (jeder betreibt eigene Kopie)",
+      "status": "TODO"
+    },
+    {
+      "id": "23",
+      "title": "Icon (Browser-Tab und Home-Bildschirm): gebaut, make check grün; committet, am iPhone ungeprüft",
+      "status": "DONE"
+    },
+    {
+      "id": "24",
+      "title": "Mehr Duftrichtungen und Nutzung durch andere nach docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md",
       "status": "TODO"
     }
   ],

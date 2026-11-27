@@ -14,6 +14,8 @@ func TestAssetsAreServedWithoutSourceFiles(t *testing.T) {
 		status int
 	}{
 		{path: "/assets/notes/rose.jpg", status: http.StatusOK},
+		{path: "/assets/icons/icon.svg", status: http.StatusOK},
+		{path: "/assets/icons/apple-touch-icon.png", status: http.StatusOK},
 		{path: "/assets/js/level-slider.js", status: http.StatusOK},
 		{path: "/assets/js/loading.js", status: http.StatusOK},
 		{path: "/assets/css/app.css", status: http.StatusOK},

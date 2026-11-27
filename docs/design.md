@@ -59,6 +59,10 @@ Selbst gehostet als `woff2`, keine Google-Fonts-Einbindung. Beide unter der Open
 - **Abschnittsüberschriften** (Duftverlauf, Bestand, Grunddaten): Bricolage Grotesque 22 px, normale Schreibweise, Textfarbe. Sie müssen lauter sein als alles darunter
 - **Unterlabels** (Kopfnote/Herznote/Basisnote, angegeben/bei mir, Jahreszeit/Tageszeit/Anlass): 12 px, Großbuchstaben, weit gesperrt (`0.1em` bis `0.12em`), gedämpft
 
+## Icon
+
+Ein Flakon mit drei Schichten (zitrisch, blumig, holzig: Kopf, Herz, Basis) auf dunklem Grund, ohne Verlauf. Quelle ist `ui/assets/icons/icon.svg`. Das PNG für den Home-Bildschirm daraus neu bauen: `rsvg-convert -w 180 -h 180 ui/assets/icons/icon.svg -o ui/assets/icons/apple-touch-icon.png`. Das Quadrat ist voll gefüllt, die Ecken rundet iOS selbst.
+
 ## Layout
 
 Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 px. Raster in 4-px-Schritten. Linksbündig. Tippziele mindestens 44 px. Für Knöpfe, Eingaben und Auswahlfelder setzt `app.css` das zentral, nicht jede Seite einzeln.
