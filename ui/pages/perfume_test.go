@@ -107,3 +107,21 @@ func TestPerfumeFormChoicesAreNativeCheckboxes(t *testing.T) {
 		})
 	}
 }
+
+func TestComboFormChoicesAreNativeCheckboxes(t *testing.T) {
+	html := render(t, ComboForm(ComboFormData{
+		Seasons:   []perfume.Season{perfume.SeasonSummer},
+		Occasions: []perfume.Occasion{perfume.OccasionDate},
+	}))
+
+	if strings.Contains(html, `role="checkbox"`) {
+		t.Errorf("got a visible checkbox component, want only the native input inside the chip")
+	}
+
+	if !strings.Contains(html, `name="seasons" value="summer" checked`) {
+		t.Errorf("want summer checked")
+	}
+	if !strings.Contains(html, `name="occasions" value="date" checked`) {
+		t.Errorf("want date checked")
+	}
+}

@@ -23,7 +23,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("aufruf: perfumelog serve | set-password | backup")
+		return errors.New("aufruf: perfumelog serve | set-password | backup | seed")
 	}
 
 	switch args[0] {
@@ -45,9 +45,39 @@ func run(args []string) error {
 	case "backup":
 		return backup(args[1:])
 
+	case "seed":
+		return seed()
+
 	default:
-		return errors.New("aufruf: perfumelog serve | set-password | backup")
+		return errors.New("aufruf: perfumelog serve | set-password | backup | seed")
 	}
+}
+
+func seed() error {
+	dataDir := strings.TrimSpace(os.Getenv("DATA_DIR"))
+	if dataDir == "" {
+		dataDir = "./data"
+	}
+
+	service, database, err := web.OpenAuth(dataDir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = database.Close() }()
+
+	ctx := context.Background()
+	userID, err := service.DevUserID(ctx)
+	if err != nil {
+		return fmt.Errorf("dev user: %w", err)
+	}
+
+	createdPerfumes, createdCombos, err := store.Seed(ctx, database.DB(), userID)
+	if err != nil {
+		return fmt.Errorf("seed test data: %w", err)
+	}
+
+	fmt.Printf("%d Parfüms und %d Kombis angelegt.\n", createdPerfumes, createdCombos)
+	return nil
 }
 
 func backup(args []string) error {

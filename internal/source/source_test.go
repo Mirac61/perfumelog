@@ -52,10 +52,10 @@ func TestDirectionsFromWords(t *testing.T) {
 		words []string
 		want  []perfume.Direction
 	}{
-		{name: "known words in any case", words: []string{"Woody", "OUD"}, want: []perfume.Direction{perfume.DirectionWoody}},
+		{name: "known words in any case", words: []string{"Woody", "OUD"}, want: []perfume.Direction{perfume.DirectionWoody, perfume.DirectionOud}},
 		{name: "two word accent", words: []string{"fresh spicy"}, want: []perfume.Direction{perfume.DirectionSpicy}},
 		{name: "order follows the words", words: []string{"sweet", "citrus"}, want: []perfume.Direction{perfume.DirectionSweetGourmand, perfume.DirectionCitrusFresh}},
-		{name: "unknown words are ignored", words: []string{"warm", "powdery"}},
+		{name: "unknown words are ignored", words: []string{"warm", "metallic"}},
 	}
 
 	for _, testCase := range cases {

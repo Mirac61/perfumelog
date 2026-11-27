@@ -17,7 +17,7 @@ func TestDevNoLoginRequiresLoopbackAddress(t *testing.T) {
 		{name: "localhost", listenAddr: "localhost:8090", devNoLogin: "true"},
 		{name: "IPv6 loopback", listenAddr: "[::1]:8090", devNoLogin: "true"},
 		{name: "all interfaces", listenAddr: ":8090", devNoLogin: "true", wantErr: true},
-		{name: "default address", devNoLogin: "true", wantErr: true},
+		{name: "default address is loopback", devNoLogin: "true"},
 		{name: "all IPv4 interfaces", listenAddr: "0.0.0.0:8090", devNoLogin: "true", wantErr: true},
 		{name: "network address", listenAddr: "192.0.2.5:8090", devNoLogin: "true", wantErr: true},
 		{name: "login stays on for the Pi", listenAddr: ":8090"},

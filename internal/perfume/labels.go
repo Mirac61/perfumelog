@@ -64,6 +64,14 @@ func (d Direction) Label() string {
 		return "süß, Gourmand"
 	case DirectionAmber:
 		return "Amber, orientalisch"
+	case DirectionLeather:
+		return "ledrig"
+	case DirectionSmoky:
+		return "rauchig"
+	case DirectionOud:
+		return "Oud"
+	case DirectionPowderyMusk:
+		return "pudrig, Moschus"
 	}
 	return ""
 }
@@ -183,6 +191,7 @@ func Directions() []Direction {
 		DirectionCitrusFresh, DirectionAquatic, DirectionGreenAromatic,
 		DirectionFloral, DirectionFruity, DirectionWoody, DirectionSpicy,
 		DirectionSweetGourmand, DirectionAmber,
+		DirectionLeather, DirectionSmoky, DirectionOud, DirectionPowderyMusk,
 	}
 }
 

@@ -1,0 +1,144 @@
+package pages
+
+import (
+	"fmt"
+	"strconv"
+
+	"perfumelog/internal/layering"
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+)
+
+templ perfumeLayeringSection(item perfume.Perfume, combos []perfume.Combo, suggestions []layering.Candidate) {
+	<section class="space-y-4 border-t pt-5">
+		<div class="flex items-center justify-between gap-2">
+			@sectionTitle("Layering")
+			<div class="flex items-center gap-2">
+				<a
+					href={ templ.SafeURL("/layering/new?first=" + strconv.FormatInt(item.ID, 10)) }
+					class="text-sm font-semibold hover:underline"
+				>
+					Kombi eintragen
+				</a>
+				<span class="text-muted-foreground" aria-hidden="true">·</span>
+				<a
+					href={ templ.SafeURL("/layering?first=" + strconv.FormatInt(item.ID, 10)) }
+					class="text-sm text-muted-foreground hover:text-foreground"
+				>
+					Mehr
+				</a>
+			</div>
+		</div>
+		if len(combos) > 0 {
+			<div class="space-y-3">
+				@subLabel("Getestet")
+				<div class="space-y-2">
+					for _, c := range combos {
+						@testedComboRow(item, c)
+					}
+				</div>
+			</div>
+		}
+		if len(suggestions) > 0 {
+			<div class="space-y-3">
+				@subLabel("Könnte passen")
+				@faustregelHint()
+				<div class="space-y-2">
+					for _, s := range suggestions {
+						@suggestionRow(item.ID, s)
+					}
+				</div>
+			</div>
+		}
+		if len(combos) == 0 && len(suggestions) == 0 {
+			<p class="text-sm text-muted-foreground">
+				Noch keine Kombis getestet. Probier diesen Duft mit einem anderen aus deiner Sammlung aus.
+			</p>
+		}
+	</section>
+}
+
+templ testedComboRow(current perfume.Perfume, combo perfume.Combo) {
+	{{
+		partner := combo.FirstPerfume
+		role := "Darüber gesprüht"
+		if combo.FirstPerfumeID == current.ID {
+			partner = combo.SecondPerfume
+			role = "Darüber: " + partner.Name
+		} else {
+			role = "Zuerst: " + partner.Name
+		}
+	}}
+	<a
+		href={ templ.SafeURL(fmt.Sprintf("/layering/%d/edit", combo.ID)) }
+		class="flex items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/50 transition-colors"
+	>
+		<div class="flex items-center gap-3 min-w-0">
+			@perfumeAvatar(partner)
+			<div class="min-w-0">
+				<p class="font-semibold text-sm truncate">{ partner.Name } <span class="font-normal text-muted-foreground">· { partner.Brand }</span></p>
+				<p class="text-xs text-muted-foreground">{ role }</p>
+				if combo.Note != "" {
+					<p class="text-xs text-muted-foreground truncate italic mt-0.5">{ combo.Note }</p>
+				}
+			</div>
+		</div>
+		<div class="shrink-0 text-right">
+			if combo.Rating != nil {
+				@likingDots(*combo.Rating)
+			}
+		</div>
+	</a>
+}
+
+templ suggestionRow(currentID int64, suggestion layering.Candidate) {
+	<div class="flex items-center justify-between gap-3 rounded-md border p-3">
+		<div class="flex items-center gap-3 min-w-0">
+			@perfumeAvatar(suggestion.Partner)
+			<div class="min-w-0">
+				<div class="flex items-center gap-2">
+					<p class="font-semibold text-sm truncate">{ suggestion.Partner.Name } <span class="font-normal text-muted-foreground">· { suggestion.Partner.Brand }</span></p>
+					if suggestion.Score > 0 {
+						<span class={ "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0", verdictBadgeClass(suggestion.Verdict) }>
+							{ suggestion.Verdict.ShortLabel() }
+						</span>
+					}
+				</div>
+				if len(suggestion.Reasons) > 0 {
+					<p class="text-xs text-muted-foreground truncate">{ suggestion.Reasons[0] }</p>
+				}
+			</div>
+		</div>
+		<div class="shrink-0">
+			@button.Button(button.Props{
+				Href:    fmt.Sprintf("/layering/new?first=%d&second=%d", currentID, suggestion.Partner.ID),
+				Variant: button.VariantOutline,
+				Class:   "min-h-9 px-3 text-xs border-input",
+			}) {
+				Kombi eintragen
+			}
+		</div>
+	</div>
+}
+
+templ perfumeAvatar(p perfume.Perfume) {
+	if len(p.Photos) > 0 {
+		<img
+			src={ "/photos/" + strconv.FormatInt(p.Photos[0].ID, 10) }
+			alt=""
+			class="size-10 shrink-0 rounded-md object-contain bg-muted p-0.5"
+		/>
+	} else {
+		<div class="size-10 shrink-0 rounded-md bg-muted flex items-center justify-center font-heading font-semibold text-sm text-muted-foreground">
+			{ perfumeInitials(p.Name) }
+		</div>
+	}
+}
+
+func perfumeInitials(name string) string {
+	runes := []rune(name)
+	if len(runes) == 0 {
+		return "?"
+	}
+	return string(runes[:1])
+}

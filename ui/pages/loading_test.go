@@ -21,6 +21,10 @@ func TestSearchPageCarriesLoadingStates(t *testing.T) {
 
 	cases := []struct{ name, want string }{
 		{name: "script", want: `src="/assets/js/loading.js"`},
+		{name: "photo fit script", want: `src="/assets/js/photo-fit.js"`},
+		{name: "page bar", want: `data-page-progress`},
+		{name: "page announcement", want: `data-page-status`},
+		{name: "page skeleton", want: `data-page-skeleton`},
 		{name: "form is marked", want: `data-lookup-form`},
 		{name: "placeholders start hidden", want: `data-searching hidden`},
 		{name: "announcement", want: `data-searching-status`},

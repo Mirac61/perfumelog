@@ -118,9 +118,39 @@
     },
     {
       "id": "24",
-      "title": "Mehr Duftrichtungen und Nutzung durch andere nach docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md",
+      "title": "Teil A aus docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md: Vier neue Duftrichtungen (ledrig, rauchig, Oud, pudrig/Moschus) in Model, Noten-Mapping, UI-Farben und Doku eingebaut; make check grün",
+      "status": "DONE"
+    },
+    {
+      "id": "25",
+      "title": "Handy nach Teil C in docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md: C1 Anfrage-Logging, C2 Tipp-Rückmeldung mit Ladebalken und seitenbezogenen Skeletons (Startseite, Inventur, Detail, Formular, Layering, Suche, Anmeldung), C3 Startseite und C4 Fotoflächen gebaut; offen: Messung am iPhone, Abnahme am Handy und Deploy",
+      "status": "TODO"
+    },
+    {
+      "id": "26",
+      "title": "Phase 11: Layering (Kombis aus zwei Parfüms nach docs/superpowers/plans/2026-11-27-layering.md): Tabellen combos & combo_tags, Symmetrie-Index, Sprühreihenfolge & Partner-Vorschläge, /layering & /layering/new, Detailseiten-Abschnitt, 'Als Kombi' auf Startseite. make check grün; Link bei doppelter Kombi, Faustregel-Hinweis und design.md nachgezogen, im Browser bei 375/1280 px hell/dunkel geprüft",
+      "status": "DONE"
+    },
+    {
+      "id": "27",
+      "title": "Dev-Testdaten (Montale, Mancera, Lattafa, Maison Alhambra) inkl. Layering-Kombis bereitgestellt: CLI-Kommando `perfumelog seed`, `make seed` und automatische Initialisierung in `make dev`. make check grün",
+      "status": "DONE"
+    },
+    {
+      "id": "28",
+      "title": "Layering-Bewertung und Noten-Harmonie erweitert: Klares Urteil ('Mach es!', 'Harmoniert gut', 'Gewagt', 'Eher meiden'), 5-Segment-Pegel, Fazit, Gegenüberstellung 'Was dafür spricht' vs. 'Was dagegen spricht' (Sillage-Kollision, Dominanz-Clash, Richtungs-Konflikte). make check grün",
+      "status": "DONE"
+    },
+    {
+      "id": "29",
+      "title": "Layering-Prüfung integriert & ohne Platzverschwendung: Dropdowns sitzen direkt auf den Parfüm-Slots (1. und 2. Duft); darunter sofort Foto, Stats (Haltbarkeit in Stunden, Sillage-Stufe), Sprühreihenfolge und Noten; CSP-konformes auto-submit.js + 'Prüfen'-Button in der Kopfzeile; direkt gefolgt von Synthese & Urteil. Vergleich, Vorschläge und Kombi-Liste von verschachtelten Karten auf offene Zeilen mit Trennlinien und klare Textstufen nach design.md umgestellt; ab 1280 px Vergleich links, Harmonie/Kombis rechts, ab 1536 px bis 1280 px breit; Art nur noch im Untertitel, Haltbarkeit/Sillage gleich hoch; Urteil mit Kurzfakten, Begründung eingeklappt, gemeinsame Noten ohne Erklärtext und Bildliste, Fazit/Dosierung gekürzt; bei 375/1280/1920 px hell/dunkel geprüft. make check grün",
+      "status": "DONE"
+    },
+    {
+      "id": "30",
+      "title": "Teil B aus docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md: B1 Loopback-Standards und B2 Release-Builds gebaut; offen: B3 README mit Bildschirmfotos, B4 gitleaks/Aufgabe 18/SECURITY_AUDIT/Testdaten, GitHub-Release durch den Nutzer",
       "status": "TODO"
     }
   ],
-  "updated_at": "2026-11-27T13:25:00Z"
+  "updated_at": "2026-11-27T20:05:00Z"
 }

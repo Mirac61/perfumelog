@@ -24,6 +24,7 @@ DATA_DIR="$(mktemp -d)" make dev
 |---|---|
 | `make check` | Formatieren, Linten, Tests und Schwachstellenprüfung |
 | `make build` | Programm nach `bin/perfumelog` bauen |
+| `make release` | fertige Programme für Pi und Mac nach `dist/`, dazu `SHA256SUMS` |
 
 ## Konfiguration
 
@@ -31,13 +32,15 @@ Die App wird nur über Umgebungsvariablen eingestellt. [.env.example](.env.examp
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
-| `ALLOWED_HOSTS` | ja | erlaubte Host-Namen, durch Kommas getrennt |
-| `DATA_DIR` | ja | Ordner für Datenbank und Fotos |
+| `ALLOWED_HOSTS` | nur außerhalb von Loopback | erlaubte Host-Namen, durch Kommas getrennt; Standard `localhost,127.0.0.1` |
+| `DATA_DIR` | nur außerhalb von Loopback | Ordner für Datenbank und Fotos; Standard `./data` |
 | `SETUP_TOKEN` | ja | Token für die Registrierung des ersten Kontos |
-| `LISTEN_ADDR` | nein | Adresse, auf der der Server lauscht |
+| `LISTEN_ADDR` | nein | Adresse, auf der der Server lauscht; Standard `127.0.0.1:8090` |
 | `COOKIE_SECURE` | nein | `true`, sobald die App über HTTPS läuft |
 | `FRAGELLA_API_KEY` | nein | schaltet Fragella als zweite Datenquelle ein |
 | `DEV_NO_LOGIN` | nein | Login abschalten, nur für die Entwicklung |
+
+Für einen Probelauf reicht `SETUP_TOKEN=<eigenes langes Token> ./perfumelog serve`. Die App lauscht dann nur auf `127.0.0.1:8090` und legt `./data` an. Für jede andere Adresse bleiben `ALLOWED_HOSTS` und `DATA_DIR` Pflicht.
 
 Es gibt genau ein Konto. Es wird unter `/register` mit dem `SETUP_TOKEN` angelegt. Ein vergessenes Passwort setzt `perfumelog set-password` auf dem Server neu.
 

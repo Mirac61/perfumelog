@@ -22,6 +22,13 @@ const (
 	carouselPhoto
 )
 
+type photoFit int
+
+const (
+	containPhoto           photoFit = iota // never cuts the bottle
+	coverWhenMatchingPhoto                 // fills the frame only when the photo has the same shape
+)
+
 // initials prefers capitalised words, so "Bleu de Chanel" becomes "BC".
 func initials(name string) string {
 	words := strings.Fields(name)
@@ -43,23 +50,53 @@ func initials(name string) string {
 }
 
 // The class has to give the field its size: the picture lies on calm ground and never stretches it.
-templ photoField(item perfume.Perfume, size photoSize, priority photoPriority, class string) {
-	<div class={ "relative overflow-hidden bg-muted", class }>
+templ photoField(item perfume.Perfume, size photoSize, priority photoPriority, fit photoFit, class string) {
+	{{ isSource := len(item.Photos) > 0 && item.Photos[0].Origin == perfume.PhotoOriginSource }}
+	{{ frameClass := "relative overflow-hidden bg-muted" }}
+	if isSource {
+		{{ frameClass = "relative overflow-hidden bg-white p-1" }}
+	}
+	<div class={ frameClass, class }>
 		if len(item.Photos) > 0 {
-			@priorityImage(photoURL(item.Photos[0])+string(size), "", priority, "size-full object-contain")
+			@priorityImage(photoURL(item.Photos[0])+string(size), "", priority, "size-full object-contain", fit == coverWhenMatchingPhoto && !isSource)
 		} else {
 			<span class="flex size-full items-center justify-center font-heading text-xl font-semibold text-foreground" aria-hidden="true">{ initials(item.Name) }</span>
 		}
 	</div>
 }
 
-templ priorityImage(src string, alt string, priority photoPriority, class string) {
+templ priorityImage(src string, alt string, priority photoPriority, class string, coverWhenMatching bool) {
 	switch priority {
 		case heroPhoto:
-			<img src={ src } alt={ alt } fetchpriority="high" class={ class }/>
+			<img
+				src={ src }
+				alt={ alt }
+				fetchpriority="high"
+				class={ class }
+				if coverWhenMatching {
+					data-photo-fit="cover"
+				}
+			/>
 		case carouselPhoto:
-			<img src={ src } alt={ alt } fetchpriority="low" loading="lazy" class={ class }/>
+			<img
+				src={ src }
+				alt={ alt }
+				fetchpriority="low"
+				loading="lazy"
+				class={ class }
+				if coverWhenMatching {
+					data-photo-fit="cover"
+				}
+			/>
 		default:
-			<img src={ src } alt={ alt } loading="lazy" class={ class }/>
+			<img
+				src={ src }
+				alt={ alt }
+				loading="lazy"
+				class={ class }
+				if coverWhenMatching {
+					data-photo-fit="cover"
+				}
+			/>
 	}
 }

@@ -21,6 +21,7 @@ func TestPhotoField(t *testing.T) {
 		item     perfume.Perfume
 		size     photoSize
 		priority photoPriority
+		fit      photoFit
 		want     []string
 		unwanted []string
 	}{
@@ -58,11 +59,25 @@ func TestPhotoField(t *testing.T) {
 			priority: carouselPhoto,
 			want:     []string{`src="/photos/3"`, `fetchpriority="low"`, `loading="lazy"`},
 		},
+		{
+			name:     "source photo gets a white surface",
+			item:     perfume.Perfume{Photos: []perfume.Photo{{ID: 3, Origin: perfume.PhotoOriginSource}}},
+			fit:      coverWhenMatchingPhoto,
+			want:     []string{"bg-white", "object-contain", `src="/photos/3"`},
+			unwanted: []string{"bg-muted", "data-photo-fit"},
+		},
+		{
+			name:     "own photo may fill a matching frame",
+			item:     perfume.Perfume{Photos: []perfume.Photo{{ID: 3, Origin: perfume.PhotoOriginOwn}}},
+			fit:      coverWhenMatchingPhoto,
+			want:     []string{"bg-muted", "object-contain", `data-photo-fit="cover"`},
+			unwanted: []string{"bg-white"},
+		},
 	}
 
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, photoField(testCase.item, testCase.size, testCase.priority, ""))
+			html := render(t, photoField(testCase.item, testCase.size, testCase.priority, testCase.fit, ""))
 
 			for _, part := range testCase.want {
 				if !strings.Contains(html, part) {

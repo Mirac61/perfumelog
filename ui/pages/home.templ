@@ -18,6 +18,7 @@ type HomeData struct {
 	Result   recommend.Result
 	Shuffle  int
 	HasNoOne bool
+	Combos   []perfume.Combo
 }
 
 func shuffleHref(request recommend.Request, currentShuffle int) string {
@@ -32,13 +33,46 @@ func shuffleHref(request recommend.Request, currentShuffle int) string {
 	if request.Direction != "" {
 		query.Set("direction", string(request.Direction))
 	}
-	if request.Season != "" {
-		query.Set("season", string(request.Season))
-	}
 	if next > 0 {
 		query.Set("shuffle", strconv.Itoa(next))
 	}
 	return "/?" + query.Encode() + "#suggestions"
+}
+
+func selectionHref(request recommend.Request, shuffle int, occasion perfume.Occasion, daytime perfume.Daytime) string {
+	query := url.Values{}
+	if occasion != "" {
+		query.Set("occasion", string(occasion))
+	}
+	if daytime != "" {
+		query.Set("daytime", string(daytime))
+	}
+	if request.Direction != "" {
+		query.Set("direction", string(request.Direction))
+	}
+	if shuffle > 0 {
+		query.Set("shuffle", strconv.Itoa(shuffle))
+	}
+	if len(query) == 0 {
+		return "/#suggestions"
+	}
+	return "/?" + query.Encode() + "#suggestions"
+}
+
+func selectionClasses(active bool) string {
+	class := "inline-flex min-h-11 shrink-0 snap-start items-center justify-center rounded-md border px-3 text-sm"
+	if active {
+		return class + " border-foreground bg-foreground font-semibold text-background"
+	}
+	return class + " border-input text-muted-foreground hover:text-foreground"
+}
+
+func occasionClasses(active bool, extraClass string) string {
+	class := "flex min-h-12 flex-col items-start justify-center gap-0.5 text-left text-xl text-muted-foreground hover:text-foreground"
+	if active {
+		class += " font-semibold text-foreground"
+	}
+	return class + " " + extraClass
 }
 
 func reasonsText(reasons []string) string {
@@ -62,100 +96,126 @@ func slidePositionText(index, total int) string {
 
 templ Home(data HomeData) {
 	@layouts.App("Was trage ich? · PerfumeLog", "Dein Duft für heute.", layouts.SectionWear) {
-		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-6 lg:max-w-6xl lg:space-y-8 lg:px-8 lg:pb-12 lg:pt-8">
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-36 pt-6 lg:max-w-6xl lg:space-y-8 lg:px-8 lg:pb-12 lg:pt-8">
 			<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em] lg:sr-only">Was trage ich?</h1>
 			if data.HasNoOne {
 				@emptyState("Noch keine Parfüms in der Sammlung.", "/perfumes/new", "Erstes Parfüm anlegen")
 			} else {
+				@mobileDaytime(data)
 				<div class="space-y-6 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-12 lg:space-y-0">
 					<div class="min-w-0 lg:order-2">
 						@suggestions(data)
 					</div>
-					<div class="border-t pt-5 lg:order-1 lg:border-t-0 lg:pt-0">
+					<div class="lg:order-1">
 						@wearForm(data)
 					</div>
 				</div>
+				@mobileOccasionBar(data)
 			}
 		</main>
 	}
 }
 
-// A plain GET form: every occasion can be bookmarked and nothing needs script.
+// Links keep every selection bookmarkable and work without script.
 templ wearForm(data HomeData) {
 	{{ request := data.Request }}
-	<form method="get" action="/#suggestions" class="space-y-5">
-		<fieldset>
+	<div class="space-y-5">
+		<fieldset class="hidden lg:block">
 			<legend class="mb-2 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">Wofür?</legend>
-			<div class="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
-				@occasionChoice("", "Allrounder", request.Occasion == "", "col-span-2 lg:col-span-1")
+			<div class="grid grid-cols-1 gap-x-4">
+				@desktopOccasionLink(data, "", "Allrounder", request.Occasion == "")
 				for _, occasion := range perfume.Occasions() {
-					@occasionChoice(string(occasion), occasion.Label(), request.Occasion == occasion, "")
+					@desktopOccasionLink(data, occasion, occasion.Label(), request.Occasion == occasion)
 				}
 			</div>
 		</fieldset>
-		<div class="space-y-5 border-t pt-5">
-			<fieldset>
-				<legend class="mb-2 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">Tag oder Abend</legend>
-				<div class="flex flex-wrap gap-2">
-					@chip("radio", "daytime", "", request.Daytime == "") {
+		<fieldset class="hidden border-t pt-5 lg:block">
+			<legend class="mb-2 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">Tag oder Abend</legend>
+			<div class="flex flex-wrap gap-2">
+				@selectionLink(data, request.Occasion, "", "egal", request.Daytime == "")
+				for _, daytime := range perfume.Daytimes() {
+					@selectionLink(data, request.Occasion, daytime, daytime.Label(), request.Daytime == daytime)
+				}
+			</div>
+		</fieldset>
+		<form method="get" action="/#suggestions" class="space-y-3 border-t pt-5">
+			if request.Occasion != "" {
+				<input type="hidden" name="occasion" value={ string(request.Occasion) }/>
+			}
+			if request.Daytime != "" {
+				<input type="hidden" name="daytime" value={ string(request.Daytime) }/>
+			}
+			if data.Shuffle > 0 {
+				<input type="hidden" name="shuffle" value={ strconv.Itoa(data.Shuffle) }/>
+			}
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "direction"}) {
+					Richtung
+				}
+				@nativeselect.NativeSelect(nativeselect.Props{ID: "direction", Name: "direction", Class: "w-full"}) {
+					@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: request.Direction == ""}) {
 						egal
 					}
-					for _, daytime := range perfume.Daytimes() {
-						@chip("radio", "daytime", string(daytime), request.Daytime == daytime) {
-							{ daytime.Label() }
+					for _, direction := range perfume.Directions() {
+						@nativeselect.Option(nativeselect.OptionProps{Value: string(direction), Selected: request.Direction == direction}) {
+							{ direction.Label() }
 						}
 					}
-				</div>
-			</fieldset>
-			<div class="grid grid-cols-2 gap-4 lg:grid-cols-1">
-				<div class="space-y-1.5">
-					@label.Label(label.Props{For: "season"}) {
-						Jahreszeit
-					}
-					@nativeselect.NativeSelect(nativeselect.Props{ID: "season", Name: "season", Class: "w-full"}) {
-						for _, season := range perfume.Seasons() {
-							@nativeselect.Option(nativeselect.OptionProps{Value: string(season), Selected: request.Season == season}) {
-								{ season.Label() }
-							}
-						}
-					}
-				</div>
-				<div class="space-y-1.5">
-					@label.Label(label.Props{For: "direction"}) {
-						Richtung
-					}
-					@nativeselect.NativeSelect(nativeselect.Props{ID: "direction", Name: "direction", Class: "w-full"}) {
-						@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: request.Direction == ""}) {
-							egal
-						}
-						for _, direction := range perfume.Directions() {
-							@nativeselect.Option(nativeselect.OptionProps{Value: string(direction), Selected: request.Direction == direction}) {
-								{ direction.Label() }
-							}
-						}
-					}
-				</div>
+				}
 			</div>
-			@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary, Class: "w-full", Attributes: templ.Attributes{"name": "occasion", "value": string(request.Occasion)}}) {
-				Vorschläge aktualisieren
+			@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary, Class: "w-full"}) {
+				Richtung anwenden
 			}
-		</div>
-	</form>
+		</form>
+	</div>
 }
 
-templ occasionChoice(value string, text string, active bool, extraClass string) {
-	<button
-		type="submit"
-		name="occasion"
-		value={ value }
-		aria-pressed={ strconv.FormatBool(active) }
-		class={ "flex min-h-12 flex-col items-start justify-center gap-0.5 text-left text-xl text-muted-foreground hover:text-foreground aria-pressed:font-semibold aria-pressed:text-foreground", extraClass }
+templ desktopOccasionLink(data HomeData, occasion perfume.Occasion, text string, active bool) {
+	<a
+		href={ selectionHref(data.Request, data.Shuffle, occasion, data.Request.Daytime) }
+		if active {
+			aria-current="true"
+		}
+		class={ occasionClasses(active, "") }
 	>
 		{ text }
 		if active {
 			<span class="h-1 w-8 rounded-sm bg-foreground" aria-hidden="true"></span>
 		}
-	</button>
+	</a>
+}
+
+templ selectionLink(data HomeData, occasion perfume.Occasion, daytime perfume.Daytime, text string, active bool) {
+	<a
+		href={ selectionHref(data.Request, data.Shuffle, occasion, daytime) }
+		if active {
+			aria-current="true"
+		}
+		class={ selectionClasses(active) }
+	>
+		{ text }
+	</a>
+}
+
+templ mobileDaytime(data HomeData) {
+	<div class="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
+		<span class="shrink-0 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Tag oder Abend</span>
+		@selectionLink(data, data.Request.Occasion, "", "egal", data.Request.Daytime == "")
+		for _, daytime := range perfume.Daytimes() {
+			@selectionLink(data, data.Request.Occasion, daytime, daytime.Label(), data.Request.Daytime == daytime)
+		}
+	</div>
+}
+
+templ mobileOccasionBar(data HomeData) {
+	<nav aria-label="Anlass wählen" class="mobile-occasion-bar fixed inset-x-0 z-30 border-t bg-background lg:hidden">
+		<div class="flex snap-x gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+			@selectionLink(data, "", data.Request.Daytime, "Allrounder", data.Request.Occasion == "")
+			for _, occasion := range perfume.Occasions() {
+				@selectionLink(data, occasion, data.Request.Daytime, occasion.Label(), data.Request.Occasion == occasion)
+			}
+		</div>
+	</nav>
 }
 
 templ suggestions(data HomeData) {
@@ -204,56 +264,114 @@ templ suggestions(data HomeData) {
 				</div>
 			}
 		}
+		if len(data.Combos) > 0 {
+			<div class="space-y-3 border-t pt-5">
+				<h3 class="font-heading text-xl font-semibold">Als Kombi</h3>
+				<div class="grid gap-4 sm:grid-cols-2">
+					for _, c := range data.Combos {
+						@homeComboCard(c)
+					}
+				</div>
+			</div>
+		}
 	</section>
 }
 
 templ bestSuggestion(suggestion recommend.Suggestion, total int) {
-	<a
-		href={ perfumeHref(suggestion.Perfume) }
-		class={ "block space-y-3 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0", templ.KV("lg:border-b lg:pb-6", total > 1) }
-	>
-		<div class="space-y-2">
-			@photoField(suggestion.Perfume, fullPhoto, heroPhoto, "h-56 w-full rounded-lg lg:h-auto lg:min-h-[24rem]")
-			@colorBar(suggestion.Perfume.ColorDirections())
-		</div>
-		<div class="flex min-w-0 flex-col justify-center gap-3 lg:gap-4">
-			<div class="space-y-1">
-				if total > 1 {
-					<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(0, total) }</p>
-				}
-				<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words">{ suggestion.Perfume.Name }</h2>
-				<p class="text-[17px] text-muted-foreground">{ suggestion.Perfume.Brand }</p>
+	<div class={ "space-y-3", templ.KV("lg:border-b lg:pb-6", total > 1) }>
+		<a
+			href={ perfumeHref(suggestion.Perfume) }
+			class="block space-y-3 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0"
+		>
+			<div class="space-y-2">
+				@photoField(suggestion.Perfume, fullPhoto, heroPhoto, coverWhenMatchingPhoto, "aspect-square w-full rounded-lg lg:aspect-auto lg:h-auto lg:min-h-[24rem]")
+				@colorBar(suggestion.Perfume.ColorDirections())
 			</div>
-			if len(suggestion.Perfume.Notes) > 0 {
-				@scentTrail(suggestion.Perfume)
-			}
-			if len(suggestion.Reasons) > 0 {
-				<p class="font-semibold">{ reasonsText(suggestion.Reasons) }</p>
-			}
-		</div>
-	</a>
+			<div class="flex min-w-0 flex-col justify-center gap-3 lg:gap-4">
+				<div class="space-y-1">
+					if total > 1 {
+						<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(0, total) }</p>
+					}
+					<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words">{ suggestion.Perfume.Name }</h2>
+					<p class="text-[17px] text-muted-foreground">{ suggestion.Perfume.Brand }</p>
+				</div>
+				if len(suggestion.Perfume.Notes) > 0 {
+					<div class="hidden lg:block">
+						@scentTrail(suggestion.Perfume)
+					</div>
+				}
+				if len(suggestion.Reasons) > 0 {
+					<p class="font-semibold">{ reasonsText(suggestion.Reasons) }</p>
+				}
+			</div>
+		</a>
+		if len(suggestion.Perfume.Notes) > 0 {
+			<details class="lg:hidden">
+				<summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Duftverlauf zeigen</summary>
+				<div class="pt-3">
+					@scentTrail(suggestion.Perfume)
+				</div>
+			</details>
+		}
+	</div>
 }
 
 templ otherSuggestion(suggestion recommend.Suggestion, index int, total int) {
-	<a href={ perfumeHref(suggestion.Perfume) } class="block space-y-3 rounded-lg lg:flex lg:items-center lg:gap-3 lg:space-y-0">
-		<div class="space-y-2 lg:w-16 lg:shrink-0 lg:space-y-1">
-			@photoField(suggestion.Perfume, fullPhoto, carouselPhoto, "h-56 w-full rounded-lg lg:h-20 lg:w-16 lg:rounded-md")
-			@colorBar(suggestion.Perfume.ColorDirections())
-		</div>
-		<div class="min-w-0 space-y-3 lg:space-y-0">
-			<div class="space-y-1 lg:space-y-0">
-				<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(index, total) }</p>
-				<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words lg:text-lg lg:tracking-normal">{ suggestion.Perfume.Name }</h2>
-				<p class="text-[17px] text-muted-foreground lg:text-sm">{ suggestion.Perfume.Brand }</p>
+	<div class="space-y-3">
+		<a href={ perfumeHref(suggestion.Perfume) } class="block space-y-3 rounded-lg lg:flex lg:items-center lg:gap-3 lg:space-y-0">
+			<div class="space-y-2 lg:w-16 lg:shrink-0 lg:space-y-1">
+				@photoField(suggestion.Perfume, fullPhoto, carouselPhoto, coverWhenMatchingPhoto, "aspect-square w-full rounded-lg lg:aspect-auto lg:h-20 lg:w-16 lg:rounded-md")
+				@colorBar(suggestion.Perfume.ColorDirections())
 			</div>
-			if len(suggestion.Perfume.Notes) > 0 {
-				<div class="lg:hidden">
+			<div class="min-w-0 space-y-3 lg:space-y-0">
+				<div class="space-y-1 lg:space-y-0">
+					<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase lg:hidden">{ slidePositionText(index, total) }</p>
+					<h2 class="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] break-words lg:text-lg lg:tracking-normal">{ suggestion.Perfume.Name }</h2>
+					<p class="text-[17px] text-muted-foreground lg:text-sm">{ suggestion.Perfume.Brand }</p>
+				</div>
+				if len(suggestion.Reasons) > 0 {
+					<p class="font-semibold lg:text-sm lg:font-normal">{ reasonsText(suggestion.Reasons) }</p>
+				}
+			</div>
+		</a>
+		if len(suggestion.Perfume.Notes) > 0 {
+			<details class="lg:hidden">
+				<summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Duftverlauf zeigen</summary>
+				<div class="pt-3">
 					@scentTrail(suggestion.Perfume)
 				</div>
-			}
-			if len(suggestion.Reasons) > 0 {
-				<p class="font-semibold lg:text-sm lg:font-normal">{ reasonsText(suggestion.Reasons) }</p>
-			}
+			</details>
+		}
+	</div>
+}
+
+templ homeComboCard(c perfume.Combo) {
+	<div class="min-w-0 rounded-lg border bg-card p-4 space-y-3">
+		<div class="min-w-0 space-y-1.5">
+			<div class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+				<span class="text-xs text-muted-foreground font-normal shrink-0">1.</span>
+				<a href={ perfumeHref(c.FirstPerfume) } class="min-w-0 hover:underline truncate">{ c.FirstPerfume.Name }</a>
+				<span class="min-w-0 text-xs text-muted-foreground font-normal truncate">· { c.FirstPerfume.Brand }</span>
+			</div>
+			<div class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+				<span class="text-xs text-muted-foreground font-normal shrink-0">2.</span>
+				<a href={ perfumeHref(c.SecondPerfume) } class="min-w-0 hover:underline truncate">{ c.SecondPerfume.Name }</a>
+				<span class="min-w-0 text-xs text-muted-foreground font-normal truncate">· { c.SecondPerfume.Brand }</span>
+			</div>
 		</div>
-	</a>
+		if c.Rating != nil {
+			@likingDots(*c.Rating)
+		}
+		if c.Note != "" {
+			<p class="text-xs text-muted-foreground italic truncate">{ c.Note }</p>
+		}
+		<div class="pt-2 border-t flex items-center justify-between gap-2 text-xs">
+			<a href={ templ.SafeURL("/layering?first=" + strconv.FormatInt(c.FirstPerfumeID, 10) + "&second=" + strconv.FormatInt(c.SecondPerfumeID, 10)) } class="text-muted-foreground hover:text-foreground">
+				Vergleich
+			</a>
+			<a href={ templ.SafeURL("/layering/" + strconv.FormatInt(c.ID, 10) + "/edit") } class="font-semibold hover:underline">
+				Kombi bearbeiten
+			</a>
+		</div>
+	</div>
 }

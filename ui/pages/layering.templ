@@ -1,0 +1,681 @@
+package pages
+
+import (
+	"fmt"
+	"strconv"
+
+	"perfumelog/internal/layering"
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
+	"perfumelog/ui/components/nativeselect"
+	"perfumelog/ui/layouts"
+)
+
+type LayeringData struct {
+	AvailablePerfumes []perfume.Perfume
+	FirstID           int64
+	SecondID          int64
+	FirstPerfume      *perfume.Perfume
+	SecondPerfume     *perfume.Perfume
+	Candidates        []layering.Candidate
+	Analysis          *layering.PairAnalysis
+	Combos            []perfume.Combo
+}
+
+templ Layering(data LayeringData) {
+	@layouts.App("Layering", "Kombiniere zwei Parfüms aus deiner Sammlung.", layouts.SectionLayering) {
+		<main class="mx-auto max-w-xl space-y-10 px-6 pb-28 pt-4 lg:max-w-6xl lg:pb-12 2xl:max-w-7xl">
+			<header class="space-y-1.5">
+				<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em]">Layering</h1>
+				<p class="text-[17px] text-muted-foreground">
+					Kombiniere zwei Parfüms aus deiner Sammlung. Deine Bewertung zählt, die Faustregeln liefern Ideen.
+				</p>
+			</header>
+			if len(data.AvailablePerfumes) < 2 {
+				<div class="rounded-lg bg-muted p-6 space-y-3">
+					<p class="font-semibold text-lg">Zu wenige Parfüms</p>
+					<p class="text-muted-foreground">Mit weniger als zwei Parfüms kannst du noch keine Düfte kombinieren.</p>
+					@button.Button(button.Props{Href: "/perfumes/new"}) {
+						Parfüm anlegen
+					}
+				</div>
+			} else {
+				<div class="grid gap-10 xl:grid-cols-[minmax(0,1.65fr)_minmax(20rem,1fr)] xl:items-start xl:gap-12">
+					<div class="space-y-8">
+						<!-- Integrierter Prüf- und Vergleichs-Workbench -->
+						<section class="space-y-6 border-t pt-6">
+							<form id="layering-form" method="get" action="/layering" data-auto-submit="true" class="space-y-6">
+								<div class="flex flex-wrap items-end justify-between gap-4">
+									<div class="space-y-1">
+										<h2 class="font-heading text-[22px] font-semibold">Kombination prüfen</h2>
+										<p class="text-[17px] text-muted-foreground">Wähle zwei Düfte aus, um ihre Profile, Werte und Harmonie zu vergleichen.</p>
+									</div>
+									<div class="flex shrink-0 items-center gap-3">
+										if data.FirstID > 0 || data.SecondID > 0 {
+											<a href="/layering" class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+												Zurücksetzen
+											</a>
+										}
+										@button.Button(button.Props{Type: button.TypeSubmit}) {
+											Prüfen
+										}
+									</div>
+								</div>
+								<div class="grid gap-6 sm:grid-cols-2 sm:gap-8">
+									<!-- 1. Duft Slot -->
+									<div class="space-y-4">
+										<div class="space-y-1.5">
+											<label for="first" class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">1. Duft</label>
+											@nativeselect.NativeSelect(nativeselect.Props{
+												ID:    "first",
+												Name:  "first",
+												Class: "w-full",
+											}) {
+												@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.FirstID == 0}) {
+													Duft auswählen …
+												}
+												for _, p := range data.AvailablePerfumes {
+													@nativeselect.Option(nativeselect.OptionProps{
+														Value:    strconv.FormatInt(p.ID, 10),
+														Selected: data.FirstID == p.ID,
+													}) {
+														{ p.Name } ({ p.Brand })
+													}
+												}
+											}
+										</div>
+										if data.FirstPerfume != nil {
+											{{
+												isFirstSprayed := true
+												if data.Analysis != nil && data.SecondPerfume != nil {
+													isFirstSprayed = data.Analysis.Order.FirstID == data.FirstPerfume.ID || data.Analysis.Order.FirstID == 0
+												}
+											}}
+											<!-- Mobil-Vorschau (kompakt) -->
+											<div class="block lg:hidden">
+												@slotPreviewMobile(*data.FirstPerfume, data.Analysis, isFirstSprayed)
+											</div>
+											<!-- Desktop-Vorschau (volles Profil) -->
+											<div class="hidden lg:block">
+												@perfumeComparisonCard(*data.FirstPerfume, data.Analysis, isFirstSprayed)
+											</div>
+										} else {
+											<div class="rounded-lg border border-dashed p-6 text-center text-muted-foreground bg-muted/10 text-xs">
+												Wähle einen Duft aus, um seine Stats, Haltbarkeit und Duftnoten zu sehen.
+											</div>
+										}
+									</div>
+									<!-- 2. Duft Slot -->
+									<div class="space-y-4 border-t pt-5 sm:border-t-0 sm:border-l sm:border-border sm:pl-8 sm:pt-0">
+										<div class="space-y-1.5">
+											<label for="second" class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">2. Duft (optional)</label>
+											@nativeselect.NativeSelect(nativeselect.Props{
+												ID:    "second",
+												Name:  "second",
+												Class: "w-full",
+											}) {
+												@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.SecondID == 0}) {
+													Partner auswählen oder leer lassen …
+												}
+												for _, p := range data.AvailablePerfumes {
+													if p.ID != data.FirstID {
+														@nativeselect.Option(nativeselect.OptionProps{
+															Value:    strconv.FormatInt(p.ID, 10),
+															Selected: data.SecondID == p.ID,
+														}) {
+															{ p.Name } ({ p.Brand })
+														}
+													}
+												}
+											}
+										</div>
+										if data.SecondPerfume != nil {
+											{{
+												isSecondSprayed := false
+												if data.Analysis != nil {
+													isSecondSprayed = data.Analysis.Order.FirstID == data.SecondPerfume.ID
+												}
+											}}
+											<!-- Mobil-Vorschau (kompakt) -->
+											<div class="block lg:hidden">
+												@slotPreviewMobile(*data.SecondPerfume, data.Analysis, isSecondSprayed)
+											</div>
+											<!-- Desktop-Vorschau (volles Profil) -->
+											<div class="hidden lg:block">
+												@perfumeComparisonCard(*data.SecondPerfume, data.Analysis, isSecondSprayed)
+											</div>
+										} else if data.FirstPerfume != nil {
+											@emptySecondSlot()
+										} else {
+											<div class="rounded-lg border border-dashed p-6 text-center text-muted-foreground bg-muted/10 text-xs">
+												Wähle danach den zweiten Duft für den direkten Vergleich.
+											</div>
+										}
+									</div>
+								</div>
+								<!-- Ausklappbare Duftpyramiden für Mobil (wenn beide Düfte gewählt sind) -->
+								if data.FirstPerfume != nil && data.SecondPerfume != nil && data.Analysis != nil {
+									<div class="block lg:hidden pt-3 border-t">
+										<details class="group">
+											<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold text-foreground/80 hover:text-foreground">
+												<span>Vollständige Duftpyramiden anzeigen</span>
+												<span class="text-muted-foreground transition-transform group-open:rotate-180">▼</span>
+											</summary>
+											<div class="grid grid-cols-2 gap-3 pt-3 border-t mt-2">
+												<div class="space-y-2">
+													<p class="font-semibold text-[11px] truncate">{ data.FirstPerfume.Name }</p>
+													@compactNoteList(data.FirstPerfume.Notes, data.Analysis)
+												</div>
+												<div class="space-y-2 border-l pl-3">
+													<p class="font-semibold text-[11px] truncate">{ data.SecondPerfume.Name }</p>
+													@compactNoteList(data.SecondPerfume.Notes, data.Analysis)
+												</div>
+											</div>
+										</details>
+									</div>
+								}
+							</form>
+						</section>
+						<!-- Fall 1: Nur ein Duft gewählt -> Vorschläge zur Partnersuche -->
+						if data.FirstPerfume != nil && data.SecondPerfume == nil {
+							<section class="space-y-4 border-t pt-8">
+								<div class="space-y-1">
+									<h2 class="font-heading text-[22px] font-semibold">Könnte zu { data.FirstPerfume.Name } passen</h2>
+									<p class="text-base text-muted-foreground">Zum Ausprobieren, nach Faustregeln. Sortiert nach harmonischen Gemeinsamkeiten.</p>
+								</div>
+								if len(data.Candidates) > 0 {
+									<div class="grid gap-3 sm:grid-cols-2">
+										for _, c := range data.Candidates {
+											@candidateCard(data.FirstPerfume.ID, c)
+										}
+									</div>
+								} else {
+									<p class="rounded-lg bg-muted p-4 text-sm text-muted-foreground">
+										Die Faustregeln sagen dazu nichts. Probier es einfach aus!
+									</p>
+								}
+							</section>
+						}
+					</div>
+					<div class="space-y-8">
+						<!-- Fall 2: Zwei Düfte gewählt -> Synthese, Urteil & Empfehlungen -->
+						if data.FirstPerfume != nil && data.SecondPerfume != nil && data.Analysis != nil {
+							<section class="space-y-6 border-t pt-8">
+								<div class="space-y-1">
+									<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+										{ data.FirstPerfume.Name } & { data.SecondPerfume.Name }
+									</p>
+									<h2 class="font-heading text-[22px] font-semibold">Das sagt die Kombination</h2>
+								</div>
+								<!-- Urteil, Skala und Fazit -->
+								<div class="space-y-3">
+									<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+										<p class={ "font-heading text-2xl font-semibold", verdictTextClass(data.Analysis.Verdict) }>
+											{ data.Analysis.VerdictLabel }
+										</p>
+										<p class="text-sm text-muted-foreground">Harmonie { strconv.Itoa(data.Analysis.Score) } / 5</p>
+									</div>
+									<div class="flex max-w-xs gap-1" aria-label={ fmt.Sprintf("Harmonie %d von 5", data.Analysis.Score) }>
+										for i := 1; i <= 5; i++ {
+											<span class={ "h-1.5 flex-1 rounded-full transition-colors", harmonySegmentClass(i, data.Analysis.Score, data.Analysis.Verdict) }></span>
+										}
+									</div>
+									<p class="text-[17px] text-foreground">{ data.Analysis.Summary }</p>
+								</div>
+								<!-- Kurzfakten -->
+								<dl class="space-y-2 border-t pt-4">
+									if len(data.Analysis.SharedBaseNotes) > 0 || len(data.Analysis.SharedOtherNotes) > 0 {
+										<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+											<dt class="text-xs font-semibold tracking-[0.12em] text-amber-800 uppercase dark:text-amber-300">Gemeinsam</dt>
+											<dd class="flex flex-wrap items-baseline gap-x-2 text-base font-medium">
+												for i, note := range data.Analysis.SharedBaseNotes {
+													if i > 0 {
+														<span class="text-muted-foreground" aria-hidden="true">·</span>
+													}
+													<span>{ note }</span>
+												}
+												for i, note := range data.Analysis.SharedOtherNotes {
+													if i > 0 || len(data.Analysis.SharedBaseNotes) > 0 {
+														<span class="text-muted-foreground" aria-hidden="true">·</span>
+													}
+													<span>{ note }</span>
+												}
+											</dd>
+										</div>
+									}
+									if data.Analysis.Order.Reason != "" {
+										<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+											<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Zuerst</dt>
+											<dd class="text-base font-medium text-foreground">{ data.Analysis.Order.Reason }</dd>
+										</div>
+									}
+									if data.Analysis.DosageAdvice != "" {
+										<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+											<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Dosierung</dt>
+											<dd class="text-base text-foreground">{ data.Analysis.DosageAdvice }</dd>
+										</div>
+									}
+								</dl>
+								<!-- Warnung bei doppelter starker Sillage -->
+								if data.Analysis.Warning != "" {
+									<p class="flex items-start gap-2 border-t pt-4 text-sm font-medium text-destructive">
+										@icon.TriangleAlert(icon.Props{Class: "size-4 shrink-0 mt-0.5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+										<span>{ data.Analysis.Warning }</span>
+									</p>
+								}
+								<!-- Begründung einklappen, damit die Spalte ruhig bleibt -->
+								<details class="group border-t pt-4">
+									<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold">
+										<span>Begründung anzeigen</span>
+										<span class="text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true">▼</span>
+									</summary>
+									<div class="space-y-4 pt-3">
+										<div class="space-y-2">
+											<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Was dafür spricht</p>
+											if len(data.Analysis.Pros) > 0 {
+												<ul class="space-y-2 text-sm">
+													for _, pro := range data.Analysis.Pros {
+														<li class="flex items-start gap-2">
+															@icon.Check(icon.Props{Class: "size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+															<span>{ pro }</span>
+														</li>
+													}
+												</ul>
+											} else {
+												<p class="text-sm text-muted-foreground">Keine.</p>
+											}
+										</div>
+										<div class="space-y-2">
+											<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Was dagegen spricht</p>
+											if len(data.Analysis.Cons) > 0 {
+												<ul class="space-y-2 text-sm">
+													for _, con := range data.Analysis.Cons {
+														<li class="flex items-start gap-2">
+															@icon.TriangleAlert(icon.Props{Class: "size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+															<span class="text-muted-foreground">{ con }</span>
+														</li>
+													}
+												</ul>
+											} else {
+												<p class="text-sm text-muted-foreground">Keine.</p>
+											}
+										</div>
+									</div>
+								</details>
+								<!-- Aktionen -->
+								<div class="flex flex-wrap items-center gap-3 border-t pt-5">
+									if data.Analysis.AlreadySaved && data.Analysis.SavedCombo != nil {
+										<div class="flex items-center gap-2 text-sm text-muted-foreground">
+											<span>Bereits gespeichert:</span>
+											if data.Analysis.SavedCombo.Rating != nil {
+												@likingDots(*data.Analysis.SavedCombo.Rating)
+											}
+										</div>
+										@button.Button(button.Props{
+											Href:    fmt.Sprintf("/layering/%d/edit", data.Analysis.SavedCombo.ID),
+											Variant: button.VariantOutline,
+											Class:   "border-input",
+										}) {
+											Kombi bearbeiten
+										}
+									} else {
+										{{
+											firstSprayed := data.FirstPerfume.ID
+											secondSprayed := data.SecondPerfume.ID
+											if data.Analysis.Order.FirstID > 0 {
+												firstSprayed = data.Analysis.Order.FirstID
+												secondSprayed = data.Analysis.Order.SecondID
+											}
+										}}
+										@button.Button(button.Props{
+											Href: fmt.Sprintf("/layering/new?first=%d&second=%d", firstSprayed, secondSprayed),
+										}) {
+											Kombi speichern & bewerten
+										}
+									}
+								</div>
+							</section>
+						}
+						<!-- Meine Kombis -->
+						<section class="space-y-4 border-t pt-8">
+							<div class="flex items-center justify-between gap-4">
+								<div class="flex items-baseline gap-2">
+									<h2 class="font-heading text-[22px] font-semibold">Meine Kombis</h2>
+									<span class="text-sm text-muted-foreground">({ strconv.Itoa(len(data.Combos)) })</span>
+								</div>
+								@button.Button(button.Props{Href: "/layering/new", Variant: button.VariantOutline, Class: "border-input"}) {
+									Kombi eintragen
+								}
+							</div>
+							if len(data.Combos) > 0 {
+								<div class="grid gap-4">
+									for _, c := range data.Combos {
+										@comboCard(c)
+									}
+								</div>
+							} else {
+								<p class="rounded-lg bg-muted p-6 text-center text-sm text-muted-foreground">
+									Noch keine Kombis gespeichert. Wähle oben zwei Düfte aus und halte deine Erfahrungen fest.
+								</p>
+							}
+						</section>
+					</div>
+				</div>
+			}
+		</main>
+	}
+}
+
+templ slotPreviewMobile(p perfume.Perfume, analysis *layering.PairAnalysis, isFirstSprayed bool) {
+	<div class="space-y-3 border-t pt-4">
+		<div class="flex items-start gap-3">
+			<div class="w-14 shrink-0 space-y-1">
+				@photoField(p, thumbPhoto, gridPhoto, coverWhenMatchingPhoto, "size-14 rounded-md")
+				@colorBar(p.ColorDirections())
+			</div>
+			<div class="min-w-0 flex-1 space-y-1">
+				if analysis != nil {
+					<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+						if isFirstSprayed {
+							1. Zuerst sprühen
+						} else {
+							2. Darüber sprühen
+						}
+					</p>
+				}
+				<p class="font-heading text-lg leading-tight font-semibold break-words">{ p.Name }</p>
+				<p class="text-sm text-muted-foreground break-words">
+					{ p.Brand }
+					if p.Concentration != "" {
+						<span>· { p.Concentration.Label() }</span>
+					}
+					if p.ReleaseYear > 0 {
+						<span>· { strconv.Itoa(p.ReleaseYear) }</span>
+					}
+				</p>
+			</div>
+		</div>
+		<dl class="space-y-2 border-t pt-3">
+			<div class="flex items-baseline justify-between gap-3">
+				<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Haltbarkeit</dt>
+				<dd class="text-right text-base font-semibold">
+					if duration := longevityDurationText(p.Longevity()); duration != "" {
+						{ duration }
+					} else {
+						{ statWord(p.Longevity(), true) }
+					}
+				</dd>
+			</div>
+			<div class="flex items-baseline justify-between gap-3">
+				<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Sillage</dt>
+				<dd class="text-right text-base font-semibold">{ statWord(p.Sillage(), false) }</dd>
+			</div>
+		</dl>
+		if len(p.ColorDirections()) > 0 {
+			<div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+				for _, dir := range p.ColorDirections() {
+					<span class="inline-flex items-center gap-1.5">
+						@directionDot(dir)
+						<span>{ dir.Label() }</span>
+					</span>
+				}
+			</div>
+		}
+	</div>
+}
+
+templ emptySecondSlot() {
+	<div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center text-muted-foreground bg-muted/10 min-h-[160px] sm:min-h-[220px]">
+		@icon.Plus(icon.Props{Class: "size-7 mb-2 opacity-40", Attributes: templ.Attributes{"aria-hidden": "true"}})
+		<p class="font-semibold text-xs sm:text-sm text-foreground">Partner auswählen</p>
+		<p class="text-[11px] sm:text-xs text-muted-foreground max-w-xs mt-1">
+			Wähle oben im Dropdown einen zweiten Duft oder klicke unten auf einen der Partnervorschläge.
+		</p>
+	</div>
+}
+
+templ candidateCard(firstID int64, c layering.Candidate) {
+	<div class="flex flex-col justify-between gap-3 border-t pt-4">
+		<div class="space-y-2.5">
+			<div class="flex items-start justify-between gap-2">
+				<div class="flex min-w-0 items-center gap-3">
+					@perfumeAvatar(c.Partner)
+					<div class="min-w-0">
+						<p class="truncate font-heading text-lg font-semibold">{ c.Partner.Name }</p>
+						<p class="truncate text-sm text-muted-foreground">{ c.Partner.Brand }</p>
+					</div>
+				</div>
+				if c.Score > 0 {
+					<span class={ "shrink-0 text-sm font-semibold", verdictTextClass(c.Verdict) }>
+						{ strconv.Itoa(c.Score) }/5 · { c.Verdict.ShortLabel() }
+					</span>
+				}
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Haltbarkeit { longevityDurationText(c.Partner.Longevity()) }
+				<span aria-hidden="true">· </span>
+				Sillage { statWord(c.Partner.Sillage(), false) }
+			</p>
+			if len(c.Reasons) > 0 {
+				<ul class="space-y-1 text-sm text-muted-foreground">
+					for _, r := range c.Reasons {
+						<li class="flex items-center gap-1.5">
+							<span class="size-1.5 shrink-0 rounded-full bg-foreground/60"></span>
+							<span>{ r }</span>
+						</li>
+					}
+				</ul>
+			}
+		</div>
+		<div class="grid grid-cols-2 gap-2 border-t pt-3">
+			@button.Button(button.Props{
+				Href:  fmt.Sprintf("/layering?first=%d&second=%d", firstID, c.Partner.ID),
+				Class: "w-full",
+			}) {
+				Prüfen
+			}
+			@button.Button(button.Props{
+				Href:    fmt.Sprintf("/layering/new?first=%d&second=%d", firstID, c.Partner.ID),
+				Variant: button.VariantOutline,
+				Class:   "w-full border-input",
+			}) {
+				Anlegen
+			}
+		</div>
+	</div>
+}
+
+templ comboCard(c perfume.Combo) {
+	<div class="flex flex-col justify-between gap-3 border-t pt-4">
+		<div class="space-y-3">
+			<div class="space-y-1.5">
+				<div class="flex min-w-0 items-baseline gap-2 text-base font-semibold">
+					<span class="shrink-0 text-xs font-normal text-muted-foreground">1.</span>
+					<span class="truncate">{ c.FirstPerfume.Name }</span>
+					<span class="truncate text-sm font-normal text-muted-foreground">· { c.FirstPerfume.Brand }</span>
+				</div>
+				<div class="flex min-w-0 items-baseline gap-2 text-base font-semibold">
+					<span class="shrink-0 text-xs font-normal text-muted-foreground">2.</span>
+					<span class="truncate">{ c.SecondPerfume.Name }</span>
+					<span class="truncate text-sm font-normal text-muted-foreground">· { c.SecondPerfume.Brand }</span>
+				</div>
+			</div>
+			if c.Rating != nil {
+				@likingDots(*c.Rating)
+			}
+			if c.Note != "" {
+				<p class="text-sm italic text-muted-foreground whitespace-pre-wrap">
+					{ c.Note }
+				</p>
+			}
+			if len(c.Tags) > 0 {
+				<p class="text-sm text-muted-foreground">{ comboTagText(c.Tags) }</p>
+			}
+		</div>
+		<div class="flex items-center justify-between gap-2 border-t pt-3">
+			<a
+				href={ templ.SafeURL(fmt.Sprintf("/layering/%d/edit", c.ID)) }
+				class="inline-flex min-h-11 items-center text-sm font-semibold hover:underline"
+			>
+				Bearbeiten
+			</a>
+			@deleteComboButton(c.ID)
+		</div>
+	</div>
+}
+
+templ compactNoteList(notes []perfume.Note, analysis *layering.PairAnalysis) {
+	<div class="space-y-3">
+		for _, layer := range []perfume.Layer{perfume.LayerTop, perfume.LayerHeart, perfume.LayerBase, perfume.LayerUnsorted} {
+			if layerNotes := notesOfLayer(notes, layer); len(layerNotes) > 0 {
+				<div>
+					<span class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{ layer.Label() }</span>
+					<div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+						for _, name := range layerNotes {
+							{{ isShared := analysis != nil && analysis.IsSharedNote(name) }}
+							<span class="inline-flex items-center gap-1">
+								<span>{ name }</span>
+								if isShared {
+									<span class="text-amber-700 dark:text-amber-300">✦</span>
+								}
+							</span>
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+templ perfumeComparisonCard(p perfume.Perfume, analysis *layering.PairAnalysis, isFirstSprayed bool) {
+	<div class="space-y-4">
+		<div class="flex items-start gap-4 xl:min-h-[8rem]">
+			<div class="w-16 shrink-0 space-y-1.5">
+				@photoField(p, thumbPhoto, gridPhoto, coverWhenMatchingPhoto, "size-16 rounded-md")
+				@colorBar(p.ColorDirections())
+			</div>
+			<div class="min-w-0 flex-1 space-y-1">
+				if analysis != nil {
+					<p class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+						if isFirstSprayed {
+							1. Zuerst sprühen
+						} else {
+							2. Darüber sprühen
+						}
+					</p>
+				}
+				<h3 class="font-heading text-[22px] leading-tight font-semibold break-words">{ p.Name }</h3>
+				<p class="text-base text-muted-foreground break-words">
+					{ p.Brand }
+					if p.Concentration != "" {
+						<span>· { p.Concentration.Label() }</span>
+					}
+					if p.ReleaseYear > 0 {
+						<span>· { strconv.Itoa(p.ReleaseYear) }</span>
+					}
+				</p>
+				if p.Liking != nil {
+					<div class="pt-0.5">
+						@likingDots(*p.Liking)
+					</div>
+				}
+			</div>
+		</div>
+		if len(p.ColorDirections()) > 0 {
+			<div class="flex flex-wrap content-start gap-x-4 gap-y-1 text-sm text-muted-foreground xl:min-h-[3.5rem]">
+				for _, dir := range p.ColorDirections() {
+					<span class="inline-flex items-center gap-1.5">
+						@directionDot(dir)
+						<span>{ dir.Label() }</span>
+					</span>
+				}
+			</div>
+		}
+		<dl class="grid grid-cols-2 gap-4 border-t pt-3">
+			<div class="flex min-h-[4.5rem] flex-col">
+				<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Haltbarkeit</dt>
+				<dd class="mt-1 text-base font-semibold">
+					if duration := longevityDurationText(p.Longevity()); duration != "" {
+						{ duration }
+					} else {
+						{ statWord(p.Longevity(), true) }
+					}
+				</dd>
+				<div class="mt-auto flex items-center gap-1 pt-2" aria-hidden="true">
+					for i := 1; i <= 5; i++ {
+						<span class={ "size-1.5 rounded-full " + statDotClass(i, p.Longevity()) }></span>
+					}
+				</div>
+			</div>
+			<div class="flex min-h-[4.5rem] flex-col">
+				<dt class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Sillage</dt>
+				<dd class="mt-1 text-base font-semibold">{ statWord(p.Sillage(), false) }</dd>
+				<div class="mt-auto flex items-center gap-1 pt-2" aria-hidden="true">
+					for i := 1; i <= 5; i++ {
+						<span class={ "size-1.5 rounded-full " + statDotClass(i, p.Sillage()) }></span>
+					}
+				</div>
+			</div>
+		</dl>
+		<div class="space-y-3 border-t pt-4">
+			<h4 class="font-heading text-lg font-semibold">Duftnoten</h4>
+			@comparisonLayer(perfume.LayerTop, "Kopfnote", notesOfLayer(p.Notes, perfume.LayerTop), analysis)
+			@comparisonLayer(perfume.LayerHeart, "Herznote", notesOfLayer(p.Notes, perfume.LayerHeart), analysis)
+			@comparisonLayer(perfume.LayerBase, "Basisnote", notesOfLayer(p.Notes, perfume.LayerBase), analysis)
+			@comparisonUnsorted(notesOfLayer(p.Notes, perfume.LayerUnsorted), analysis)
+		</div>
+		<div>
+			<a
+				href={ templ.SafeURL("/perfumes/" + strconv.FormatInt(p.ID, 10)) }
+				class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+				target="_blank"
+			>
+				Duft-Profil öffnen →
+			</a>
+		</div>
+	</div>
+}
+
+templ comparisonLayer(layer perfume.Layer, label string, notes []string, analysis *layering.PairAnalysis) {
+	if len(notes) > 0 {
+		<div class="space-y-2">
+			<div class="flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+				@pyramidIcon(layer)
+				<span>{ label }</span>
+			</div>
+			<ul class="flex flex-wrap gap-x-4 gap-y-2">
+				for _, name := range notes {
+					{{ isShared := analysis != nil && analysis.IsSharedNote(name) }}
+					<li class="inline-flex items-center gap-2">
+						@notePicture(name)
+						<span class="text-[17px] font-semibold">{ name }</span>
+						if isShared {
+							<span class="text-xs text-amber-700 dark:text-amber-300" title="Gemeinsame Note">✦</span>
+						}
+					</li>
+				}
+			</ul>
+		</div>
+	}
+}
+
+templ comparisonUnsorted(notes []string, analysis *layering.PairAnalysis) {
+	if len(notes) > 0 {
+		<div class="space-y-2">
+			<span class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Noten</span>
+			<ul class="flex flex-wrap gap-x-4 gap-y-2">
+				for _, name := range notes {
+					{{ isShared := analysis != nil && analysis.IsSharedNote(name) }}
+					<li class="inline-flex items-center gap-2">
+						@notePicture(name)
+						<span class="text-[17px] font-semibold">{ name }</span>
+						if isShared {
+							<span class="text-xs text-amber-700 dark:text-amber-300" title="Gemeinsame Note">✦</span>
+						}
+					</li>
+				}
+			</ul>
+		</div>
+	}
+}

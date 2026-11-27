@@ -23,8 +23,13 @@ templ Base(title, description string) {
 			<script defer src="/assets/js/open-invalid.js"></script>
 			<script defer src="/assets/js/show-password.js"></script>
 			<script defer src="/assets/js/loading.js"></script>
+			<script defer src="/assets/js/photo-fit.js"></script>
+			<script defer src="/assets/js/auto-submit.js"></script>
 		</head>
 		<body class="min-h-svh bg-background text-foreground font-sans antialiased">
+			<div data-page-progress class="page-progress" aria-hidden="true"></div>
+			<p data-page-status class="sr-only" role="status" aria-live="polite"></p>
+			@PageSkeleton()
 			{ children... }
 			@toast.Toaster()
 		</body>

@@ -3,6 +3,7 @@ package pages
 import (
 	"strconv"
 
+	"perfumelog/internal/layering"
 	"perfumelog/internal/perfume"
 	"perfumelog/ui/components/alertdialog"
 	"perfumelog/ui/components/button"
@@ -11,10 +12,13 @@ import (
 )
 
 type PerfumeDetailData struct {
-	Perfume    perfume.Perfume
-	JustSaved  bool
-	PhotoError string
-	Dupes      DupeLinks
+	Perfume     perfume.Perfume
+	JustSaved   bool
+	PhotoError  string
+	Dupes       DupeLinks
+	Combos      []perfume.Combo
+	Suggestions []layering.Candidate
+	ComboCount  int
 }
 
 templ PerfumeDetail(data PerfumeDetailData) {
@@ -78,6 +82,7 @@ templ PerfumeDetail(data PerfumeDetailData) {
 						@scaleEditor(item)
 					</section>
 					@suitability(item.Tags)
+					@perfumeLayeringSection(item, data.Combos, data.Suggestions)
 					if item.Liking != nil {
 						<section class="space-y-3 border-t pt-5">
 							@sectionTitle("Gefallen")
@@ -97,7 +102,7 @@ templ PerfumeDetail(data PerfumeDetailData) {
 						@button.Button(button.Props{Href: "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/edit", Variant: button.VariantOutline, Class: "border-input"}) {
 							Parfüm ändern
 						}
-						@deletePerfume(item)
+						@deletePerfume(item, data.ComboCount)
 					</div>
 				</div>
 			</div>
@@ -156,12 +161,20 @@ templ likingDots(liking int) {
 	</div>
 }
 
-templ deletePerfume(item perfume.Perfume) {
+templ deletePerfume(item perfume.Perfume, comboCount int) {
+	{{
+		description := item.Name + " von " + item.Brand + " wird samt Fotos gelöscht."
+		if comboCount == 1 {
+			description = item.Name + " von " + item.Brand + " wird samt Fotos und einer Kombi gelöscht."
+		} else if comboCount > 1 {
+			description = item.Name + " von " + item.Brand + " wird samt Fotos und " + strconv.Itoa(comboCount) + " Kombis gelöscht."
+		}
+	}}
 	@alertdialog.AlertDialog(alertdialog.Props{}) {
 		@button.Button(button.Props{Variant: button.VariantDestructive, Attributes: alertdialog.Trigger(ctx)}) {
 			Parfüm löschen
 		}
-		@confirmDelete("Wirklich löschen?", item.Name+" von "+item.Brand+" wird samt Fotos gelöscht.", "/perfumes/"+strconv.FormatInt(item.ID, 10)+"/delete")
+		@confirmDelete("Wirklich löschen?", description, "/perfumes/"+strconv.FormatInt(item.ID, 10)+"/delete")
 	}
 }
 

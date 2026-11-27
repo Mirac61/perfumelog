@@ -98,10 +98,14 @@ Eine kleine Tabelle im Code, für Fragellas `Main Accords` (die ersten drei) und
 | `green_aromatic` | green, aromatic, herbal |
 | `floral` | floral, white floral, rose |
 | `fruity` | fruity, tropical |
-| `woody` | woody, oud |
+| `woody` | woody |
 | `spicy` | spicy, warm spicy, fresh spicy |
 | `sweet_gourmand` | sweet, gourmand, vanilla, caramel |
 | `amber` | amber, balsamic, oriental |
+| `leather` | leather |
+| `smoky` | smoky, smoke, tobacco |
+| `oud` | oud |
+| `powdery_musk` | powdery, musk, musky |
 
 Noten bleiben so, wie die Quelle sie liefert (meist englisch), und sind änderbar.
 

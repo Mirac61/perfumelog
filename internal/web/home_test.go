@@ -2,15 +2,11 @@ package web
 
 import (
 	"net/url"
-	"perfumelog/internal/recommend"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestWhatDoIWear(t *testing.T) {
-	season := string(recommend.SeasonAt(time.Now()))
-
 	cases := []struct {
 		name     string
 		perfumes []url.Values
@@ -27,7 +23,7 @@ func TestWhatDoIWear(t *testing.T) {
 			name:     "starts with the all-rounder",
 			perfumes: []url.Values{{"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}}},
 			path:     "/",
-			want:     []string{"Dateduft", "Allrounder", `value="" aria-pressed="true"`, `value="` + season + `" selected`, "Vorschläge aktualisieren"},
+			want:     []string{"Dateduft", "Allrounder", "Tag oder Abend", "Anlass wählen", `aria-current="true"`},
 			unwanted: []string{"Tipp auf einen Anlass"},
 		},
 		{
@@ -36,7 +32,7 @@ func TestWhatDoIWear(t *testing.T) {
 				"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}, "notes_top": {"Bergamotte"}, "own_longevity": {"4"},
 			}},
 			path: "/?occasion=date&season=summer",
-			want: []string{"Dateduft", "Bergamotte", "Passt: Date, hält lang", `href="/perfumes/1"`},
+			want: []string{"Dateduft", "Bergamotte", "Duftverlauf zeigen", "Passt: Date, hält lang", `href="/perfumes/1"`},
 		},
 		{
 			name:     "nothing fits",
@@ -68,7 +64,7 @@ func TestWhatDoIWear(t *testing.T) {
 			name:     "unknown values fall back to the all-rounder",
 			perfumes: []url.Values{{"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}}},
 			path:     "/?occasion=nap&season=monsoon",
-			want:     []string{"Dateduft", "Allrounder", `value="" aria-pressed="true"`, `value="` + season + `" selected`},
+			want:     []string{"Dateduft", "Allrounder", `aria-current="true"`},
 			unwanted: []string{"Tipp auf einen Anlass"},
 		},
 		{
@@ -94,7 +90,8 @@ func TestWhatDoIWear(t *testing.T) {
 
 			page := getAs(t, server, testCase.path, cookie).Body.String()
 
-			assertPage(t, page, testCase.want, testCase.unwanted)
+			unwanted := append([]string{`name="season"`, "Vorschläge aktualisieren"}, testCase.unwanted...)
+			assertPage(t, page, testCase.want, unwanted)
 		})
 	}
 }
@@ -103,7 +100,12 @@ func TestNavigationMarksTheCurrentPage(t *testing.T) {
 	server := newTestServer(t)
 	cookie := signUp(t, server)
 
-	cases := map[string]string{"/": "/", "/collection": "/collection", "/perfumes/new": "/perfumes/new"}
+	cases := map[string]string{
+		"/":             "/",
+		"/collection":   "/collection",
+		"/layering":     "/layering",
+		"/perfumes/new": "/perfumes/new",
+	}
 	for path, current := range cases {
 		t.Run(path, func(t *testing.T) {
 			page := getAs(t, server, path, cookie).Body.String()
@@ -125,4 +127,25 @@ func TestNavigationOffersLogoutOnWideScreens(t *testing.T) {
 
 	navigation, _, _ := strings.Cut(page, "</nav>")
 	assertPage(t, navigation, []string{"PerfumeLog</p>", `action="/logout"`, "Abmelden"}, nil)
+}
+
+func TestHomeOffersCombos(t *testing.T) {
+	server := newTestServer(t)
+	cookie := signUp(t, server)
+
+	perfumeOne := createPerfume(t, server, cookie, url.Values{"name": {"Wood A"}, "brand": {"Brand"}})
+	perfumeTwo := createPerfume(t, server, cookie, url.Values{"name": {"Citrus B"}, "brand": {"Brand"}})
+
+	firstID := strings.TrimPrefix(perfumeOne, "/perfumes/")
+	secondID := strings.TrimPrefix(perfumeTwo, "/perfumes/")
+
+	postAs(t, server, "/layering", url.Values{
+		"first_perfume_id":  {firstID},
+		"second_perfume_id": {secondID},
+		"rating":            {"5"},
+		"note":              {"Super Kombi"},
+	}, cookie)
+
+	page := getAs(t, server, "/", cookie).Body.String()
+	assertPage(t, page, []string{"Als Kombi", "Wood A", "Citrus B", "Super Kombi"}, nil)
 }

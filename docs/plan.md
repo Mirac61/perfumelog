@@ -9,7 +9,7 @@
 **Pro Parfüm:**
 - Name, Marke, Konzentration, Jahr
 - Kopf-, Herz- und Basisnoten, oder eine Liste ohne Aufteilung
-- Duftrichtungen, Jahreszeiten, Tag/Abend, Anlässe, eigene Notiz, Link
+- Duftrichtungen (13 Richtungen: zitrisch-frisch, aquatisch, grün-aromatisch, blumig, fruchtig, würzig, orientalisch/Amber, holzig, süß/Gourmand, ledrig, rauchig, Oud, pudrig/Moschus), Jahreszeiten, Tag/Abend, Anlässe, eigene Notiz, Link
 - Sillage und Haltbarkeit jeweils **angegeben** und **bei mir** (5 Stufen oder „noch offen“). „Angegeben“ kommt von Fragella oder wird von Hand eingetragen
 - Gefallen (1 bis 5)
 - Dupe von: Name und Marke des Originals (freiwillig), siehe [design.md](design.md)
@@ -23,7 +23,16 @@
 - Suche nach Name, Marke, Note. Filter nach Richtung und Füllstand, Sortierung nach Name, Marke, Neu, Gefallen oder Bestand
 - Proben, Abfüllungen und fast leere Flaschen stehen dezent direkt auf der Kachel
 
-**Was trage ich?** (Startseite): Anlass wählen (Vorauswahl „Allrounder“), optional Tag/Abend und Duftrichtung. Die Jahreszeit ist nach Datum vorausgewählt (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember) und änderbar.
+**Layering (Kombis aus zwei Parfüms):**
+- Eigene Seite `/layering` zum Erkunden von Duftpaaren, Vorschlagen von Partnern und Speichern von getesteten Kombinationen
+- Bewertbar (1 bis 5), eigene Notiz, Anlässe und Jahreszeiten
+- Symmetrisch: (A, B) entspricht (B, A). Einzigartigkeit wird über Datenbank-Index garantiert
+- Analyse & Sprühreihenfolge: Das schwerere Parfüm wird zuerst gesprüht (nach Haltbarkeit, Sillage, Konzentration). Warnung bei zwei schweren Düften (Sillage >= 4)
+- Partner-Vorschläge pro Parfüm anhand verwandter Duftrichtungen, gemeinsamer Basisnoten/Noten sowie Boni für unkomplizierte Düfte und Favoriten
+- Detailseite: Zeigt getestete Kombis und Vorschläge mit Sprühreihenfolge; beim Löschen Hinweis auf verknüpfte Kombis
+- Auf der Startseite: „Als Kombi“ schlägt passende Favoriten-Kombis (Bewertung >= 4) für Anlass und Jahreszeit vor
+
+**Was trage ich?** (Startseite): Anlass wählen (Vorauswahl „Allrounder“), optional Tag/Abend und Duftrichtung. Die Jahreszeit folgt automatisch dem Datum (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember).
 
 Anlässe: Allrounder (Standard), Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
 
@@ -69,6 +78,7 @@ Eine Phase nach der anderen. Jede endet mit grünem `make check`.
 | 8 | Abschluss: Security- und UX-Prüfung, README | Befunde behoben oder dem Nutzer genannt |
 | 9 | Design v2, Regler und Zeitstrahl, Notenbilder, Dupes ([Plan](superpowers/plans/2026-11-26-design-v2.md)) | Bei 1280 und 375 px vom Nutzer abgenommen |
 | 10 | Design v3: Hintergrund, Pyramide, Richtungskreise, ml-Rest, Allrounder ([Plan](superpowers/plans/2026-11-27-design-v3.md)) | An den Haltepunkten bei 1280 und 375 px abgenommen |
+| 11 | Layering: Kombis aus zwei Parfüms, Regeln, Empfehlungen, Partner-Vorschläge, Detail-Verknüpfung ([Plan](superpowers/plans/2026-11-27-layering.md)) | Alle Regeln getestet, Symmetrie geprüft, bei 375 px bedienbar |
 
 Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
 

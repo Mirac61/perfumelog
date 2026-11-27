@@ -25,7 +25,7 @@ func tileStockHint(item perfume.Perfume) string {
 
 templ perfumeTile(item perfume.Perfume) {
 	<a href={ perfumeHref(item) } class="block space-y-2 rounded-lg">
-		@photoField(item, thumbPhoto, gridPhoto, "aspect-3/4 w-full rounded-lg")
+		@photoField(item, thumbPhoto, gridPhoto, coverWhenMatchingPhoto, "aspect-3/4 w-full rounded-lg")
 		@colorBand(item.ColorDirections())
 		<div>
 			<h2 class="line-clamp-2 font-heading text-lg leading-tight font-semibold break-words">{ item.Name }</h2>

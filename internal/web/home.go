@@ -20,23 +20,21 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now()
 	request, shuffle := parseRequest(r, now)
+	combos, _ := s.combos.List(r.Context(), userID)
 	data := pages.HomeData{Request: request, Shuffle: shuffle, HasNoOne: len(perfumes) == 0}
 	if !data.HasNoOne {
 		data.Result = recommend.Recommend(perfumes, request)
+		data.Combos = recommend.Combos(combos, request)
 	}
 	renderPage(w, r, pages.Home(data), http.StatusOK)
 }
 
-// parseRequest ignores unknown values. The season follows the date unless the user picked one.
+// parseRequest ignores unknown values. The season always follows the date.
 func parseRequest(r *http.Request, now time.Time) (recommend.Request, int) {
 	query := r.URL.Query()
 	occasion, _ := perfume.ParseValue(query.Get("occasion"), perfume.Occasions())
 	daytime, _ := perfume.ParseValue(query.Get("daytime"), perfume.Daytimes())
 	direction, _ := perfume.ParseValue(query.Get("direction"), perfume.Directions())
-	season, chosen := perfume.ParseValue(query.Get("season"), perfume.Seasons())
-	if !chosen {
-		season = recommend.SeasonAt(now)
-	}
 	shuffle := parseShuffle(query.Get("shuffle"))
 	seed := now.Format("2006-01-02")
 	if shuffle > 0 {
@@ -46,7 +44,7 @@ func parseRequest(r *http.Request, now time.Time) (recommend.Request, int) {
 		Occasion:  occasion,
 		Daytime:   daytime,
 		Direction: direction,
-		Season:    season,
+		Season:    recommend.SeasonAt(now),
 		Seed:      seed,
 	}, shuffle
 }

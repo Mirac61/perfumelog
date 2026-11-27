@@ -21,20 +21,16 @@ type Config struct {
 }
 
 func LoadConfig() (Config, error) {
-	cfg := Config{ListenAddr: ":8090"}
+	cfg := Config{ListenAddr: "127.0.0.1:8090"}
 
 	if addr := strings.TrimSpace(os.Getenv("LISTEN_ADDR")); addr != "" {
 		cfg.ListenAddr = addr
 	}
 
 	cfg.AllowedHosts = splitComma(os.Getenv("ALLOWED_HOSTS"))
-	if len(cfg.AllowedHosts) == 0 {
-		return Config{}, errors.New("ALLOWED_HOSTS fehlt: eine kommaseparierte Liste erlaubter Hosts, z. B. localhost")
-	}
-
 	cfg.DataDir = strings.TrimSpace(os.Getenv("DATA_DIR"))
-	if cfg.DataDir == "" {
-		return Config{}, errors.New("DATA_DIR fehlt: Ordner für Datenbank und Fotos")
+	if err := applyDefaults(&cfg); err != nil {
+		return Config{}, err
 	}
 
 	cfg.SetupToken = os.Getenv("SETUP_TOKEN")
@@ -50,6 +46,29 @@ func LoadConfig() (Config, error) {
 		return Config{}, errors.New("DEV_NO_LOGIN geht nur, wenn LISTEN_ADDR eine Loopback-Adresse ist, z. B. 127.0.0.1:8090")
 	}
 	return cfg, nil
+}
+
+func applyDefaults(cfg *Config) error {
+	if !isLoopback(cfg.ListenAddr) {
+		return requireOpenAddressDefaults(cfg)
+	}
+	if len(cfg.AllowedHosts) == 0 {
+		cfg.AllowedHosts = []string{"localhost", "127.0.0.1"}
+	}
+	if cfg.DataDir == "" {
+		cfg.DataDir = "./data"
+	}
+	return nil
+}
+
+func requireOpenAddressDefaults(cfg *Config) error {
+	if len(cfg.AllowedHosts) == 0 {
+		return errors.New("ALLOWED_HOSTS fehlt: eine kommaseparierte Liste erlaubter Hosts, z. B. localhost")
+	}
+	if cfg.DataDir == "" {
+		return errors.New("DATA_DIR fehlt: Ordner für Datenbank und Fotos")
+	}
+	return nil
 }
 
 func isLoopback(listenAddr string) bool {

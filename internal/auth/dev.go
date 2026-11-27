@@ -16,7 +16,7 @@ const devEmail = "dev@localhost"
 func SkipLogin(service *Service) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			userID, err := service.devUserID(r.Context())
+			userID, err := service.DevUserID(r.Context())
 			if err != nil {
 				slog.Error("dev ohne login", "error", err)
 				http.Error(w, "interner Fehler", http.StatusInternalServerError)
@@ -29,7 +29,7 @@ func SkipLogin(service *Service) func(http.Handler) http.Handler {
 	}
 }
 
-func (s *Service) devUserID(ctx context.Context) (int64, error) {
+func (s *Service) DevUserID(ctx context.Context) (int64, error) {
 	user, err := s.users.First(ctx)
 	if err == nil {
 		return user.ID, nil

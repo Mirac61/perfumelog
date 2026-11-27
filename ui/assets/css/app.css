@@ -73,6 +73,10 @@
   --color-direction-spicy: #B5541C;
   --color-direction-sweet-gourmand: #9C6B98;
   --color-direction-amber: #C07A0E;
+  --color-direction-leather: #6E2B2B;
+  --color-direction-smoky: #5F6B73;
+  --color-direction-oud: #4B3A5C;
+  --color-direction-powdery-musk: #B8A9B5;
 }
 
 @theme inline {
@@ -210,6 +214,76 @@ input[type="range"] {
   outline-offset: 2px;
 }
 
+/* Immediate tap feedback before the next page starts loading. */
+a:active:not([aria-disabled="true"]),
+button:active:not(:disabled),
+summary:active,
+[role="button"]:active,
+label:has(input):active {
+  opacity: 0.62;
+}
+
+/* Page changes slower than 100 ms get a thin bar at the top (loading.js). */
+.page-progress {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  right: 0;
+  left: 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.page-progress.is-loading {
+  transform: scaleX(0.8);
+  transition: transform 1.2s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+
+/* The occasion bar sits directly above the fixed bottom navigation. */
+.mobile-occasion-bar {
+  bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+/* Slow changes get a calm skeleton instead of a blank wait (loading.js). */
+.page-skeleton {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  background: var(--background);
+  padding: calc(env(safe-area-inset-top) + 2rem) 1.5rem calc(env(safe-area-inset-bottom) + 7rem);
+}
+
+.page-skeleton[hidden] {
+  display: none;
+}
+
+.skeleton-block {
+  background: var(--muted);
+  border-radius: var(--radius-md);
+  animation: skeleton-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-skeleton {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}
+
 @supports (corner-shape: squircle) {
   .rounded-sm,
   .rounded-md,
@@ -233,5 +307,13 @@ input[type="range"] {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .page-progress.is-loading {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  .skeleton-block {
+    animation: none;
+    opacity: 0.7;
   }
 }

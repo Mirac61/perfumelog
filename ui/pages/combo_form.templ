@@ -1,0 +1,160 @@
+package pages
+
+import (
+	"fmt"
+	"strconv"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/alertdialog"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/components/nativeselect"
+	"perfumelog/ui/components/textarea"
+	"perfumelog/ui/layouts"
+)
+
+type ComboFormData struct {
+	ID                int64
+	FirstPerfumeID    int64
+	SecondPerfumeID   int64
+	Rating            *int
+	Note              string
+	Occasions         []perfume.Occasion
+	Seasons           []perfume.Season
+	AvailablePerfumes []perfume.Perfume
+	Error             string
+	DuplicateComboID  int64
+}
+
+func (d ComboFormData) title() string {
+	if d.ID == 0 {
+		return "Kombi anlegen"
+	}
+	return "Kombi bearbeiten"
+}
+
+func (d ComboFormData) action() string {
+	if d.ID == 0 {
+		return "/layering"
+	}
+	return fmt.Sprintf("/layering/%d", d.ID)
+}
+
+templ ComboForm(data ComboFormData) {
+	@layouts.App(data.title(), "Kombination zweier Parfüms festhalten.", layouts.SectionLayering) {
+		<main class="mx-auto max-w-xl space-y-8 px-6 pb-28 pt-4 lg:max-w-2xl lg:pb-12">
+			@backLink("/layering", "Zurück zur Übersicht")
+			<header class="space-y-1">
+				<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em]">{ data.title() }</h1>
+				<p class="text-[17px] text-muted-foreground">Halte fest, wie die beiden Düfte zusammen wirken.</p>
+			</header>
+			if data.Error != "" {
+				<div class="rounded-lg bg-destructive/10 p-4 text-destructive font-medium" role="alert">
+					<p>{ data.Error }</p>
+					if data.DuplicateComboID != 0 {
+						<a
+							href={ templ.SafeURL(fmt.Sprintf("/layering/%d/edit", data.DuplicateComboID)) }
+							class="mt-1 inline-block font-semibold underline underline-offset-4"
+						>
+							Zur gespeicherten Kombi
+						</a>
+					}
+				</div>
+			}
+			<form method="post" action={ templ.SafeURL(data.action()) } class="space-y-8">
+				<section class="space-y-4">
+					@sectionTitle("Düfte")
+					<p class="text-sm text-muted-foreground">Der schwerere oder haltbarere Duft kommt meist zuerst auf die Haut.</p>
+					<div class="space-y-4">
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "first_perfume_id"}) {
+								1. Zuerst sprühen (Basis)
+							}
+							@nativeselect.NativeSelect(nativeselect.Props{ID: "first_perfume_id", Name: "first_perfume_id", Class: "w-full"}) {
+								@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.FirstPerfumeID == 0}) {
+									Parfüm auswählen …
+								}
+								for _, p := range data.AvailablePerfumes {
+									@nativeselect.Option(nativeselect.OptionProps{
+										Value:    strconv.FormatInt(p.ID, 10),
+										Selected: data.FirstPerfumeID == p.ID,
+									}) {
+										{ p.Name } ({ p.Brand })
+									}
+								}
+							}
+						</div>
+						<div class="space-y-1.5">
+							@label.Label(label.Props{For: "second_perfume_id"}) {
+								2. Darüber sprühen (Akzent)
+							}
+							@nativeselect.NativeSelect(nativeselect.Props{ID: "second_perfume_id", Name: "second_perfume_id", Class: "w-full"}) {
+								@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.SecondPerfumeID == 0}) {
+									Parfüm auswählen …
+								}
+								for _, p := range data.AvailablePerfumes {
+									@nativeselect.Option(nativeselect.OptionProps{
+										Value:    strconv.FormatInt(p.ID, 10),
+										Selected: data.SecondPerfumeID == p.ID,
+									}) {
+										{ p.Name } ({ p.Brand })
+									}
+								}
+							}
+						</div>
+					</div>
+				</section>
+				<section class="space-y-4 border-t pt-6">
+					@sectionTitle("Dein Eindruck")
+					@levelSlider("rating", "Bewertung", levelValue(data.Rating), levelWords(likingWord))
+					<div class="space-y-1.5">
+						@label.Label(label.Props{For: "note"}) {
+							Eigene Notiz
+						}
+						@textarea.Textarea(textarea.Props{
+							ID:          "note",
+							Name:        "note",
+							Value:       data.Note,
+							Placeholder: "Wie riecht die Mischung? Wie viele Sprüher von welchem?",
+							Rows:        3,
+						})
+					</div>
+				</section>
+				<section class="space-y-4 border-t pt-6">
+					@sectionTitle("Wann passt die Kombi?")
+					@choiceGrid("Anlass", "grid-cols-3") {
+						for _, occasion := range perfume.Occasions() {
+							@choiceCell("occasions", string(occasion), contains(data.Occasions, occasion)) {
+								{ occasion.Label() }
+							}
+						}
+					}
+					@choiceGrid("Jahreszeit", "grid-cols-4") {
+						for _, season := range perfume.Seasons() {
+							@choiceCell("seasons", string(season), contains(data.Seasons, season)) {
+								{ season.Label() }
+							}
+						}
+					}
+				</section>
+				<div class="flex flex-wrap items-center gap-3 pt-4 border-t">
+					@button.Button(button.Props{Type: button.TypeSubmit}) {
+						Kombi speichern
+					}
+					if data.ID != 0 {
+						@deleteComboButton(data.ID)
+					}
+				</div>
+			</form>
+		</main>
+	}
+}
+
+templ deleteComboButton(id int64) {
+	@alertdialog.AlertDialog(alertdialog.Props{}) {
+		@button.Button(button.Props{Variant: button.VariantDestructive, Attributes: alertdialog.Trigger(ctx)}) {
+			Kombi löschen
+		}
+		@confirmDelete("Kombi löschen?", "Diese Kombination wird aus deinen Notizen entfernt.", fmt.Sprintf("/layering/%d/delete", id))
+	}
+}

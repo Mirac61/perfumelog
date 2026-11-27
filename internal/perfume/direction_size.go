@@ -59,7 +59,6 @@ var noteDirections = map[string]Direction{
 	// woody
 	"cedar":       DirectionWoody,
 	"sandalwood":  DirectionWoody,
-	"oud":         DirectionWoody,
 	"vetiver":     DirectionWoody,
 	"patchouli":   DirectionWoody,
 	"guaiac-wood": DirectionWoody,
@@ -67,7 +66,15 @@ var noteDirections = map[string]Direction{
 	"oakmoss":     DirectionWoody,
 	"birch":       DirectionWoody,
 	"pine":        DirectionWoody,
-	"leather":     DirectionWoody,
+	// leather
+	"leather": DirectionLeather,
+	// smoky
+	"tobacco": DirectionSmoky,
+	"incense": DirectionSmoky,
+	// oud
+	"oud": DirectionOud,
+	// powdery_musk
+	"musk": DirectionPowderyMusk,
 	// spicy
 	"black-pepper": DirectionSpicy,
 	"pink-pepper":  DirectionSpicy,
@@ -91,8 +98,6 @@ var noteDirections = map[string]Direction{
 	"praline":   DirectionSweetGourmand,
 	"rum":       DirectionSweetGourmand,
 	// amber
-	"tobacco":   DirectionAmber,
-	"incense":   DirectionAmber,
 	"myrrh":     DirectionAmber,
 	"benzoin":   DirectionAmber,
 	"labdanum":  DirectionAmber,

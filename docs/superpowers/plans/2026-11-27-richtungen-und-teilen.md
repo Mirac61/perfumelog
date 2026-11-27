@@ -1,8 +1,8 @@
-# Plan: Mehr Duftrichtungen und Nutzung durch andere
+# Plan: Handy, mehr Duftrichtungen, Nutzung durch andere
 
 Stand 27.11.2026. Baut auf [ideen.md](../../ideen.md) auf (Etappe 2 und 3, das Icon aus Etappe 1 ist gebaut). Alle Entscheidungen sind hier getroffen, beim Umsetzen nicht neu abwägen. Der Nutzer darf sie vorher ändern.
 
-**Regeln:** [AGENTS.md](../../../AGENTS.md) gilt. Je Teil: erst Test (rot), dann Code, dann `make check` grün, dann im Browser bei 375 px prüfen. Commit, Push, Deploy nur nach Absprache. Teil A und Teil B sind unabhängig.
+**Regeln:** [AGENTS.md](../../../AGENTS.md) gilt. Je Teil: erst Test (rot), dann Code, dann `make check` grün, dann im Browser bei 375 px prüfen. Commit, Push, Deploy nur nach Absprache. **Zuerst Teil C (Handy),** er steht deshalb oben. Teil A und B sind unabhängig und kommen danach.
 
 ## Entscheidungen
 
@@ -13,6 +13,61 @@ Stand 27.11.2026. Baut auf [ideen.md](../../ideen.md) auf (Etappe 2 und 3, das I
 | Reihenfolge | **hinten** an die Liste anhängen | die erste Richtung ist die Standard-Hauptrichtung, so ändert sich bei gespeicherten Parfüms nichts |
 | Lizenz | MIT, `Copyright (c) 2026 mirac` | kurz und üblich |
 | Oberfläche | bleibt Deutsch | Englisch ist ein eigenes, großes Vorhaben |
+
+## Teil C: Handy (zuerst umsetzen)
+
+Rückmeldung des Nutzers vom 27.11.2026, nach dem Deploy mit Kompression und Cache: Am Laptop schnell, am Handy sehr träge, ein Tipp gibt keine Rückmeldung. Diese Reihenfolge einhalten: C1, C2, dann C3 und C4.
+
+### C1. Herausfinden, warum es am Handy langsam ist
+
+**Erst messen, dann ändern.** Am Handy wurde noch nie gemessen. Der Nutzer vermutet das Server-Rendering. Das ist nicht belegt: Lokal antworten die Seiten in wenigen Millisekunden, auf dem Pi ist es ungemessen.
+
+- [ ] Server: Middleware, die je Anfrage Methode, Pfad **ohne Query**, Status und Dauer protokolliert (ohne `/assets`). Damit ist die Zeit auf dem Pi sichtbar
+- [ ] Handy: iPhone per Kabel an den Mac, Web-Inspektor (iPhone: Einstellungen → Safari → Erweitert; Mac: Safari-Menü „Entwickler“). Für Startseite, Tipp auf einen Anlass und eine Detailseite notieren: Wartezeit bis zum ersten Byte, Download, Größe je Datei, Zeit bis zur fertigen Anzeige. Der Nutzer macht das mit oder schickt Bildschirmfotos
+- [ ] Einmal im WLAN und einmal mit mobilen Daten, beide mit VPN. Dazu am Handy `/health` aufrufen: Ist schon das träge, liegt es an Netz oder VPN, nicht an den Seiten (dann die WireGuard-Einstellung am Handy ansehen, z. B. ob aller Verkehr durch den Tunnel läuft)
+- [ ] Handy einmal neu starten (Vorschlag des Nutzers, kostet nichts)
+
+Verdächtige, nach dem Code:
+
+| Nr. | Befund im Code | Mögliche Abhilfe, nur wenn die Messung ihn bestätigt |
+|---|---|---|
+| 1 | Die Startseite lädt für **alle drei Slides das volle Foto** (bis 2000 px, `fullPhoto` in `home.templ`), nicht das Vorschaubild (600 px) | eine Zwischengröße um 1200 px für Slides und Detailseite (600 px sind auf dem iPhone sichtbar unscharf), nur der erste Slide mit hoher Priorität. Auch vorhandene Fotos brauchen die neue Größe |
+| 2 | CSS und kleine Skripte stehen auf `no-cache`: Jeder Seitenwechsel fragt jede Datei nach. Bei langsamer Verbindung kostet das mindestens eine Wartezeit, bevor die Seite erscheint | Adressen mit Inhalts-Hash (`/assets/css/output.css?v=…`) und für diese `immutable`. Nur mit passender Version lange speichern. `architektur.md` und `asset_cache_test.go` mitändern |
+| 3 | Jeder Tipp ist ein kompletter Seitenaufbau | erst nach 1 und 2 neu bewerten. htmx steht in `design.md` als Möglichkeit, nicht ohne Rücksprache einbauen |
+| 4 | Pi mit 32-Bit-ARM: Abfragen und Rendern sind dort ungemessen | anhand der neuen Protokollzeile entscheiden |
+
+**Fertig, wenn:** Vorher- und Nachher-Zahlen vom echten Handy dem Nutzer vorliegen und die Ursache benannt ist.
+
+### C2. Jeder Tipp gibt sofort Rückmeldung
+
+- [ ] Gedrückt-Zustand für Links, Knöpfe, Chips, Kacheln und die Navigation (`:active`, sofort, ohne Verzögerung). iOS Safari zeigt `:active` nur verlässlich, wenn ein `touchstart`-Listener existiert
+- [ ] `loading.js` erweitern: Bei **jedem** Seitenwechsel (Link oder Formular) nach 100 ms ein schmaler Ladebalken oben, plus `aria-busy` am angetippten Element. Eine Ansage für Screenreader
+- [ ] Nicht auslösen bei: Sprungmarken (`#suggestion-2`), neuem Tab, Zusatztasten, Downloads, fremden Adressen, `event.defaultPrevented`, ungültigem Formular
+- [ ] Beim Zurückgehen (`pageshow`) alles zurücksetzen. Die Suche behält Platzhalter und die Sperre gegen doppeltes Absenden
+- [ ] `docs/design.md` nachziehen. Bewegung nur ohne `prefers-reduced-motion`
+
+**Fertig, wenn:** Mit einem künstlich verlangsamten Server zeigt jeder Tipp sofort etwas.
+
+### C3. Startseite am Handy (unter 1024 px)
+
+- [ ] **Noten eingeklappt:** Foto, Name, Marke und „Passt: …“ bleiben sichtbar, der Duftverlauf steckt in einem nativen `details` („Duftverlauf zeigen“), anfangs zu. Heute liegt er **innerhalb** des Links zur Detailseite, `details` muss aus dem Link heraus. Am Laptop bleibt er sichtbar
+- [ ] **„Wofür?“ fest am unteren Bildschirmrand,** direkt über der Navigation, immer erreichbar: eine seitlich wischbare Zeile, Allrounder zuerst, Auswahl deutlich markiert, Ziele mindestens 44 px, `safe-area-inset-bottom` beachten. Der Inhalt braucht unten genug Abstand, damit nichts verdeckt wird
+- [ ] **Tag oder Abend oben,** kompakt unter der Überschrift. Der Nutzer war unsicher (unten oder oben) und hält oben am Handy für wahrscheinlich besser: ihm als Bildschirmfoto zeigen
+- [ ] Die Leiste und „Tag oder Abend“ schicken die übrige Auswahl mit. Ein Tipp wirkt sofort, ohne „Vorschläge aktualisieren“. Ohne Skript muss es weiter gehen
+- [ ] „Richtung“ bleibt unter den Vorschlägen
+- [ ] **Jahreszeit immer automatisch** (auch am Laptop): Auswahlfeld entfernen, `season` in `parseRequest` und `shuffleHref` nicht mehr lesen und setzen, immer `recommend.SeasonAt(now)`. Tests, `plan.md` und `design.md` mitändern
+
+**Fertig, wenn:** Bei 375 px sieht man den ersten Vorschlag samt Anlass-Leiste ohne Scrollen, und der Nutzer hat es am Handy abgenommen.
+
+### C4. Fotos ohne dicke Ränder
+
+Der Nutzer sieht oben und unten breite Balken um die Bilder („wie iPhone-Balken“). Er will nur das Bild sehen, mit der Rundung am Bild, höchstens mit schmalem Rand. Ursache nach dem Code: `photoField` setzt `object-contain` in eine Fläche mit anderem Seitenverhältnis auf `--muted`.
+
+- [ ] Zuerst mit denselben Bildern nachstellen (Startseite, Inventur, Detail, 375 px). Echte Fotos nur vom Nutzer, nichts vom Pi kopieren ohne Absprache
+- [ ] Bilder aus der Datenquelle (`origin = source`, meist weißer Hintergrund; prüfen): Fläche **weiß**, auch dunkel, `object-contain`, wenig Innenabstand. So wirkt es wie ein Bild mit runden Ecken, nichts wird abgeschnitten
+- [ ] Eigene Fotos: Fläche füllen (`object-cover`) nur, wo ihr Format zur Fläche passt (Kacheln 3:4). Flasche und Deckel dürfen nie abgeschnitten werden
+- [ ] Slides am Handy: Höhe und Format der Fläche so wählen, dass möglichst wenig Rand bleibt (quadratisch ausprobieren)
+- [ ] `docs/design.md` („Fotofläche“) ändern und dem Nutzer Vorher/Nachher zeigen, hell und dunkel
 
 ## Teil A: Vier neue Duftrichtungen
 

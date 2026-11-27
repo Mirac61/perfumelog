@@ -37,31 +37,14 @@ func namedTrigger(trigger templ.Attributes, name string) templ.Attributes {
 templ photoGallery(item perfume.Perfume) {
 	if len(item.Photos) == 0 {
 		<div class="space-y-2">
-			@photoField(item, fullPhoto, heroPhoto, "mx-auto aspect-3/4 max-h-[45svh] w-full rounded-lg lg:max-h-[calc(100svh-5rem)]")
+			@photoField(item, fullPhoto, heroPhoto, containPhoto, "mx-auto aspect-3/4 max-h-[45svh] w-full rounded-lg lg:max-h-[calc(100svh-5rem)]")
 			@colorBar(item.ColorDirections())
 		</div>
 	} else {
 		<div class="space-y-2.5">
 			<div class="flex snap-x snap-mandatory items-center gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 				for i, photo := range item.Photos {
-					if i == 0 {
-						<img
-							id={ photoAnchorID(photo) }
-							src={ photoURL(photo) }
-							alt={ item.Name }
-							fetchpriority="high"
-							class={ "max-h-[55svh] shrink-0 snap-center rounded-lg object-contain lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }
-						/>
-					} else {
-						<img
-							id={ photoAnchorID(photo) }
-							src={ photoURL(photo) }
-							alt={ item.Name }
-							fetchpriority="low"
-							loading="lazy"
-							class={ "max-h-[55svh] shrink-0 snap-center rounded-lg object-contain lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }
-						/>
-					}
+					@galleryPhoto(item, photo, i == 0)
 				}
 			</div>
 			@colorBar(item.ColorDirections())
@@ -69,17 +52,60 @@ templ photoGallery(item perfume.Perfume) {
 				<div class="flex flex-wrap gap-2 pt-0.5">
 					for i, photo := range item.Photos {
 						{{ labelText := "Foto " + strconv.Itoa(i+1) + " zeigen" }}
-						<a
-							href={ "#" + photoAnchorID(photo) }
-							aria-label={ labelText }
-							class="size-14 shrink-0 overflow-hidden rounded-sm bg-muted"
-						>
-							<img src={ photoURL(photo) + "?size=thumb" } alt="" loading="lazy" class="size-full object-cover"/>
-						</a>
+						{{ isSource := photo.Origin == perfume.PhotoOriginSource }}
+						if isSource {
+							<a
+								href={ "#" + photoAnchorID(photo) }
+								aria-label={ labelText }
+								class="size-14 shrink-0 overflow-hidden rounded-sm bg-white p-0.5"
+							>
+								<img src={ photoURL(photo) + "?size=thumb" } alt="" loading="lazy" class="size-full object-contain"/>
+							</a>
+						} else {
+							<a
+								href={ "#" + photoAnchorID(photo) }
+								aria-label={ labelText }
+								class="size-14 shrink-0 overflow-hidden rounded-sm bg-muted"
+							>
+								<img src={ photoURL(photo) + "?size=thumb" } alt="" loading="lazy" class="size-full object-cover"/>
+							</a>
+						}
 					}
 				</div>
 			}
 		</div>
+	}
+}
+
+templ galleryPhoto(item perfume.Perfume, photo perfume.Photo, first bool) {
+	{{ isSource := photo.Origin == perfume.PhotoOriginSource }}
+	if isSource {
+		<div class={ "flex aspect-3/4 max-h-[55svh] shrink-0 snap-center items-center justify-center rounded-lg bg-white p-1 lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }>
+			if first {
+				<img id={ photoAnchorID(photo) } src={ photoURL(photo) } alt={ item.Name } fetchpriority="high" class="size-full rounded-md object-contain"/>
+			} else {
+				<img id={ photoAnchorID(photo) } src={ photoURL(photo) } alt={ item.Name } fetchpriority="low" loading="lazy" class="size-full rounded-md object-contain"/>
+			}
+		</div>
+	} else {
+		if first {
+			<img
+				id={ photoAnchorID(photo) }
+				src={ photoURL(photo) }
+				alt={ item.Name }
+				fetchpriority="high"
+				class={ "max-h-[55svh] shrink-0 snap-center rounded-lg object-contain lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }
+			/>
+		} else {
+			<img
+				id={ photoAnchorID(photo) }
+				src={ photoURL(photo) }
+				alt={ item.Name }
+				fetchpriority="low"
+				loading="lazy"
+				class={ "max-h-[55svh] shrink-0 snap-center rounded-lg object-contain lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }
+			/>
+		}
 	}
 }
 
@@ -95,7 +121,11 @@ templ photoManagement(item perfume.Perfume, forceOpen bool) {
 					for i, photo := range item.Photos {
 						<li class="flex flex-wrap items-center justify-between gap-3">
 							<div class="flex items-center gap-3">
-								<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } loading="lazy" class="size-16 rounded-sm bg-muted object-contain"/>
+								if photo.Origin == perfume.PhotoOriginSource {
+									<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } loading="lazy" class="size-16 rounded-sm bg-white object-contain p-0.5"/>
+								} else {
+									<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } loading="lazy" class="size-16 rounded-sm bg-muted object-contain"/>
+								}
 								if i == 0 && len(item.Photos) > 1 {
 									<span class="text-sm text-muted-foreground">Titelbild</span>
 								}

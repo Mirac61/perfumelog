@@ -147,11 +147,11 @@ func score(item perfume.Perfume, request Request) (int, []string) {
 	}
 
 	// The own rating counts, the listed one only without it.
-	sillage := firstKnown(item.OwnSillage, item.ListedSillage)
+	sillage := item.Sillage()
 	if sillageRules[request.Occasion].fits(sillage) {
 		add(scalePoints, "Sillage "+perfume.SillageLabel(sillage))
 	}
-	longevity := firstKnown(item.OwnLongevity, item.ListedLongevity)
+	longevity := item.Longevity()
 	if longevityRules[request.Occasion].fits(longevity) {
 		add(scalePoints, "hält "+perfume.LongevityLabel(longevity))
 	}
@@ -179,17 +179,6 @@ var sillageRules = map[perfume.Occasion]levelRange{
 var longevityRules = map[perfume.Occasion]levelRange{
 	perfume.OccasionDate:     {lowest: 4, highest: 5},
 	perfume.OccasionGoingOut: {lowest: 4, highest: 5},
-}
-
-// firstKnown returns 0 when neither level is set.
-func firstKnown(own, listed *int) int {
-	if own != nil {
-		return *own
-	}
-	if listed != nil {
-		return *listed
-	}
-	return 0
 }
 
 // SeasonAt follows the calendar: spring starts in March, winter in December.

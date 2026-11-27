@@ -43,7 +43,7 @@ func TestMainDirectionIsSavedAndOfferedAgain(t *testing.T) {
 func TestUnknownMainDirectionIsRejected(t *testing.T) {
 	server := newTestServer(t)
 	cookie := signUp(t, server)
-	form := url.Values{"name": {"A"}, "brand": {"M"}, "main_direction": {"smoky"}}
+	form := url.Values{"name": {"A"}, "brand": {"M"}, "main_direction": {"fantasy"}}
 
 	if got := postAs(t, server, "/perfumes", form, cookie).Code; got != http.StatusBadRequest {
 		t.Errorf("got status %d, want %d", got, http.StatusBadRequest)

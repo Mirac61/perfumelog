@@ -42,6 +42,10 @@ const (
 	DirectionSpicy         Direction = "spicy"
 	DirectionSweetGourmand Direction = "sweet_gourmand"
 	DirectionAmber         Direction = "amber"
+	DirectionLeather       Direction = "leather"
+	DirectionSmoky         Direction = "smoky"
+	DirectionOud           Direction = "oud"
+	DirectionPowderyMusk   Direction = "powdery_musk"
 )
 
 type Season string
@@ -134,6 +138,26 @@ type Perfume struct {
 	Notes  []Note
 	Tags   []Tag
 	Photos []Photo
+}
+
+func (p Perfume) Sillage() int {
+	if p.OwnSillage != nil && *p.OwnSillage > 0 {
+		return *p.OwnSillage
+	}
+	if p.ListedSillage != nil && *p.ListedSillage > 0 {
+		return *p.ListedSillage
+	}
+	return 0
+}
+
+func (p Perfume) Longevity() int {
+	if p.OwnLongevity != nil && *p.OwnLongevity > 0 {
+		return *p.OwnLongevity
+	}
+	if p.ListedLongevity != nil && *p.ListedLongevity > 0 {
+		return *p.ListedLongevity
+	}
+	return 0
 }
 
 // Scales are the levels 1 to 5 that change with experience. Nil means open.

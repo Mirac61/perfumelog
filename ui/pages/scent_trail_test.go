@@ -74,7 +74,7 @@ func TestHomeSuggestionsShowNotePicturesOnAllSlides(t *testing.T) {
 			t.Errorf("got %q, want %q on home slides", html, want)
 		}
 	}
-	if strings.Contains(html, "hidden lg:block") {
-		t.Errorf("got hidden lg:block hiding mobile scent trail in %q", html)
+	if got := strings.Count(html, "Duftverlauf zeigen"); got != 2 {
+		t.Errorf("got %d collapsed scent trails, want 2", got)
 	}
 }

@@ -60,11 +60,15 @@ var directionWords = map[string]perfume.Direction{
 	"green": perfume.DirectionGreenAromatic, "aromatic": perfume.DirectionGreenAromatic, "herbal": perfume.DirectionGreenAromatic,
 	"floral": perfume.DirectionFloral, "white floral": perfume.DirectionFloral, "rose": perfume.DirectionFloral,
 	"fruity": perfume.DirectionFruity, "tropical": perfume.DirectionFruity,
-	"woody": perfume.DirectionWoody, "oud": perfume.DirectionWoody,
+	"woody": perfume.DirectionWoody,
 	"spicy": perfume.DirectionSpicy, "warm spicy": perfume.DirectionSpicy, "fresh spicy": perfume.DirectionSpicy,
 	"sweet": perfume.DirectionSweetGourmand, "gourmand": perfume.DirectionSweetGourmand,
 	"vanilla": perfume.DirectionSweetGourmand, "caramel": perfume.DirectionSweetGourmand,
 	"amber": perfume.DirectionAmber, "balsamic": perfume.DirectionAmber, "oriental": perfume.DirectionAmber,
+	"leather": perfume.DirectionLeather,
+	"smoky":   perfume.DirectionSmoky, "smoke": perfume.DirectionSmoky, "tobacco": perfume.DirectionSmoky,
+	"oud":     perfume.DirectionOud,
+	"powdery": perfume.DirectionPowderyMusk, "musk": perfume.DirectionPowderyMusk, "musky": perfume.DirectionPowderyMusk,
 }
 
 // Directions suggests scent directions for the words of a source. Unknown words are ignored.

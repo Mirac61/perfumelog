@@ -66,7 +66,7 @@ deploy/                deploy.sh, backup.sh, perfumelog.service
 
 Abhängigkeiten zeigen nach innen: `web` benutzt die anderen Pakete, `perfume` benutzt keines davon. `recommend` kennt nur `perfume`. Legt die shadcn-templ-CLI andere Pfade an, gelten ihre.
 
-**Konfiguration** nur über Umgebungsvariablen: `LISTEN_ADDR`, `DATA_DIR`, `ALLOWED_HOSTS`, `COOKIE_SECURE`, `SETUP_TOKEN`, `FRAGELLA_API_KEY` (optional), `DEV_NO_LOGIN` (nur Entwicklung). Fehlt eine Pflichtangabe, bricht der Start mit klarer Meldung ab. Eine `.env.example` mit Platzhaltern gehört ins Repo.
+**Konfiguration** nur über Umgebungsvariablen: `LISTEN_ADDR` (Standard `127.0.0.1:8090`), `DATA_DIR`, `ALLOWED_HOSTS`, `COOKIE_SECURE`, `SETUP_TOKEN`, `FRAGELLA_API_KEY` (optional), `DEV_NO_LOGIN` (nur Entwicklung). Auf Loopback-Adressen sind `DATA_DIR` (Standard `./data`) und `ALLOWED_HOSTS` (Standard `localhost,127.0.0.1`) freiwillig; für jede andere Adresse bleiben beide Pflicht. `SETUP_TOKEN` ist immer Pflicht. Fehlt eine Pflichtangabe, bricht der Start mit klarer Meldung ab. Eine `.env.example` mit Platzhaltern gehört ins Repo.
 
 ## 4. Datenbank
 
@@ -80,6 +80,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `perfume_notes` | `perfume_id`, `layer` (top, heart, base, unsorted), `position`, `name` |
 | `perfume_tags` | `perfume_id`, `kind` (direction, season, daytime, occasion), `value` |
 | `photos` | `id`, `perfume_id`, `file_name`, `origin` (own, source), `position`, `created_at` |
+| `combos` | `id`, `user_id`, `first_perfume_id`, `second_perfume_id`, `rating`, `note`, `created_at`, `updated_at` |
+| `combo_tags` | `combo_id`, `kind` (occasion, season), `value` |
 
 - Sillage, Haltbarkeit und `liking`: Zahl von 1 bis 5 oder `NULL` für „noch offen“
 - `remaining_ml`: Ganze Zahl `>= 0` oder `NULL` für „nicht angegeben“ (Migration 005, mit Phase 10 / Design v3). Aus dem ml-Rest folgt die Stufe `fill_level`
@@ -105,6 +107,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `POST /perfumes/{id}/fill-level` | Füllstand schnell ändern (nimmt `fill_level` oder `remaining_ml`) |
 | `POST /perfumes/{id}/scales` | Sillage und Haltbarkeit auf der Detailseite ändern |
 | `POST /perfumes/{id}/photos`, `GET /photos/{id}`, `POST /photos/{id}/cover`, `POST /photos/{id}/delete` | Fotos (`GET` auch als Vorschaubild, mit `Cache-Control: private, immutable`) |
+| `GET /layering`, `GET /layering/new`, `POST /layering` | Layering: Übersicht, Partner-Vorschläge, Paar-Analyse (`?first=&second=`), Kombi speichern |
+| `GET /layering/{id}/edit`, `POST /layering/{id}`, `POST /layering/{id}/delete` | Kombi bearbeiten und löschen |
 | `GET /credits` | Bildnachweis der Notenbilder (Phase 9) |
 | `GET /health`, `GET /assets/*` | Betrieb |
 

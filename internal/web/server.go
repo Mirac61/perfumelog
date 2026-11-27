@@ -26,6 +26,7 @@ type Server struct {
 	lockout    *loginLockout
 	photoLimit *httprate.RateLimiter
 	perfumes   *store.PerfumeStore
+	combos     *store.ComboStore
 	photos     *photo.Store
 	lookup     *lookup
 }
@@ -62,13 +63,17 @@ func New(cfg Config) (*Server, error) {
 		return nil, fmt.Errorf("photos dir: %w", err)
 	}
 
+	perfumesStore := store.NewPerfumeStore(database.DB())
+	combosStore := store.NewComboStore(database.DB(), perfumesStore)
+
 	return &Server{
 		config:     cfg,
 		store:      database,
 		auth:       service,
 		lockout:    newLoginLockout(),
 		photoLimit: newPhotoUploadLimiter(),
-		perfumes:   store.NewPerfumeStore(database.DB()),
+		perfumes:   perfumesStore,
+		combos:     combosStore,
 		photos:     photo.NewStore(photosDir),
 		lookup:     newLookup(fragellaClient(cfg.FragellaAPIKey), scento.New(scento.BaseURL)),
 	}, nil
@@ -88,6 +93,7 @@ func (s *Server) Auth() *auth.Service { return s.auth }
 func (s *Server) routes() http.Handler {
 	r := chi.NewRouter()
 
+	r.Use(logRequests(slog.Default()))
 	r.Use(securityHeaders)
 	r.Use(middleware.Compress(5))
 	r.Use(func(next http.Handler) http.Handler { return hostCheck(s.config.AllowedHosts, next) })
@@ -126,6 +132,13 @@ func (s *Server) routes() http.Handler {
 		r.Get("/photos/{id}", s.photoServe)
 		r.Post("/photos/{id}/cover", s.photoCover)
 		r.Post("/photos/{id}/delete", s.photoDelete)
+
+		r.Get("/layering", s.layeringPage)
+		r.Get("/layering/new", s.comboNew)
+		r.Post("/layering", s.comboCreate)
+		r.Get("/layering/{id}/edit", s.comboEdit)
+		r.Post("/layering/{id}", s.comboUpdate)
+		r.Post("/layering/{id}/delete", s.comboDelete)
 	})
 
 	return r

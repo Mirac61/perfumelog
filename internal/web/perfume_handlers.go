@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"perfumelog/internal/auth"
+	"perfumelog/internal/layering"
 	"perfumelog/internal/perfume"
 	"perfumelog/internal/photo"
 	"perfumelog/internal/store"
@@ -118,7 +119,32 @@ func (s *Server) perfumeDetail(w http.ResponseWriter, r *http.Request) {
 	if !found {
 		return
 	}
-	data := pages.PerfumeDetailData{Perfume: item, JustSaved: r.URL.Query().Get("saved") == "1"}
+	userID, _ := auth.UserIDFrom(r.Context())
+	combos, _ := s.combos.ListForPerfume(r.Context(), userID, item.ID)
+	allPerfumes, _ := s.perfumes.List(r.Context(), userID)
+	allCombos, _ := s.combos.List(r.Context(), userID)
+
+	savedPairs := make(map[[2]int64]bool, len(allCombos))
+	for _, c := range allCombos {
+		savedPairs[layering.PairKey(c.FirstPerfumeID, c.SecondPerfumeID)] = true
+	}
+
+	suggestions := layering.SuggestPartners(item, allPerfumes, savedPairs)
+	if len(suggestions) > 3 {
+		suggestions = suggestions[:3]
+	}
+	tested := combos
+	if len(tested) > 3 {
+		tested = tested[:3]
+	}
+
+	data := pages.PerfumeDetailData{
+		Perfume:     item,
+		JustSaved:   r.URL.Query().Get("saved") == "1",
+		Combos:      tested,
+		Suggestions: suggestions,
+		ComboCount:  len(combos),
+	}
 	s.renderDetail(w, r, data, http.StatusOK)
 }
 
