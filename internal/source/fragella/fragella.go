@@ -80,11 +80,13 @@ func New(apiKey string, options Options) *Client {
 func (c *Client) Search(ctx context.Context, query string) (source.Results, error) {
 	address := c.baseURL + "/fragrances?" + url.Values{"search": {query}, "limit": {strconv.Itoa(searchLimit)}}.Encode()
 	var hits []fragrance
-	err := c.get(ctx, address, &hits)
-	c.clearUsage()
-	if err != nil {
+	if err := c.get(ctx, address, &hits); err != nil {
+		if errors.Is(err, source.ErrQuota) {
+			c.clearUsage()
+		}
 		return source.Results{}, fmt.Errorf("search fragella: %w", err)
 	}
+	c.countSearch()
 
 	var results source.Results
 	if len(hits) >= searchLimit {
@@ -169,6 +171,17 @@ func (c *Client) rememberRemaining(remaining int) {
 	defer c.mu.Unlock()
 
 	c.usage = rememberedUsage{remaining: remaining, expires: time.Now().Add(usageLifetime)}
+}
+
+// countSearch spares the result page a second request. Only successful searches are billed.
+// shortcut: another user of the same key shows up only after usageLifetime, ask again if that matters.
+func (c *Client) countSearch() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.usage.remaining > 0 {
+		c.usage.remaining--
+	}
 }
 
 func (c *Client) clearUsage() {

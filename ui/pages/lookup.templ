@@ -19,7 +19,7 @@ type LookupData struct {
 templ lookupSection(data LookupData) {
 	<section class="space-y-4">
 		<search>
-			<form method="post" action="/perfumes/lookup" class="space-y-3">
+			<form method="post" action="/perfumes/lookup" class="space-y-3" data-lookup-form>
 				<div class="space-y-1.5">
 					@label.Label(label.Props{For: "lookup"}) {
 						Duftdaten suchen
@@ -41,10 +41,25 @@ templ lookupSection(data LookupData) {
 				}
 			</form>
 		</search>
+		// Always in the page, so screen readers announce the text once it appears.
+		<p class="empty:sr-only" role="status" data-searching-status></p>
+		@searchingPlaceholder()
 		if data.Notice != "" {
-			<p class="rounded-lg bg-muted p-4" role="status">{ data.Notice }</p>
+			<p class="rounded-lg bg-muted p-4" role="status" data-old-answer>{ data.Notice }</p>
 		}
 	</section>
+}
+
+// searchingPlaceholder has the shape of the hit list that is on its way.
+templ searchingPlaceholder() {
+	<ul data-searching hidden aria-hidden="true">
+		for range 5 {
+			<li class="space-y-2 border-t py-4 motion-safe:animate-pulse">
+				<div class="h-4 w-2/3 rounded-sm bg-muted"></div>
+				<div class="h-3 w-1/2 rounded-sm bg-muted"></div>
+			</li>
+		}
+	</ul>
 }
 
 // The source travels with the form, so the saved perfume remembers where its data came from.

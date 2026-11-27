@@ -136,39 +136,59 @@ func TestDetailsWithoutEarlierSearch(t *testing.T) {
 	}
 }
 
-func TestRemaining(t *testing.T) {
-	var usageCalls atomic.Int32
-	var searchCalls atomic.Int32
+// countingFragella answers every search with searchStatus and counts the usage calls.
+func countingFragella(t *testing.T, searchStatus int, usageCalls *atomic.Int32) *fragella.Client {
+	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/usage" {
 			usageCalls.Add(1)
 			http.ServeFile(w, r, "testdata/usage.json")
 			return
 		}
-		searchCalls.Add(1)
+		if searchStatus != http.StatusOK {
+			w.WriteHeader(searchStatus)
+			return
+		}
 		http.ServeFile(w, r, "testdata/search.json")
 	}))
-	defer server.Close()
-	client := fragella.New("test-key", fragella.Options{BaseURL: server.URL})
+	t.Cleanup(server.Close)
+	return fragella.New("test-key", fragella.Options{BaseURL: server.URL})
+}
 
-	for range 3 {
-		remaining, err := client.Remaining(t.Context())
-		if err != nil || remaining != 17 {
-			t.Fatalf("got %d and error %v, want 17", remaining, err)
-		}
+func wantRemaining(t *testing.T, client *fragella.Client, want int) {
+	t.Helper()
+	if remaining, err := client.Remaining(t.Context()); err != nil || remaining != want {
+		t.Errorf("got %d and error %v, want %d", remaining, err, want)
 	}
-	if got := usageCalls.Load(); got != 1 {
-		t.Errorf("got %d usage calls before search, want 1", got)
+}
+
+func TestRemainingAfterSearch(t *testing.T) {
+	cases := []struct {
+		name           string
+		searchStatus   int
+		wantRemaining  int
+		wantUsageCalls int32
+	}{
+		{name: "a successful search is counted without asking", searchStatus: http.StatusOK, wantRemaining: 16, wantUsageCalls: 1},
+		{name: "a failed search costs nothing", searchStatus: http.StatusServiceUnavailable, wantRemaining: 17, wantUsageCalls: 1},
+		{name: "an empty quota asks again", searchStatus: http.StatusTooManyRequests, wantRemaining: 17, wantUsageCalls: 2},
 	}
 
-	if _, err := client.Search(t.Context(), "testwald"); err != nil {
-		t.Fatalf("search: %v", err)
-	}
-	if _, err := client.Remaining(t.Context()); err != nil {
-		t.Fatalf("remaining after search: %v", err)
-	}
-	if got := usageCalls.Load(); got != 2 {
-		t.Errorf("got %d usage calls after search, want 2", got)
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			var usageCalls atomic.Int32
+			client := countingFragella(t, testCase.searchStatus, &usageCalls)
+			wantRemaining(t, client, 17)
+			_, err := client.Search(t.Context(), "testwald")
+			if gotFailure, wantFailure := err != nil, testCase.searchStatus != http.StatusOK; gotFailure != wantFailure {
+				t.Fatalf("got search error %v, want failure %v", err, wantFailure)
+			}
+
+			wantRemaining(t, client, testCase.wantRemaining)
+			if got := usageCalls.Load(); got != testCase.wantUsageCalls {
+				t.Errorf("got %d usage calls, want %d", got, testCase.wantUsageCalls)
+			}
+		})
 	}
 }
 

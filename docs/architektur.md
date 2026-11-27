@@ -110,6 +110,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 
 Ohne Anmeldung erreichbar sind nur `/login`, `/register`, `/health` und `/assets/*`. **Kein `GET` ändert etwas.**
 
+**Wenig übertragen, weil das Handy über das VPN lädt:** Textantworten gehen komprimiert raus (`middleware.Compress`). Eingebettete Dateien unter `/assets` bekommen im gebauten Programm einen `ETag`, denn sie haben kein Änderungsdatum. Das Script-Bundle (der Name enthält einen Hash seiner Quelldateien) und die Schriften behält der Browser ein Jahr (`immutable`). Alle anderen Dateien fragt er jedes Mal nach (`no-cache`) und bekommt unverändert `304`. So ist nach einem Deploy nichts veraltet. **Eine geänderte Schrift braucht einen neuen Dateinamen.**
+
 ## 6. Sicherheit
 
 **Konten und Sitzungen**
@@ -152,7 +154,7 @@ Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertr
 - Ausliefern nur über die Route mit Login- und `user_id`-Prüfung. Fremde IDs ergeben `404`
 
 **Betrieb**
-- Protokoll mit `log/slog`: fehlgeschlagene Logins und Fehler. Nie Passwörter, Tokens, Cookies oder API-Keys
+- Protokoll mit `log/slog`: fehlgeschlagene Logins, Fehler und die Dauer jeder Suche bei einer Datenquelle (ohne Suchbegriff; Fehlermeldungen können ihn in der Adresse enthalten). Nie Passwörter, Tokens, Cookies oder API-Keys
 - Fehlerseiten verraten keine Interna
 - Geheimnisse nur in der systemd-Override-Datei auf dem Pi. `systemctl edit` legt sie mit `644` an, deshalb danach `chmod 600`. Über `systemctl show` bleiben die Werte für lokale Benutzer lesbar
 - systemd: `MemoryMax=256M`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` nur für den Datenordner. `MemoryMax` ist auf dem Pi derzeit **wirkungslos**, weil der Memory-cgroup-Controller nicht aktiviert ist. Den Speicher begrenzen praktisch die Upload-Grenzen und dass nur ein Bild gleichzeitig verarbeitet wird

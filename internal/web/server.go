@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/httprate"
 )
 
@@ -88,6 +89,7 @@ func (s *Server) routes() http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(securityHeaders)
+	r.Use(middleware.Compress(5))
 	r.Use(func(next http.Handler) http.Handler { return hostCheck(s.config.AllowedHosts, next) })
 	r.Use(crossOriginProtection)
 	r.Use(postLimit)
@@ -169,5 +171,5 @@ func assetHandler() http.Handler {
 	if os.Getenv("SHADCN_TEMPL_DEV") == "true" || os.Getenv("TEMPL_DEV_MODE") == "true" {
 		return http.FileServer(http.Dir("./ui/assets"))
 	}
-	return http.FileServer(http.FS(assets.Files))
+	return cacheAssets(assets.Files, http.FileServer(http.FS(assets.Files)))
 }

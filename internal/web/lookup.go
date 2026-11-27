@@ -78,7 +78,10 @@ func (l *lookup) ask(ctx context.Context, userID int64, query string, origin per
 		return earlier, nil
 	}
 
+	started := time.Now()
 	results, err := from.Search(ctx, query)
+	// The query stays out of the log. A failure is reported by the caller.
+	slog.Info("source searched", "source", origin, "duration", time.Since(started).Round(time.Millisecond), "hits", len(results.Hits), "failed", err != nil)
 	if err != nil {
 		return search{origin: origin}, fmt.Errorf("lookup: %w", err)
 	}

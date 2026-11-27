@@ -132,7 +132,7 @@ templ Search(data SearchData) {
 }
 
 templ searchResults(data SearchData) {
-	<section class="space-y-4">
+	<section class="space-y-4" data-old-answer>
 		if data.Rest != source.RestNone {
 			<p class="rounded-lg bg-muted p-4" role="status">{ data.restText() }</p>
 		}
@@ -174,12 +174,13 @@ templ hitList(hits []LookupHit) {
 	<ul class="grid lg:grid-cols-3 lg:gap-x-8" aria-label="Treffer">
 		for _, hit := range hits {
 			<li class="min-w-0 border-t">
-				<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block h-full min-h-11 space-y-0.5 py-3 wrap-anywhere">
+				<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block h-full min-h-11 space-y-0.5 py-3 wrap-anywhere" data-hit>
 					<span class="block font-semibold">{ hit.Candidate.Name }</span>
 					<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
 					if hit.Owned {
 						<span class="block text-sm font-semibold">Schon in deiner Sammlung</span>
 					}
+					<span data-hit-loading hidden class="text-sm font-semibold">Wird geladen …</span>
 				</a>
 			</li>
 		}
