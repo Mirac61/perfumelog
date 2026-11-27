@@ -6,35 +6,52 @@ import (
 	"testing"
 )
 
-func TestScentTrailTakesTheColorOfTheMainDirection(t *testing.T) {
-	notes := []perfume.Note{
-		{Layer: perfume.LayerTop, Name: "Bergamotte"},
-		{Layer: perfume.LayerHeart, Name: "Rose"},
-		{Layer: perfume.LayerBase, Name: "Zeder"},
+func TestScentTrailCarriesNoDirectionColor(t *testing.T) {
+	item := withDirections(perfume.Perfume{Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}}}, perfume.DirectionWoody)
+
+	html := render(t, scentTrail(item))
+
+	if strings.Contains(html, "bg-direction-") {
+		t.Errorf("got %q, want no direction color next to the notes", html)
 	}
+}
 
-	cases := []struct {
-		name     string
-		item     perfume.Perfume
-		color    string
-		unwanted string
-	}{
-		{name: "woody", item: withDirections(perfume.Perfume{Notes: notes}, perfume.DirectionWoody), color: "bg-direction-woody", unwanted: "bg-foreground"},
-		{name: "without direction", item: perfume.Perfume{Notes: notes}, color: "bg-foreground", unwanted: "bg-direction-"},
-	}
+func TestScentTrailPyramidLayersAndUnsorted(t *testing.T) {
+	t.Run("pyramid layers get symbols and note headings", func(t *testing.T) {
+		item := perfume.Perfume{
+			Notes: []perfume.Note{
+				{Layer: perfume.LayerTop, Name: "Bergamotte"},
+				{Layer: perfume.LayerHeart, Name: "Rose"},
+				{Layer: perfume.LayerBase, Name: "Zeder"},
+			},
+		}
 
-	for _, testCase := range cases {
-		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, scentTrail(testCase.item))
+		html := render(t, scentTrail(item))
 
-			for _, strength := range []string{"opacity-35", "opacity-65", "opacity-100"} {
-				if !strings.Contains(html, testCase.color+" "+strength) {
-					t.Errorf("got %q, want a bar with %q and %q", html, testCase.color, strength)
-				}
+		for _, part := range []string{
+			`data-pyramid="top"`, "Kopfnote",
+			`data-pyramid="heart"`, "Herznote",
+			`data-pyramid="base"`, "Basisnote",
+			"<svg",
+		} {
+			if !strings.Contains(html, part) {
+				t.Errorf("got %q, want %q in it", html, part)
 			}
-			if strings.Contains(html, testCase.unwanted) {
-				t.Errorf("got %q, want no %q", html, testCase.unwanted)
-			}
-		})
-	}
+		}
+	})
+
+	t.Run("unsorted notes render without pyramid symbol", func(t *testing.T) {
+		item := perfume.Perfume{
+			Notes: []perfume.Note{{Layer: perfume.LayerUnsorted, Name: "Bergamotte"}},
+		}
+
+		html := render(t, scentTrail(item))
+
+		if !strings.Contains(html, "Noten") {
+			t.Errorf("got %q, want heading Noten", html)
+		}
+		if strings.Contains(html, "data-pyramid") || strings.Contains(html, "<svg") {
+			t.Errorf("got pyramid icon in %q, want none for unsorted notes", html)
+		}
+	})
 }

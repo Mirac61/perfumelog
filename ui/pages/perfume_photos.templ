@@ -15,10 +15,14 @@ func photoURL(photo perfume.Photo) string {
 	return "/photos/" + strconv.FormatInt(photo.ID, 10)
 }
 
+func photoAnchorID(photo perfume.Photo) string {
+	return "photo-" + strconv.FormatInt(photo.ID, 10)
+}
+
 // A narrower slide leaves the next photo peeking in, which shows that the row can be swiped.
 func slideWidth(photoCount int) string {
 	if photoCount > 1 {
-		return "w-[85%]"
+		return "w-[88%]"
 	}
 	return "w-full"
 }
@@ -29,24 +33,48 @@ func namedTrigger(trigger templ.Attributes, name string) templ.Attributes {
 	return trigger
 }
 
-// The pictures lie on the color of the perfume and carry no buttons.
+// The pictures stand calm without a colored frame and carry no buttons on top.
 templ photoGallery(item perfume.Perfume) {
 	if len(item.Photos) == 0 {
-		@colorField(item, fullPhoto, "mx-auto aspect-3/4 max-h-[45svh] w-full rounded-xl lg:max-h-[calc(100svh-3rem)]")
+		<div class="space-y-2">
+			@photoField(item, fullPhoto, "mx-auto aspect-3/4 max-h-[45svh] w-full rounded-lg lg:max-h-[calc(100svh-5rem)]")
+			@colorBar(item.ColorDirections())
+		</div>
 	} else {
-		<div class={ "rounded-xl p-4 lg:p-8", fieldClass(mainDirection(item)) }>
-			<div class="flex snap-x snap-mandatory gap-3 overflow-x-auto">
+		<div class="space-y-2.5">
+			<div class="flex snap-x snap-mandatory items-center gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 				for _, photo := range item.Photos {
-					<img src={ photoURL(photo) } alt={ item.Name } class={ "aspect-3/4 max-h-[55svh] shrink-0 snap-center object-contain lg:max-h-[calc(100svh-7rem)]", slideWidth(len(item.Photos)) }/>
+					<img
+						id={ photoAnchorID(photo) }
+						src={ photoURL(photo) }
+						alt={ item.Name }
+						class={ "max-h-[55svh] shrink-0 snap-center rounded-lg object-contain lg:max-h-[calc(100svh-8rem)]", slideWidth(len(item.Photos)) }
+					/>
 				}
 			</div>
+			@colorBar(item.ColorDirections())
+			if len(item.Photos) > 1 {
+				<div class="flex flex-wrap gap-2 pt-0.5">
+					for i, photo := range item.Photos {
+						{{ labelText := "Foto " + strconv.Itoa(i+1) + " zeigen" }}
+						<a
+							href={ "#" + photoAnchorID(photo) }
+							aria-label={ labelText }
+							title={ labelText }
+							class="size-14 shrink-0 overflow-hidden rounded-sm bg-muted"
+						>
+							<img src={ photoURL(photo) + "?size=thumb" } alt="" loading="lazy" class="size-full object-cover"/>
+						</a>
+					}
+				</div>
+			}
 		</div>
 	}
 }
 
 templ photoManagement(item perfume.Perfume, forceOpen bool) {
-	<details id="photos" class="group border-y py-2" open?={ forceOpen || len(item.Photos) == 0 }>
-		<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-heading text-xl font-semibold [&::-webkit-details-marker]:hidden">
+	<details id="photos" class="group border-y py-3" open?={ forceOpen || len(item.Photos) == 0 }>
+		<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase [&::-webkit-details-marker]:hidden">
 			Fotos verwalten
 			@icon.ChevronDown(icon.Props{Class: "size-5 text-muted-foreground group-open:rotate-180", Attributes: templ.Attributes{"aria-hidden": "true"}})
 		</summary>
@@ -55,7 +83,7 @@ templ photoManagement(item perfume.Perfume, forceOpen bool) {
 				<ul class="space-y-3">
 					for i, photo := range item.Photos {
 						<li class="flex items-center justify-between gap-3">
-							<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } class="size-16 rounded-lg bg-muted object-contain"/>
+							<img src={ photoURL(photo) + "?size=thumb" } alt={ "Foto " + strconv.Itoa(i+1) } class="size-16 rounded-sm bg-muted object-contain"/>
 							@deletePhoto(photo, i+1)
 						</li>
 					}

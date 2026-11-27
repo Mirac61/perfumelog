@@ -13,30 +13,42 @@ func notesOfLayer(notes []perfume.Note, layer perfume.Layer) []string {
 }
 
 templ scentTrail(item perfume.Perfume) {
-	{{ color := accentClass(item) }}
-	<div class="space-y-1">
-		@trailLayer("Kopf", notesOfLayer(item.Notes, perfume.LayerTop), color+" opacity-35")
-		@trailLayer("Herz", notesOfLayer(item.Notes, perfume.LayerHeart), color+" opacity-65")
-		@trailLayer("Basis", notesOfLayer(item.Notes, perfume.LayerBase), color+" opacity-100")
-		@trailLayer("Noten", notesOfLayer(item.Notes, perfume.LayerUnsorted), color+" opacity-35")
+	<div class="space-y-4">
+		@pyramidLayer(perfume.LayerTop, "Kopfnote", notesOfLayer(item.Notes, perfume.LayerTop))
+		@pyramidLayer(perfume.LayerHeart, "Herznote", notesOfLayer(item.Notes, perfume.LayerHeart))
+		@pyramidLayer(perfume.LayerBase, "Basisnote", notesOfLayer(item.Notes, perfume.LayerBase))
+		@unsortedLayer(notesOfLayer(item.Notes, perfume.LayerUnsorted))
 	</div>
 }
 
-templ trailLayer(layerName string, noteNames []string, barClass string) {
+templ pyramidLayer(layer perfume.Layer, layerName string, noteNames []string) {
 	if len(noteNames) > 0 {
-		<div class="flex items-stretch gap-3">
-			<div class={ "w-1.5 shrink-0 rounded-full", barClass } aria-hidden="true"></div>
-			<div class="min-w-0 space-y-1 py-1">
-				<span class="text-sm text-muted-foreground">{ layerName }</span>
-				<ul class="flex flex-wrap gap-x-4 gap-y-2" aria-label={ layerName }>
-					for _, name := range noteNames {
-						<li class="flex min-w-0 items-center gap-2">
-							@notePicture(name)
-							<span class="min-w-0 break-words">{ name }</span>
-						</li>
-					}
-				</ul>
+		<div class="min-w-0 space-y-2">
+			<div class="flex items-center gap-2">
+				@pyramidIcon(layer)
+				<span class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{ layerName }</span>
 			</div>
+			@noteItems(layerName, noteNames)
 		</div>
 	}
+}
+
+templ unsortedLayer(noteNames []string) {
+	if len(noteNames) > 0 {
+		<div class="min-w-0 space-y-2">
+			<span class="block text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Noten</span>
+			@noteItems("Noten", noteNames)
+		</div>
+	}
+}
+
+templ noteItems(labelText string, noteNames []string) {
+	<ul class="flex flex-wrap gap-x-4 gap-y-2" aria-label={ labelText }>
+		for _, name := range noteNames {
+			<li class="flex min-w-0 items-center gap-2">
+				@notePicture(name)
+				<span class="min-w-0 text-[17px] font-semibold break-words">{ name }</span>
+			</li>
+		}
+	</ul>
 }

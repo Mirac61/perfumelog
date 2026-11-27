@@ -11,11 +11,11 @@ func perfumeHref(item perfume.Perfume) string {
 }
 
 templ perfumeTile(item perfume.Perfume) {
-	<a href={ perfumeHref(item) } class="block space-y-2 rounded-xl">
-		@colorField(item, thumbPhoto, "aspect-3/4 w-full rounded-xl")
+	<a href={ perfumeHref(item) } class="block space-y-2 rounded-lg">
+		@photoField(item, thumbPhoto, "aspect-3/4 w-full rounded-lg")
 		@colorBand(item.ColorDirections())
 		<div>
-			<h2 class="line-clamp-2 font-heading leading-tight font-semibold break-words">{ item.Name }</h2>
+			<h2 class="line-clamp-2 font-heading text-lg leading-tight font-semibold break-words">{ item.Name }</h2>
 			<p class="truncate text-sm text-muted-foreground">{ item.Brand }</p>
 			if item.DupeOfName != "" {
 				<p class="truncate text-sm">Dupe von { item.DupeOfName }</p>

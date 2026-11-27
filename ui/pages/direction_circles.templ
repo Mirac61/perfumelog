@@ -1,0 +1,48 @@
+package pages
+
+import "perfumelog/internal/perfume"
+
+func circleSizeClass(size int) string {
+	switch size {
+	case 3:
+		return "size-7"
+	case 2:
+		return "size-5"
+	default:
+		return "size-3.5"
+	}
+}
+
+func circleStrengthWord(size int) string {
+	switch size {
+	case 3:
+		return "viel"
+	case 2:
+		return "mittel"
+	default:
+		return "wenig"
+	}
+}
+
+templ directionCircles(sizes []perfume.DirectionSize, estimated bool) {
+	if len(sizes) > 0 {
+		<div class="space-y-2">
+			<ul class="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Duftrichtungen">
+				for _, entry := range sizes {
+					<li class="inline-flex items-center gap-2">
+						<span class="flex size-7 shrink-0 items-center justify-center" aria-hidden="true">
+							<span class={ "rounded-full ring-1 ring-foreground/30", circleSizeClass(entry.Size), directionColor(entry.Direction) }></span>
+						</span>
+						<span>
+							{ entry.Direction.Label() }
+							<span class="sr-only">({ circleStrengthWord(entry.Size) })</span>
+						</span>
+					</li>
+				}
+			</ul>
+			if estimated {
+				<p class="text-xs text-muted-foreground">Größe aus den Noten geschätzt</p>
+			}
+		</div>
+	}
+}

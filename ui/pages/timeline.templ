@@ -1,34 +1,34 @@
 package pages
 
 import (
-	"strconv"
+	"fmt"
 
 	"perfumelog/internal/perfume"
 )
 
-var longevityTicks = []string{"0", "2", "4", "8", "ab 12"}
+const longevityAxisHours = 14
 
-// Each longevity level is as wide as its hours, each sillage level equally wide.
-func longevityWidths() []int {
-	var widths []int
-	for level := 1; level <= 5; level++ {
-		start, end, _ := perfume.LongevitySpan(level)
-		widths = append(widths, end-start)
-	}
-	return widths
+type axisMark struct {
+	hour  int
+	label string
 }
 
-var sillageWidths = []int{1, 1, 1, 1, 1}
-
-func grow(width int) string {
-	return "flex-grow:" + strconv.Itoa(width)
+var longevityMarks = []axisMark{
+	{hour: 0, label: "0"},
+	{hour: 2, label: "2"},
+	{hour: 4, label: "4"},
+	{hour: 8, label: "8"},
+	{hour: 12, label: "ab 12 h"},
 }
 
-func segmentClass(level *int, segment int) string {
-	if level != nil && *level == segment {
-		return "bg-foreground"
-	}
-	return "bg-border"
+func spanStyle(start, end, total int) string {
+	left := float64(start*100) / float64(total)
+	width := float64((end-start)*100) / float64(total)
+	return fmt.Sprintf("left:%.2f%%;width:%.2f%%", left, width)
+}
+
+func positionStyle(position, total int) string {
+	return fmt.Sprintf("left:%.2f%%", float64(position*100)/float64(total))
 }
 
 func timelineText(level *int, word func(int) string) string {
@@ -38,43 +38,107 @@ func timelineText(level *int, word func(int) string) string {
 	return word(*level)
 }
 
+func longevityBarClass(filled bool, openRight bool) string {
+	if filled {
+		return "absolute top-1/2 h-2 -translate-y-1/2 bg-foreground"
+	}
+	if openRight {
+		return "absolute top-1/2 h-2 -translate-y-1/2 border-y-2 border-l-2 border-foreground bg-background"
+	}
+	return "absolute top-1/2 h-2 -translate-y-1/2 border-2 border-foreground bg-background"
+}
+
+func endpointDotClass(filled bool) string {
+	if filled {
+		return "absolute top-1/2 size-3 -translate-y-1/2 rounded-full bg-foreground"
+	}
+	return "absolute top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-foreground bg-background"
+}
+
+func sillageDotClass(filled bool) string {
+	if filled {
+		return "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+	}
+	return "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground bg-background"
+}
+
+func markLabelAlign(hour int) string {
+	if hour == 0 {
+		return "absolute top-0"
+	}
+	return "absolute top-0 -translate-x-1/2 whitespace-nowrap"
+}
+
 templ longevityTimeline(listed, own *int) {
-	{{ widths := longevityWidths() }}
-	<div class="space-y-2">
+	<div class="space-y-2.5">
 		<h3 class="font-semibold">Haltbarkeit</h3>
-		@timelineRow("angegeben", widths, listed, longevityWord)
-		@timelineRow("bei mir", widths, own, longevityWord)
-		<div class="flex gap-0.5 text-sm text-muted-foreground" aria-hidden="true">
-			for i, tick := range longevityTicks {
-				<span class="min-w-0 basis-0 whitespace-nowrap" style={ grow(widths[i]) }>{ tick }</span>
-			}
+		@longevityRow("angegeben", listed, false)
+		@longevityRow("bei mir", own, true)
+		<div class="px-1.5" aria-hidden="true">
+			<div class="relative h-4 text-xs tracking-[0.06em] text-muted-foreground">
+				for _, mark := range longevityMarks {
+					<span class={ markLabelAlign(mark.hour) } style={ positionStyle(mark.hour, longevityAxisHours) }>{ mark.label }</span>
+				}
+			</div>
+		</div>
+	</div>
+}
+
+templ longevityRow(rowTitle string, level *int, filled bool) {
+	<div class="space-y-1">
+		<p class="flex flex-wrap items-baseline justify-between gap-x-3">
+			<span class="text-xs tracking-[0.1em] text-muted-foreground uppercase">{ rowTitle }</span>
+			<span>{ timelineText(level, longevityWord) }</span>
+		</p>
+		<div class="px-1.5" aria-hidden="true">
+			<div class="relative h-5">
+				<span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-border"></span>
+				for _, mark := range longevityMarks {
+					<span class="absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-border" style={ positionStyle(mark.hour, longevityAxisHours) }></span>
+				}
+				if level != nil {
+					if start, end, ok := perfume.LongevitySpan(*level); ok {
+						<span data-span class={ longevityBarClass(filled, *level == 5) } style={ spanStyle(start, end, longevityAxisHours) }>
+							<span class={ endpointDotClass(filled), "left-0 -translate-x-1/2" }></span>
+							if *level < 5 {
+								<span class={ endpointDotClass(filled), "right-0 translate-x-1/2" }></span>
+							}
+						</span>
+					}
+				}
+			</div>
 		</div>
 	</div>
 }
 
 templ sillageTimeline(listed, own *int) {
-	<div class="space-y-2">
+	<div class="space-y-2.5">
 		<h3 class="font-semibold">Sillage</h3>
-		@timelineRow("angegeben", sillageWidths, listed, perfume.SillageLabel)
-		@timelineRow("bei mir", sillageWidths, own, perfume.SillageLabel)
-		<div class="flex justify-between text-sm text-muted-foreground" aria-hidden="true">
+		@sillageRow("angegeben", listed, false)
+		@sillageRow("bei mir", own, true)
+		<div class="flex justify-between px-2 text-xs tracking-[0.1em] text-muted-foreground uppercase" aria-hidden="true">
 			<span>{ perfume.SillageLabel(1) }</span>
 			<span>{ perfume.SillageLabel(5) }</span>
 		</div>
 	</div>
 }
 
-// The word carries the value, the track only repeats it for the eye.
-templ timelineRow(rowTitle string, widths []int, level *int, word func(int) string) {
+templ sillageRow(rowTitle string, level *int, filled bool) {
 	<div class="space-y-1">
 		<p class="flex flex-wrap items-baseline justify-between gap-x-3">
-			<span class="text-sm text-muted-foreground">{ rowTitle }</span>
-			<span>{ timelineText(level, word) }</span>
+			<span class="text-xs tracking-[0.1em] text-muted-foreground uppercase">{ rowTitle }</span>
+			<span>{ timelineText(level, perfume.SillageLabel) }</span>
 		</p>
-		<div class="flex h-3 gap-0.5" aria-hidden="true" data-track>
-			for i, width := range widths {
-				<span class={ "rounded-sm", segmentClass(level, i+1) } style={ grow(width) }></span>
-			}
+		<div class="px-2" aria-hidden="true">
+			<div class="relative h-5">
+				<span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-border"></span>
+				for step := 0; step < 5; step++ {
+					<span class="absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-border" style={ positionStyle(step, 4) }></span>
+				}
+				if level != nil && *level >= 1 && *level <= 5 {
+					<span data-marker class={ sillageDotClass(filled) } style={ positionStyle(*level-1, 4) }></span>
+				}
+			</div>
 		</div>
 	</div>
 }

@@ -67,10 +67,10 @@ templ Collection(data CollectionData) {
 	@layouts.App("Inventur · PerfumeLog", "Deine Parfüm-Sammlung.", layouts.SectionCollection) {
 		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-8 lg:max-w-6xl lg:px-8 lg:pb-12">
 			<div class="space-y-4 lg:flex lg:items-end lg:justify-between lg:gap-8 lg:space-y-0">
-				<header class="space-y-1 lg:flex lg:items-baseline lg:gap-4">
-					<h1 class="font-heading text-[28px] leading-tight font-semibold">Inventur</h1>
+				<header class="space-y-1.5 lg:flex lg:items-baseline lg:gap-4">
+					<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em]">Inventur</h1>
 					if !data.HasNoOne {
-						<p class="text-muted-foreground">{ summaryText(data.Summary) }</p>
+						<p class="text-[17px] text-muted-foreground">{ summaryText(data.Summary) }</p>
 					}
 				</header>
 				if !data.HasNoOne {

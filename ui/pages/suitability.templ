@@ -1,0 +1,146 @@
+package pages
+
+import (
+	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/icon"
+)
+
+func hasTag(tags []perfume.Tag, kind perfume.TagKind, value string) bool {
+	for _, tag := range tags {
+		if tag.Kind == kind && tag.Value == value {
+			return true
+		}
+	}
+	return false
+}
+
+func hasAnyTag(tags []perfume.Tag, kind perfume.TagKind) bool {
+	for _, tag := range tags {
+		if tag.Kind == kind {
+			return true
+		}
+	}
+	return false
+}
+
+func seasonIcon(season perfume.Season) func(...icon.Props) templ.Component {
+	switch season {
+	case perfume.SeasonSpring:
+		return icon.Sprout
+	case perfume.SeasonSummer:
+		return icon.Sun
+	case perfume.SeasonAutumn:
+		return icon.Leaf
+	default:
+		return icon.Snowflake
+	}
+}
+
+func daytimeIcon(daytime perfume.Daytime) func(...icon.Props) templ.Component {
+	if daytime == perfume.DaytimeDay {
+		return icon.CloudSun
+	}
+	return icon.Moon
+}
+
+func occasionIcon(occasion perfume.Occasion) func(...icon.Props) templ.Component {
+	switch occasion {
+	case perfume.OccasionWork:
+		return icon.GraduationCap
+	case perfume.OccasionDaily:
+		return icon.Coffee
+	case perfume.OccasionDate:
+		return icon.Heart
+	case perfume.OccasionGoingOut:
+		return icon.PartyPopper
+	case perfume.OccasionSport:
+		return icon.Dumbbell
+	default:
+		return icon.Sparkles
+	}
+}
+
+func suitabilityIconProps() icon.Props {
+	return icon.Props{Class: "size-5 shrink-0", Attributes: templ.Attributes{"aria-hidden": "true"}}
+}
+
+func suitabilityItemClass(active bool) string {
+	if active {
+		return "flex flex-col items-center justify-center gap-1.5 rounded-md bg-muted px-2 py-2.5 text-center text-sm font-semibold text-foreground"
+	}
+	return "flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 text-center text-sm text-muted-foreground"
+}
+
+templ suitability(tags []perfume.Tag) {
+	{{ hasSeasons := hasAnyTag(tags, perfume.TagKindSeason) }}
+	{{ hasDaytimes := hasAnyTag(tags, perfume.TagKindDaytime) }}
+	{{ hasOccasions := hasAnyTag(tags, perfume.TagKindOccasion) }}
+	if hasSeasons || hasDaytimes || hasOccasions {
+		<section class="space-y-4 border-t pt-5">
+			@sectionTitle("Passt zu")
+			if hasSeasons {
+				<div class="space-y-2">
+					<h3 class="text-xs tracking-[0.1em] text-muted-foreground uppercase">Jahreszeit</h3>
+					<ul class="grid grid-cols-4 gap-2" aria-label="Jahreszeit">
+						for _, season := range perfume.Seasons() {
+							{{ active := hasTag(tags, perfume.TagKindSeason, string(season)) }}
+							<li
+								if active {
+									data-active
+								}
+								class={ suitabilityItemClass(active) }
+							>
+								@seasonIcon(season)(suitabilityIconProps())
+								<span>
+									{ season.Label() }
+									if !active {
+										<span class="sr-only">(passt nicht)</span>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+				</div>
+			}
+			if hasDaytimes {
+				<div class="space-y-2">
+					<h3 class="text-xs tracking-[0.1em] text-muted-foreground uppercase">Tageszeit</h3>
+					<ul class="grid grid-cols-2 gap-2" aria-label="Tageszeit">
+						for _, daytime := range perfume.Daytimes() {
+							{{ active := hasTag(tags, perfume.TagKindDaytime, string(daytime)) }}
+							<li
+								if active {
+									data-active
+								}
+								class={ suitabilityItemClass(active) }
+							>
+								@daytimeIcon(daytime)(suitabilityIconProps())
+								<span>
+									{ daytime.Label() }
+									if !active {
+										<span class="sr-only">(passt nicht)</span>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+				</div>
+			}
+			if hasOccasions {
+				<div class="space-y-2">
+					<h3 class="text-xs tracking-[0.1em] text-muted-foreground uppercase">Anlass</h3>
+					<ul class="flex flex-wrap gap-2" aria-label="Anlass">
+						for _, occasion := range perfume.Occasions() {
+							if hasTag(tags, perfume.TagKindOccasion, string(occasion)) {
+								<li data-active class="flex flex-col items-center justify-center gap-1.5 rounded-md bg-muted px-3.5 py-2.5 text-center text-sm font-semibold text-foreground">
+									@occasionIcon(occasion)(suitabilityIconProps())
+									<span>{ occasion.Label() }</span>
+								</li>
+							}
+						}
+					</ul>
+				</div>
+			}
+		</section>
+	}
+}

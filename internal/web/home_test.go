@@ -24,11 +24,11 @@ func TestWhatDoIWear(t *testing.T) {
 			want: []string{"Erstes Parfüm anlegen"}, unwanted: []string{`name="occasion"`},
 		},
 		{
-			name:     "before choosing there are no suggestions",
+			name:     "starts with the all-rounder",
 			perfumes: []url.Values{{"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}}},
 			path:     "/",
-			want:     []string{`name="occasion" value="date"`, `value="` + season + `" selected`, "Tipp auf einen Anlass"},
-			unwanted: []string{"Dateduft"},
+			want:     []string{"Dateduft", "Allrounder", `value="" aria-pressed="true"`, `value="` + season + `" selected`, "Vorschläge aktualisieren"},
+			unwanted: []string{"Tipp auf einen Anlass"},
 		},
 		{
 			name: "suggestion with scent trail and reasons",
@@ -45,16 +45,31 @@ func TestWhatDoIWear(t *testing.T) {
 			want:     []string{"Keins deiner Parfüms passt"}, unwanted: []string{"Dateduft"},
 		},
 		{
+			name:     "only empty bottles in all-rounder",
+			perfumes: []url.Values{{"name": {"Leerduft"}, "brand": {"M"}, "fill_level": {"empty"}}},
+			path:     "/",
+			want:     []string{"Alle deine Flaschen sind leer."},
+			unwanted: []string{"Leerduft", "Passt:"},
+		},
+		{
+			name:     "all-rounder suggestion without reasons hides Passt line",
+			perfumes: []url.Values{{"name": {"Purduft"}, "brand": {"M"}}},
+			path:     "/?season=summer",
+			want:     []string{"Purduft"},
+			unwanted: []string{"Passt:"},
+		},
+		{
 			name:     "wanted direction is missing",
 			perfumes: []url.Values{{"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}}},
 			path:     "/?occasion=date&direction=woody&season=summer",
 			want:     []string{"Kein Parfüm in deiner Sammlung ist „holzig“", "Dateduft"},
 		},
 		{
-			name:     "unknown values are ignored",
+			name:     "unknown values fall back to the all-rounder",
 			perfumes: []url.Values{{"name": {"Dateduft"}, "brand": {"M"}, "occasions": {"date"}}},
 			path:     "/?occasion=nap&season=monsoon",
-			want:     []string{"Tipp auf einen Anlass", `value="` + season + `" selected`},
+			want:     []string{"Dateduft", "Allrounder", `value="" aria-pressed="true"`, `value="` + season + `" selected`},
+			unwanted: []string{"Tipp auf einen Anlass"},
 		},
 	}
 

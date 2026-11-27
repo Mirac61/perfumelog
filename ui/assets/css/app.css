@@ -55,15 +55,15 @@
   font-weight: 600;
   font-display: swap;
   src: url("../fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Bricolage Grotesque", "Atkinson Hyperlegible Next", ui-sans-serif, sans-serif;
 
-  /* Duftrichtungen (docs/design.md). Nur für Punkte, Streifen und den
-     Duftverlauf, nie als Textfarbe. In beiden Modi gleich. */
+  /* Duftrichtungen (docs/design.md). Nur für Punkte, Bänder und das Farbregal,
+     nie als Textfarbe. In beiden Modi gleich. */
   --color-direction-citrus-fresh: #D9A400;
   --color-direction-aquatic: #2E86AB;
   --color-direction-green-aromatic: #4F7942;
@@ -94,61 +94,62 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+
+  /* Drei abgestufte Radien für Richtung B („Magazin“): 4 px, 6 px, 8 px. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius-md);
 }
 
-/* Design-Tokens aus docs/design.md. Hell folgt dem Gerät (prefers-color-scheme),
-   ohne Umschalter. Farbe kommt nur von Fotos und Duftrichtungen, deshalb keine
-   Akzentfarbe: Der Hauptknopf ist in Textfarbe gefüllt, Text darauf in Flächenfarbe. */
+/* Richtung B („Magazin“) aus docs/design.md: warme Neutraltöne, offenes Layout.
+   Hell/dunkel folgt dem Gerät (prefers-color-scheme), ohne Umschalter. */
 
 :root {
-  --background: #F6F7F9;
-  --foreground: #1C1F2A;
-  --card: #FFFFFF;
-  --card-foreground: #1C1F2A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1C1F2A;
-  --primary: #1C1F2A;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E9ECF1;
-  --secondary-foreground: #1C1F2A;
-  --muted: #E9ECF1;
-  --muted-foreground: #555B6E;
-  --accent: #E9ECF1;
-  --accent-foreground: #1C1F2A;
+  --background: #F4F1EC;
+  --foreground: #221F1A;
+  --card: #FBF9F5;
+  --card-foreground: #221F1A;
+  --popover: #FBF9F5;
+  --popover-foreground: #221F1A;
+  --primary: #221F1A;
+  --primary-foreground: #FBF9F5;
+  --secondary: #E9E4DA;
+  --secondary-foreground: #221F1A;
+  --muted: #E9E4DA;
+  --muted-foreground: #5E574C;
+  --accent: #E9E4DA;
+  --accent-foreground: #221F1A;
   --destructive: #A8233B;
-  --border: #D5D9E2;
-  --input: #858B9E;
-  --ring: #858B9E;
-  --radius: 0.625rem;
+  --border: #DCD6CB;
+  --input: #847C70;
+  --ring: #847C70;
+  --radius: 0.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #16171E;
-    --foreground: #ECEDF3;
-    --card: #20222C;
-    --card-foreground: #ECEDF3;
-    --popover: #20222C;
-    --popover-foreground: #ECEDF3;
-    --primary: #ECEDF3;
-    --primary-foreground: #20222C;
-    --secondary: #292B36;
-    --secondary-foreground: #ECEDF3;
-    --muted: #292B36;
-    --muted-foreground: #A9AEBF;
-    --accent: #292B36;
-    --accent-foreground: #ECEDF3;
+    --background: #1B1916;
+    --foreground: #EFEBE4;
+    --card: #24211D;
+    --card-foreground: #EFEBE4;
+    --popover: #24211D;
+    --popover-foreground: #EFEBE4;
+    --primary: #EFEBE4;
+    --primary-foreground: #24211D;
+    --secondary: #2C2824;
+    --secondary-foreground: #EFEBE4;
+    --muted: #2C2824;
+    --muted-foreground: #AFA89C;
+    --accent: #2C2824;
+    --accent-foreground: #EFEBE4;
     --destructive: #F08A9B;
-    --border: #363948;
-    --input: #6E7488;
-    --ring: #6E7488;
+    --border: #36322C;
+    --input: #7A7367;
+    --ring: #7A7367;
   }
 }
 
@@ -158,11 +159,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    letter-spacing: 0.005em;
   }
 }
 
-/* Tippziele, Eingabeschrift und Fokusring zentral, damit die Bibliothekskomponenten
-   unverändert bleiben. Bewusst außerhalb von @layer, um deren Klassen zu schlagen. */
+/* Tippziele, Formen, Eingabeschrift und Fokusring zentral, damit die
+   Bibliothekskomponenten unverändert bleiben. */
 
 [data-slot="button"],
 [data-slot="alert-dialog-trigger"],
@@ -170,6 +172,17 @@
 [data-slot="input"],
 [data-slot="native-select"] {
   min-height: 2.75rem;
+  border-radius: var(--radius-md);
+}
+
+[data-slot="textarea"],
+[data-slot="badge"] {
+  border-radius: var(--radius-md);
+}
+
+[data-slot="alert-dialog-content"],
+[data-slot="dialog-content"] {
+  border-radius: var(--radius-lg);
 }
 
 [data-slot="input"][type="file"] {
@@ -191,6 +204,22 @@ input[type="range"] {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+@supports (corner-shape: squircle) {
+  .rounded-sm,
+  .rounded-md,
+  .rounded-lg,
+  [data-slot="button"],
+  [data-slot="alert-dialog-trigger"],
+  [data-slot="alert-dialog-cancel"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="native-select"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="dialog-content"] {
+    corner-shape: squircle;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -114,3 +114,73 @@ func TestPerfumeDetailNamesTheMainDirectionFirst(t *testing.T) {
 		t.Errorf("got the main direction at %d and the other at %d, want the main one first", main, other)
 	}
 }
+
+func TestPerfumeDetailGalleryColorBarAndThumbnails(t *testing.T) {
+	t.Run("one photo has color bar after gallery image and no thumbnail links", func(t *testing.T) {
+		item := withDirections(perfume.Perfume{
+			ID:     7,
+			Name:   "Terre",
+			Photos: []perfume.Photo{{ID: 3}},
+		}, perfume.DirectionWoody, perfume.DirectionSpicy)
+
+		html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: item}))
+		gallery, _, _ := strings.Cut(html, "<header")
+
+		lastImg := strings.LastIndex(gallery, "<img")
+		barPos := strings.Index(gallery, "bg-direction-woody")
+		if lastImg < 0 || barPos <= lastImg {
+			t.Errorf("got last gallery img at %d and color bar at %d, want bar after gallery img", lastImg, barPos)
+		}
+		if strings.Contains(gallery, `href="#photo-`) {
+			t.Errorf("got thumbnail links for single photo in %q, want none", gallery)
+		}
+	})
+
+	t.Run("two photos render anchor thumbnails and color bar after gallery slides", func(t *testing.T) {
+		item := withDirections(perfume.Perfume{
+			ID:     7,
+			Name:   "Terre",
+			Photos: []perfume.Photo{{ID: 3}, {ID: 4}},
+		}, perfume.DirectionWoody, perfume.DirectionSpicy)
+
+		html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: item}))
+		gallery, _, _ := strings.Cut(html, "<header")
+
+		slideTwo := strings.Index(gallery, `id="photo-4"`)
+		barPos := strings.LastIndex(gallery, "bg-direction-woody")
+		if slideTwo < 0 || barPos <= slideTwo {
+			t.Errorf("got second slide at %d and color bar at %d, want bar after gallery slides", slideTwo, barPos)
+		}
+		for _, want := range []string{`href="#photo-3"`, `aria-label="Foto 1 zeigen"`, `href="#photo-4"`, `aria-label="Foto 2 zeigen"`} {
+			if !strings.Contains(gallery, want) {
+				t.Errorf("got %q, want %q in gallery", gallery, want)
+			}
+		}
+	})
+}
+
+func TestPerfumeDetailPencilAndInfoIconButtons(t *testing.T) {
+	html := render(t, PerfumeDetail(PerfumeDetailData{Perfume: perfume.Perfume{
+		ID:    7,
+		Name:  "Terre",
+		Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}},
+	}}))
+
+	if strings.Contains(html, "Werte verstellen") {
+		t.Errorf("got text link Werte verstellen in %q, want pencil icon button", html)
+	}
+
+	_, scalesPart, foundScales := strings.Cut(html, `id="scales"`)
+	if !foundScales {
+		t.Fatalf("got no id=\"scales\" in %q", html)
+	}
+	summaryPart, _, _ := strings.Cut(scalesPart, "</summary>")
+	if !strings.Contains(summaryPart, `aria-label="Sillage und Haltbarkeit ändern"`) || !strings.Contains(summaryPart, "<svg") {
+		t.Errorf("got summary %q, want aria-label and svg icon", summaryPart)
+	}
+
+	creditsPattern := regexp.MustCompile(`<a[^>]*href="/credits"[^>]*aria-label="Bildnachweis"[^>]*>(?s:.*?)<svg(?s:.*?)</a>`)
+	if !creditsPattern.MatchString(html) {
+		t.Errorf("got %q, want /credits link with aria-label Bildnachweis and svg icon", html)
+	}
+}

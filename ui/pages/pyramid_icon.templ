@@ -1,0 +1,18 @@
+package pages
+
+import "perfumelog/internal/perfume"
+
+func pyramidBandFill(active bool) string {
+	if active {
+		return "fill-foreground"
+	}
+	return "fill-border"
+}
+
+templ pyramidIcon(layer perfume.Layer) {
+	<svg viewBox="0 0 24 24" class="size-6 shrink-0" aria-hidden="true" data-pyramid={ string(layer) }>
+		<polygon points="12,3 15.3,8.5 8.7,8.5" class={ pyramidBandFill(layer == perfume.LayerTop) }></polygon>
+		<polygon points="7.5,10.5 16.5,10.5 19.2,15 4.8,15" class={ pyramidBandFill(layer == perfume.LayerHeart) }></polygon>
+		<polygon points="3.6,17 20.4,17 22.8,21 1.2,21" class={ pyramidBandFill(layer == perfume.LayerBase) }></polygon>
+	</svg>
+}

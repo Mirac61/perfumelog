@@ -22,17 +22,17 @@ func TestCollectionShowsPerfumeTiles(t *testing.T) {
 		{
 			name:     "initials on the calm field without photo and direction",
 			perfume:  perfume.Perfume{ID: 7, Name: "Testduft"},
-			want:     []string{"bg-muted", "bg-card", ">T<"},
+			want:     []string{"bg-muted", ">T<"},
 			unwanted: []string{"<img", "bg-direction-"},
 		},
 		{
-			name: "scent directions with color and name",
+			name: "scent directions in the bar without coloring the field",
 			perfume: perfume.Perfume{Tags: []perfume.Tag{
 				{Kind: perfume.TagKindDirection, Value: string(perfume.DirectionWoody)},
 				{Kind: perfume.TagKindSeason, Value: string(perfume.SeasonWinter)},
 			}},
-			want:     []string{"relative overflow-hidden bg-direction-woody", `flex-1 bg-direction-woody`, "holzig"},
-			unwanted: []string{"Winter"},
+			want:     []string{"relative overflow-hidden bg-muted", `flex-1 bg-direction-woody`, "holzig"},
+			unwanted: []string{"relative overflow-hidden bg-direction-woody", "Winter"},
 		},
 		{
 			name:    "dupe",

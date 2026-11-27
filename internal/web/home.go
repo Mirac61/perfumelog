@@ -19,7 +19,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 
 	request := parseRequest(r, time.Now())
 	data := pages.HomeData{Request: request, HasNoOne: len(perfumes) == 0}
-	if request.Occasion != "" {
+	if !data.HasNoOne {
 		data.Result = recommend.Recommend(perfumes, request)
 	}
 	renderPage(w, r, pages.Home(data), http.StatusOK)

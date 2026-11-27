@@ -13,7 +13,7 @@ func withDirections(item perfume.Perfume, directions ...perfume.Direction) perfu
 	return item
 }
 
-func TestColorField(t *testing.T) {
+func TestPhotoField(t *testing.T) {
 	photos := []perfume.Photo{{ID: 3}, {ID: 4}}
 
 	cases := []struct {
@@ -26,40 +26,34 @@ func TestColorField(t *testing.T) {
 		{
 			name:     "calm without direction",
 			item:     perfume.Perfume{Name: "Le Male"},
-			want:     []string{"bg-muted"},
-			unwanted: []string{"bg-direction-"},
+			want:     []string{"bg-muted", ">LM<"},
+			unwanted: []string{"bg-direction-", "<img"},
 		},
 		{
-			name:     "initials without photo",
-			item:     withDirections(perfume.Perfume{Name: "Le Male"}, perfume.DirectionWoody),
-			want:     []string{"bg-direction-woody", ">LM<", "bg-card"},
-			unwanted: []string{"<img"},
+			name:     "initials without photo stay calm with woody direction",
+			item:     withDirections(perfume.Perfume{Name: "Le Male", MainDirection: perfume.DirectionWoody}, perfume.DirectionCitrusFresh, perfume.DirectionWoody),
+			want:     []string{"bg-muted", ">LM<"},
+			unwanted: []string{"bg-direction-", "<img"},
 		},
 		{
-			name:     "main direction colors the field",
-			item:     withDirections(perfume.Perfume{MainDirection: perfume.DirectionWoody}, perfume.DirectionCitrusFresh, perfume.DirectionWoody),
-			want:     []string{"bg-direction-woody"},
-			unwanted: []string{"bg-direction-citrus-fresh"},
-		},
-		{
-			name:     "first photo as thumbnail",
-			item:     perfume.Perfume{Photos: photos},
+			name:     "first photo as thumbnail without direction color",
+			item:     withDirections(perfume.Perfume{Photos: photos}, perfume.DirectionWoody),
 			size:     thumbPhoto,
-			want:     []string{`src="/photos/3?size=thumb"`},
-			unwanted: []string{"/photos/4"},
+			want:     []string{"bg-muted", `src="/photos/3?size=thumb"`},
+			unwanted: []string{"bg-direction-", "/photos/4", "inset-"},
 		},
 		{
-			name:     "first photo in full",
-			item:     perfume.Perfume{Photos: photos},
+			name:     "first photo in full without direction color",
+			item:     withDirections(perfume.Perfume{Photos: photos}, perfume.DirectionWoody),
 			size:     fullPhoto,
-			want:     []string{`src="/photos/3"`},
-			unwanted: []string{"size=thumb"},
+			want:     []string{"bg-muted", `src="/photos/3"`},
+			unwanted: []string{"bg-direction-", "size=thumb", "inset-"},
 		},
 	}
 
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, colorField(testCase.item, testCase.size, ""))
+			html := render(t, photoField(testCase.item, testCase.size, ""))
 
 			for _, part := range testCase.want {
 				if !strings.Contains(html, part) {
@@ -98,6 +92,27 @@ func TestInitials(t *testing.T) {
 	}
 }
 
+func TestColorBar(t *testing.T) {
+	t.Run("nothing without direction", func(t *testing.T) {
+		if html := render(t, colorBar(nil)); html != "" {
+			t.Errorf("got %q, want nothing", html)
+		}
+	})
+
+	t.Run("sections without names", func(t *testing.T) {
+		html := render(t, colorBar([]perfume.Direction{perfume.DirectionWoody, perfume.DirectionAmber}))
+
+		for _, part := range []string{"bg-direction-woody", "bg-direction-amber"} {
+			if !strings.Contains(html, part) {
+				t.Errorf("got %q, want %q in it", html, part)
+			}
+		}
+		if strings.Contains(html, "holzig") {
+			t.Errorf("got %q, want no direction label in colorBar", html)
+		}
+	})
+}
+
 func TestColorBand(t *testing.T) {
 	t.Run("nothing without direction", func(t *testing.T) {
 		if html := render(t, colorBand(nil)); html != "" {
@@ -105,7 +120,7 @@ func TestColorBand(t *testing.T) {
 		}
 	})
 
-	t.Run("one section and name per direction", func(t *testing.T) {
+	t.Run("bar and names", func(t *testing.T) {
 		html := render(t, colorBand([]perfume.Direction{perfume.DirectionWoody, perfume.DirectionAmber}))
 
 		for _, part := range []string{"bg-direction-woody", "bg-direction-amber", "holzig", "Amber, orientalisch"} {

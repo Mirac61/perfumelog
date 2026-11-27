@@ -1,0 +1,46 @@
+package pages
+
+import (
+	"strings"
+	"unicode"
+
+	"perfumelog/internal/perfume"
+)
+
+type photoSize string
+
+const (
+	fullPhoto  photoSize = ""
+	thumbPhoto photoSize = "?size=thumb"
+)
+
+// initials prefers capitalised words, so "Bleu de Chanel" becomes "BC".
+func initials(name string) string {
+	words := strings.Fields(name)
+	var capitalised []string
+	for _, word := range words {
+		if !unicode.IsLower([]rune(word)[0]) {
+			capitalised = append(capitalised, word)
+		}
+	}
+	if len(capitalised) > 0 {
+		words = capitalised
+	}
+
+	var letters []rune
+	for _, word := range words[:min(len(words), 2)] {
+		letters = append(letters, unicode.ToUpper([]rune(word)[0]))
+	}
+	return string(letters)
+}
+
+// The class has to give the field its size: the picture lies on calm ground and never stretches it.
+templ photoField(item perfume.Perfume, size photoSize, class string) {
+	<div class={ "relative overflow-hidden bg-muted", class }>
+		if len(item.Photos) > 0 {
+			<img src={ photoURL(item.Photos[0]) + string(size) } alt="" loading="lazy" class="size-full object-contain"/>
+		} else {
+			<span class="flex size-full items-center justify-center font-heading text-xl font-semibold text-foreground" aria-hidden="true">{ initials(item.Name) }</span>
+		}
+	</div>
+}

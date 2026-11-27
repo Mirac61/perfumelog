@@ -5,8 +5,8 @@ import (
 
 	"perfumelog/internal/perfume"
 	"perfumelog/ui/components/alertdialog"
-	"perfumelog/ui/components/badge"
 	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
 	"perfumelog/ui/layouts"
 )
 
@@ -32,11 +32,11 @@ templ PerfumeDetail(data PerfumeDetailData) {
 				<div class="min-w-0 lg:sticky lg:top-6">
 					@photoGallery(item)
 				</div>
-				<div class="min-w-0 space-y-8">
+				<div class="min-w-0 space-y-7">
 					<header class="space-y-3">
-						<div class="space-y-1">
-							<h1 class="font-heading text-[28px] leading-tight font-semibold">{ item.Name }</h1>
-							<p class="text-muted-foreground">
+						<div class="space-y-1.5">
+							<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em] break-words">{ item.Name }</h1>
+							<p class="text-[17px] text-muted-foreground">
 								{ item.Brand }
 								if item.Concentration != "" {
 									· { item.Concentration.Label() }
@@ -46,43 +46,48 @@ templ PerfumeDetail(data PerfumeDetailData) {
 								}
 							</p>
 						</div>
-						@directionBadges(item.ColorDirections())
 						@dupeNotes(item, data.Dupes)
 					</header>
-					if len(item.Notes) > 0 {
-						<section class="space-y-3">
-							@sectionTitle("Duftverlauf")
-							@scentTrail(item)
-							<a href="/credits" class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">Bildnachweis</a>
+					if sizes := item.DirectionSizes(); len(sizes) > 0 {
+						<section class="space-y-3 border-t pt-5">
+							@sectionTitle("Duftrichtung")
+							@directionCircles(sizes, item.HasDirectionNote())
 						</section>
 					}
-					<section class="space-y-3">
-						@sectionTitle("Sillage und Haltbarkeit")
+					if len(item.Notes) > 0 {
+						<section class="space-y-3 border-t pt-5">
+							<div class="flex items-center justify-between gap-2">
+								@sectionTitle("Duftverlauf")
+								<a
+									href="/credits"
+									aria-label="Bildnachweis"
+									title="Bildnachweis"
+									class="-my-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+								>
+									@icon.Info(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+								</a>
+							</div>
+							@scentTrail(item)
+						</section>
+					}
+					<section class="relative space-y-4 border-t pt-5">
+						<div class="pr-12">
+							@sectionTitle("Sillage und Haltbarkeit")
+						</div>
 						@sillageTimeline(item.ListedSillage, item.OwnSillage)
 						@longevityTimeline(item.ListedLongevity, item.OwnLongevity)
 						@scaleEditor(item)
 					</section>
-					if labels := suitabilityLabels(item.Tags); len(labels) > 0 {
-						<section class="space-y-3">
-							@sectionTitle("Passt zu")
-							<div class="flex flex-wrap gap-2">
-								for _, text := range labels {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "h-6 text-sm"}) {
-										{ text }
-									}
-								}
-							</div>
-						</section>
-					}
+					@suitability(item.Tags)
 					if item.Liking != nil {
-						<section class="space-y-3">
+						<section class="space-y-3 border-t pt-5">
 							@sectionTitle("Gefallen")
 							@likingDots(*item.Liking)
 						</section>
 					}
 					@stock(item)
 					if item.PersonalNote != "" {
-						<section class="space-y-3">
+						<section class="space-y-3 border-t pt-5">
 							@sectionTitle("Notiz")
 							<p class="whitespace-pre-wrap">{ item.PersonalNote }</p>
 						</section>
@@ -92,7 +97,7 @@ templ PerfumeDetail(data PerfumeDetailData) {
 						<a href={ item.ReferenceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Link öffnen</a>
 					}
 					@photoManagement(item, data.PhotoError != "")
-					<div class="flex flex-wrap gap-2">
+					<div class="flex flex-wrap gap-2 pt-2">
 						@button.Button(button.Props{Href: "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/edit", Variant: button.VariantOutline, Class: "border-input"}) {
 							Parfüm ändern
 						}
@@ -106,9 +111,15 @@ templ PerfumeDetail(data PerfumeDetailData) {
 
 // The scales can be changed right here, without the whole form.
 templ scaleEditor(item perfume.Perfume) {
-	<details id="scales">
-		<summary class="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">Werte verstellen</summary>
-		<form method="post" action={ perfumeHref(item) + "/scales" } class="space-y-5 pt-3">
+	<details id="scales" class="group">
+		<summary
+			aria-label="Sillage und Haltbarkeit ändern"
+			title="Sillage und Haltbarkeit ändern"
+			class="absolute top-3 right-0 -mr-2 flex size-11 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:text-foreground group-open:bg-primary group-open:text-primary-foreground [&::-webkit-details-marker]:hidden"
+		>
+			@icon.Pencil(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+		</summary>
+		<form method="post" action={ perfumeHref(item) + "/scales" } class="space-y-5 border-t pt-4">
 			@scaleSliders(levelValue(item.ListedSillage), levelValue(item.OwnSillage), levelValue(item.ListedLongevity), levelValue(item.OwnLongevity))
 			@button.Button(button.Props{Type: button.TypeSubmit}) {
 				Werte speichern
@@ -136,22 +147,7 @@ templ photoProblem(message string) {
 }
 
 templ sectionTitle(title string) {
-	<h2 class="font-heading text-xl font-semibold">{ title }</h2>
-}
-
-templ directionBadges(directions []perfume.Direction) {
-	if len(directions) > 0 {
-		<ul class="flex flex-wrap gap-2" aria-label="Duftrichtungen">
-			for _, direction := range directions {
-				<li>
-					@badge.Badge(badge.Props{Variant: badge.VariantOutline, Class: "h-6 text-sm"}) {
-						@directionDot(direction)
-						{ direction.Label() }
-					}
-				</li>
-			}
-		</ul>
-	}
+	<h2 class="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">{ title }</h2>
 }
 
 templ likingDots(liking int) {
@@ -179,28 +175,4 @@ func likingClass(i int, liking int) string {
 		return "bg-foreground"
 	}
 	return "bg-border"
-}
-
-func tagsOf(tags []perfume.Tag, kind perfume.TagKind) []perfume.Tag {
-	var result []perfume.Tag
-	for _, tag := range tags {
-		if tag.Kind == kind {
-			result = append(result, tag)
-		}
-	}
-	return result
-}
-
-func suitabilityLabels(tags []perfume.Tag) []string {
-	var labels []string
-	for _, tag := range tagsOf(tags, perfume.TagKindSeason) {
-		labels = append(labels, perfume.Season(tag.Value).Label())
-	}
-	for _, tag := range tagsOf(tags, perfume.TagKindDaytime) {
-		labels = append(labels, perfume.Daytime(tag.Value).Label())
-	}
-	for _, tag := range tagsOf(tags, perfume.TagKindOccasion) {
-		labels = append(labels, perfume.Occasion(tag.Value).Label())
-	}
-	return labels
 }

@@ -14,14 +14,20 @@ func directionNames(directions []perfume.Direction) string {
 	return strings.Join(names, " · ")
 }
 
+templ colorBar(directions []perfume.Direction) {
+	if len(directions) > 0 {
+		<div class="flex h-1.5 overflow-hidden rounded-sm" aria-hidden="true">
+			for _, direction := range directions {
+				<span class={ "flex-1", directionColor(direction) }></span>
+			}
+		</div>
+	}
+}
+
 templ colorBand(directions []perfume.Direction) {
 	if len(directions) > 0 {
 		<div class="space-y-1">
-			<div class="flex h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-				for _, direction := range directions {
-					<span class={ "flex-1", directionColor(direction) }></span>
-				}
-			</div>
+			@colorBar(directions)
 			<p class="text-sm text-muted-foreground">{ directionNames(directions) }</p>
 		</div>
 	}
