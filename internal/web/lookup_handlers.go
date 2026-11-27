@@ -10,6 +10,7 @@ import (
 	"perfumelog/internal/source"
 	"perfumelog/ui/pages"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -84,21 +85,44 @@ func (s *Server) perfumeLookup(w http.ResponseWriter, r *http.Request) {
 
 	query := strings.TrimSpace(r.PostFormValue("q"))
 	wantScento := r.PostFormValue("source") == string(perfume.SourceScento)
-	result := pages.LookupData{Query: query, HasFragella: s.lookup.fragella != nil}
+	data := pages.SearchData{Lookup: pages.LookupData{Query: query}}
 
 	length := utf8.RuneCountInString(query)
 	if length < minQueryLength || length > maxQueryLength {
-		result.Notice = "Gib mindestens 3 Zeichen ein, höchstens 100."
-		s.renderLookup(w, r, result)
+		data.Lookup.Notice = "Gib mindestens 3 Zeichen ein, höchstens 100."
+		s.renderLookup(w, r, data)
 		return
 	}
 
-	found, notice, err := s.lookup.find(r.Context(), userID, query, wantScento)
-	result.Notice = notice
+	found, fallback, err := s.lookup.find(r.Context(), userID, query, wantScento)
 	if err != nil {
 		slog.Warn("lookup failed", "error", err)
-		result.Notice = strings.TrimSpace(notice + " " + found.origin.Label() + " ist gerade nicht erreichbar. Versuch es später noch einmal oder trag das Parfüm selbst ein.")
-		s.renderLookup(w, r, result)
+		outage := found.origin.Label() + " ist gerade nicht erreichbar. Versuch es später noch einmal oder trag das Parfüm selbst ein."
+		data.Lookup.Notice = strings.TrimSpace(fallbackNotice(fallback) + " " + outage)
+		s.renderLookup(w, r, data)
+		return
+	}
+
+	data.SearchID = found.id
+	data.Fallback = fallback
+	http.Redirect(w, r, data.Href(), http.StatusSeeOther)
+}
+
+func (s *Server) lookupResults(w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	parameters := r.URL.Query()
+	data := pages.SearchData{Lookup: pages.LookupData{Query: parameters.Get("q")}}
+	if !parameters.Has("search") {
+		s.renderLookup(w, r, data)
+		return
+	}
+
+	// A broken number becomes 0, which no search has.
+	searchID, _ := strconv.Atoi(parameters.Get("search"))
+	found, ok := s.lookup.kept(userID, searchID, data.Lookup.Query)
+	if !ok {
+		data.Lookup.Notice = noticeExpired
+		s.renderLookup(w, r, data)
 		return
 	}
 
@@ -107,20 +131,14 @@ func (s *Server) perfumeLookup(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
-	result.Searched = found.origin
-	for position, candidate := range found.hits {
-		result.Hits = append(result.Hits, pages.LookupHit{
-			ResultID:  found.resultID(position),
-			Candidate: candidate,
-			Owned:     isOwned(owned, candidate.Brand, candidate.Name),
-		})
-	}
-	s.renderLookup(w, r, result)
+
+	s.renderLookup(w, r, searchData(found, parameters, owned))
 }
 
-func (s *Server) renderLookup(w http.ResponseWriter, r *http.Request, result pages.LookupData) {
-	result.Remaining = s.remainingSearches(r.Context())
-	s.renderForm(w, r, pages.PerfumeFormData{Lookup: result})
+func (s *Server) renderLookup(w http.ResponseWriter, r *http.Request, data pages.SearchData) {
+	data.Lookup.HasFragella = s.lookup.fragella != nil
+	data.Lookup.Remaining = s.remainingSearches(r.Context())
+	renderPage(w, r, pages.Search(data), http.StatusOK)
 }
 
 // remainingSearches is nil without a key or when Fragella does not answer in time.

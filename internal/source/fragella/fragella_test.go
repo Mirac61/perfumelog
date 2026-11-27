@@ -8,6 +8,7 @@ import (
 	"perfumelog/internal/source"
 	"perfumelog/internal/source/fragella"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 )
@@ -34,10 +35,11 @@ func TestSearchAndDetailsCostOneRequest(t *testing.T) {
 	var requests atomic.Int32
 	client := fakeFragella(t, &requests)
 
-	candidates, err := client.Search(t.Context(), "testwald")
+	results, err := client.Search(t.Context(), "testwald")
 	if err != nil {
 		t.Fatalf("search: %v", err)
 	}
+	candidates := results.Hits
 	if len(candidates) != 2 || candidates[0].ReleaseYear != 2019 || candidates[0].Concentration != perfume.ConcentrationEDT {
 		t.Fatalf("got %+v", candidates)
 	}
@@ -71,6 +73,39 @@ func TestSearchAndDetailsCostOneRequest(t *testing.T) {
 	}
 	if !slices.Equal(draft.Notes, wantNotes) {
 		t.Errorf("got notes %v, want %v", draft.Notes, wantNotes)
+	}
+}
+
+func TestSearchSaysWhenThereMayBeMore(t *testing.T) {
+	cases := []struct {
+		name     string
+		hits     int
+		wantRest source.Rest
+	}{
+		{name: "fewer hits than asked for", hits: 9, wantRest: source.RestNone},
+		{name: "as many hits as asked for", hits: 10, wantRest: source.RestPossible},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			answer := "[" + strings.Repeat(`{"Name":"Testwald","Brand":"Haus Beispiel"},`, testCase.hits-1) + `{"Name":"Testwald","Brand":"Haus Beispiel"}]`
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(answer))
+			}))
+			defer server.Close()
+			client := fragella.New("test-key", fragella.Options{BaseURL: server.URL})
+
+			results, err := client.Search(t.Context(), "testwald")
+			if err != nil {
+				t.Fatalf("search: %v", err)
+			}
+			if got := len(results.Hits); got != testCase.hits {
+				t.Errorf("got %d hits, want %d", got, testCase.hits)
+			}
+			if results.Rest != testCase.wantRest {
+				t.Errorf("got rest %d, want %d", results.Rest, testCase.wantRest)
+			}
+		})
 	}
 }
 

@@ -23,6 +23,9 @@ const (
 	usageLifetime = 10 * time.Minute
 
 	MaxImageBytes = 5 << 20
+
+	// One search costs one of 20 requests a month, so there is no second part.
+	searchLimit = 10
 )
 
 // Options replaces the fixed addresses in tests.
@@ -74,16 +77,19 @@ func New(apiKey string, options Options) *Client {
 	return client
 }
 
-func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, error) {
-	address := c.baseURL + "/fragrances?" + url.Values{"search": {query}, "limit": {"10"}}.Encode()
+func (c *Client) Search(ctx context.Context, query string) (source.Results, error) {
+	address := c.baseURL + "/fragrances?" + url.Values{"search": {query}, "limit": {strconv.Itoa(searchLimit)}}.Encode()
 	var hits []fragrance
 	err := c.get(ctx, address, &hits)
 	c.clearUsage()
 	if err != nil {
-		return nil, fmt.Errorf("search fragella: %w", err)
+		return source.Results{}, fmt.Errorf("search fragella: %w", err)
 	}
 
-	var candidates []source.Candidate
+	var results source.Results
+	if len(hits) >= searchLimit {
+		results.Rest = source.RestPossible
+	}
 	for _, hit := range hits {
 		draft := hit.draft()
 		reference := source.Text(hit.ID)
@@ -91,7 +97,7 @@ func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, 
 			reference = draft.Brand + "/" + draft.Name
 		}
 		c.remember(reference, draft)
-		candidates = append(candidates, source.Candidate{
+		results.Hits = append(results.Hits, source.Candidate{
 			Source:        perfume.SourceFragella,
 			Reference:     reference,
 			Name:          draft.Name,
@@ -100,7 +106,7 @@ func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, 
 			Concentration: draft.Concentration,
 		})
 	}
-	return candidates, nil
+	return results, nil
 }
 
 func (c *Client) Details(_ context.Context, reference string) (perfume.Draft, error) {

@@ -1,0 +1,187 @@
+package pages
+
+import (
+	"net/url"
+	"strconv"
+	"strings"
+
+	"perfumelog/internal/perfume"
+	"perfumelog/internal/source"
+	"perfumelog/ui/layouts"
+)
+
+type Fallback string // why Scento answered instead of Fragella
+
+const (
+	FallbackNone  Fallback = ""
+	FallbackQuota Fallback = "quota"
+	FallbackDown  Fallback = "down"
+)
+
+type HitOrder string
+
+const (
+	HitOrderSource HitOrder = ""
+	HitOrderName   HitOrder = "name"
+	HitOrderBrand  HitOrder = "brand"
+)
+
+type SearchData struct {
+	Lookup      LookupData
+	SearchID    int
+	Fallback    Fallback
+	Searched    perfume.Source // empty: nothing to list
+	Order       HitOrder
+	OnlyDetails bool
+	Total       int // loaded hits, before filtering
+	WithDetails int
+	Rest        source.Rest
+	Hits        []LookupHit
+}
+
+type LookupHit struct {
+	ResultID  string
+	Candidate source.Candidate
+	Owned     bool
+}
+
+// Href is the address of this result page. Empty values stay out of it.
+func (d SearchData) Href() string {
+	query := url.Values{"search": {strconv.Itoa(d.SearchID)}, "q": {d.Lookup.Query}}
+	if d.Order != HitOrderSource {
+		query.Set("sort", string(d.Order))
+	}
+	if d.OnlyDetails {
+		query.Set("details", "1")
+	}
+	if d.Fallback != FallbackNone {
+		query.Set("fallback", string(d.Fallback))
+	}
+	return "/perfumes/search?" + query.Encode()
+}
+
+func (d SearchData) withOrder(order HitOrder) SearchData {
+	d.Order = order
+	return d
+}
+
+func (d SearchData) withOnlyDetails(onlyDetails bool) SearchData {
+	d.OnlyDetails = onlyDetails
+	return d
+}
+
+func (d SearchData) orderLabel(order HitOrder) string {
+	switch order {
+	case HitOrderName:
+		return "Name"
+	case HitOrderBrand:
+		return "Marke"
+	default:
+		return "Wie von " + d.Searched.Label()
+	}
+}
+
+func (d SearchData) countText() string {
+	return strconv.Itoa(d.Total) + " Treffer · " + strconv.Itoa(d.WithDetails) + " mit Noten · von " + d.Searched.Label()
+}
+
+func (d SearchData) restText() string {
+	switch d.Rest {
+	case source.RestBeyondLimit:
+		return "Die ersten " + strconv.Itoa(d.Total) + " Treffer, es gibt noch mehr. Such genauer."
+	case source.RestFailed:
+		return "Nicht alle Treffer ließen sich laden. Such noch einmal."
+	case source.RestPossible:
+		return "Fragella zeigt höchstens 10 Treffer, es kann mehr geben. Such genauer oder bei Scento."
+	default:
+		return ""
+	}
+}
+
+func hitDetails(candidate source.Candidate) string {
+	parts := []string{candidate.Brand}
+	if candidate.ReleaseYear != 0 {
+		parts = append(parts, strconv.Itoa(candidate.ReleaseYear))
+	}
+	if candidate.Concentration != "" {
+		parts = append(parts, candidate.Concentration.Label())
+	}
+	if candidate.Family != "" {
+		parts = append(parts, candidate.Family)
+	}
+	if !candidate.HasDetails() {
+		parts = append(parts, "nur Name und Marke")
+	}
+	return strings.Join(parts, " · ")
+}
+
+templ Search(data SearchData) {
+	@layouts.App("Duftdaten suchen · PerfumeLog", "Finde Duftdaten zu einem Parfüm.", layouts.SectionAdd) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-4 lg:max-w-6xl lg:px-8 lg:pb-12">
+			@backLink("/collection", "Zur Inventur")
+			<h1 class="sr-only">Duftdaten suchen</h1>
+			<div class="lg:max-w-xl">
+				@lookupSection(data.Lookup)
+			</div>
+			if data.Searched != "" {
+				@searchResults(data)
+			}
+			<a href="/perfumes/new" class="inline-flex min-h-11 items-center underline underline-offset-4">Selbst eintragen</a>
+		</main>
+	}
+}
+
+templ searchResults(data SearchData) {
+	<section class="space-y-4">
+		if data.Rest != source.RestNone {
+			<p class="rounded-lg bg-muted p-4" role="status">{ data.restText() }</p>
+		}
+		if data.Total == 0 {
+			<p role="status">Keine Treffer bei { data.Searched.Label() }. Such anders oder trag das Parfüm unten selbst ein.</p>
+		} else {
+			<p class="text-muted-foreground" role="status">{ data.countText() }</p>
+			@hitControls(data)
+			if len(data.Hits) == 0 {
+				<div>
+					<p>Keiner dieser Treffer hat Noten.</p>
+					<a href={ data.withOnlyDetails(false).Href() } class="inline-flex min-h-11 items-center underline underline-offset-4">Alle zeigen</a>
+				</div>
+			} else {
+				@hitList(data.Hits)
+			}
+		}
+	</section>
+}
+
+templ hitControls(data SearchData) {
+	<nav aria-label="Treffer ordnen" class="flex flex-col items-start text-sm lg:flex-row lg:items-center lg:justify-between lg:gap-x-6">
+		<ul class="flex flex-wrap gap-x-4">
+			for _, order := range []HitOrder{HitOrderSource, HitOrderName, HitOrderBrand} {
+				<li>
+					@fillSwitch(data.withOrder(order).Href(), data.Order == order) {
+						{ data.orderLabel(order) }
+					}
+				</li>
+			}
+		</ul>
+		@fillSwitch(data.withOnlyDetails(!data.OnlyDetails).Href(), data.OnlyDetails) {
+			nur mit Noten
+		}
+	</nav>
+}
+
+templ hitList(hits []LookupHit) {
+	<ul class="grid lg:grid-cols-3 lg:gap-x-8" aria-label="Treffer">
+		for _, hit := range hits {
+			<li class="min-w-0 border-t">
+				<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block h-full min-h-11 space-y-0.5 py-3 wrap-anywhere">
+					<span class="block font-semibold">{ hit.Candidate.Name }</span>
+					<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
+					if hit.Owned {
+						<span class="block text-sm font-semibold">Schon in deiner Sammlung</span>
+					}
+				</a>
+			</li>
+		}
+	</ul>
+}

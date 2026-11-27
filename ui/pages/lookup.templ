@@ -1,11 +1,9 @@
 package pages
 
 import (
-	"net/url"
 	"strconv"
 
 	"perfumelog/internal/perfume"
-	"perfumelog/internal/source"
 	"perfumelog/ui/components/button"
 	"perfumelog/ui/components/input"
 	"perfumelog/ui/components/label"
@@ -14,27 +12,8 @@ import (
 type LookupData struct {
 	Query       string
 	Notice      string
-	Searched    perfume.Source
-	Hits        []LookupHit
 	HasFragella bool
 	Remaining   *int
-}
-
-type LookupHit struct {
-	ResultID  string
-	Candidate source.Candidate
-	Owned     bool
-}
-
-func hitDetails(candidate source.Candidate) string {
-	text := candidate.Brand
-	if candidate.ReleaseYear != 0 {
-		text += " · " + strconv.Itoa(candidate.ReleaseYear)
-	}
-	if candidate.Concentration != "" {
-		text += " · " + candidate.Concentration.Label()
-	}
-	return text + " · von " + candidate.Source.Label()
 }
 
 templ lookupSection(data LookupData) {
@@ -65,30 +44,7 @@ templ lookupSection(data LookupData) {
 		if data.Notice != "" {
 			<p class="rounded-lg bg-muted p-4" role="status">{ data.Notice }</p>
 		}
-		if data.Searched != "" {
-			@lookupHits(data)
-		}
 	</section>
-}
-
-templ lookupHits(data LookupData) {
-	if len(data.Hits) == 0 {
-		<p role="status">Keine Treffer bei { data.Searched.Label() }. Such anders oder trag das Parfüm unten selbst ein.</p>
-	} else {
-		<ul class="divide-y border-y" aria-label="Treffer">
-			for _, hit := range data.Hits {
-				<li>
-					<a href={ "/perfumes/new?result=" + url.QueryEscape(hit.ResultID) } class="block min-h-11 space-y-0.5 py-3">
-						<span class="block font-semibold">{ hit.Candidate.Name }</span>
-						<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
-						if hit.Owned {
-							<span class="block text-sm font-semibold">Schon in deiner Sammlung</span>
-						}
-					</a>
-				</li>
-			}
-		</ul>
-	}
 }
 
 // The source travels with the form, so the saved perfume remembers where its data came from.

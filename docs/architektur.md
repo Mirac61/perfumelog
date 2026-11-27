@@ -97,7 +97,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `GET /` | Was trage ich? (`?occasion=&daytime=&direction=&season=&shuffle=`) |
 | `GET /collection` | Inventur (`?q=&direction=&fill=&sort=`) |
 | `GET /perfumes/new`, `POST /perfumes` | Anlegen (optional gleich mit eigenem Foto) |
-| `POST /perfumes/lookup` | Duftdaten suchen |
+| `POST /perfumes/lookup` | Duftdaten suchen, leitet auf die Suchseite weiter (bei zu kurzer Eingabe oder Ausfall zeigt es sie direkt) |
+| `GET /perfumes/search` | Suchseite (`?search=&q=&sort=&details=&fallback=`), liest die gemerkten Treffer ohne neue Suche bei der Datenquelle |
 | `GET /perfumes/new?result=…` | Formular mit gewähltem Treffer |
 | `GET /perfumes/{id}`, `GET /perfumes/{id}/edit`, `POST /perfumes/{id}` | Ansehen, ändern |
 | `POST /perfumes/{id}/delete` | Löschen nach Rückfrage |

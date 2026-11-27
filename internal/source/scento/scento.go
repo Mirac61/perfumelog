@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"perfumelog/internal/perfume"
@@ -12,9 +13,17 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 )
 
 const BaseURL = "https://www.scento.com/api/perfume/v1"
+
+const (
+	maxParts              = 5
+	maxContinuationLength = 200
+	// The server cuts off an answer after 30 seconds, and Fragella may have used 10 of them.
+	searchTimeout = 15 * time.Second
+)
 
 var slugPattern = regexp.MustCompile(`^[a-z0-9-]+$`)
 
@@ -28,20 +37,54 @@ func New(baseURL string) *Client {
 }
 
 type searchAnswer struct {
-	Detail struct {
+	Continuation string `json:"continuation"`
+	Detail       struct {
 		Matches []struct {
-			Name  string `json:"name"`
-			House string `json:"house"`
-			Page  string `json:"page"`
+			Name   string `json:"name"`
+			House  string `json:"house"`
+			Family string `json:"family"`
+			Page   string `json:"page"`
 		} `json:"matches"`
 	} `json:"detail"`
 }
 
-func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, error) {
-	address := c.baseURL + "/search?" + url.Values{"q": {query}, "kind": {"perfume"}}.Encode()
+func (c *Client) Search(ctx context.Context, query string) (source.Results, error) {
+	ctx, cancel := context.WithTimeout(ctx, searchTimeout)
+	defer cancel()
+
+	var results source.Results
+	parameters := url.Values{"q": {query}, "kind": {"perfume"}}
+	for part := 1; part <= maxParts; part++ {
+		hits, continuation, err := c.searchPart(ctx, parameters)
+		if err != nil {
+			if part == 1 {
+				return source.Results{}, fmt.Errorf("search scento: %w", err)
+			}
+			slog.Warn("scento search stopped early", "part", part, "error", err)
+			results.Rest = source.RestFailed
+			return results, nil
+		}
+
+		results.Hits = append(results.Hits, hits...)
+		if continuation == "" {
+			return results, nil
+		}
+		if len(continuation) > maxContinuationLength {
+			slog.Warn("scento continuation too long", "length", len(continuation))
+			results.Rest = source.RestFailed
+			return results, nil
+		}
+		parameters.Set("continuation", continuation)
+	}
+
+	results.Rest = source.RestBeyondLimit
+	return results, nil
+}
+
+func (c *Client) searchPart(ctx context.Context, parameters url.Values) ([]source.Candidate, string, error) {
 	var answer searchAnswer
-	if err := source.GetJSON(ctx, c.http, address, nil, &answer); err != nil {
-		return nil, fmt.Errorf("search scento: %w", err)
+	if err := source.GetJSON(ctx, c.http, c.baseURL+"/search?"+parameters.Encode(), nil, &answer); err != nil {
+		return nil, "", err
 	}
 
 	var candidates []source.Candidate
@@ -51,9 +94,10 @@ func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, 
 			Reference: slugOf(match.Page),
 			Name:      source.Text(match.Name),
 			Brand:     source.Text(match.House),
+			Family:    source.Text(match.Family),
 		})
 	}
-	return candidates, nil
+	return candidates, answer.Continuation, nil
 }
 
 // slugOf reads the slug from a perfume page. Other pages, for example a brand, have no details.

@@ -112,6 +112,7 @@ func (s *Server) routes() http.Handler {
 		r.Get("/perfumes/new", s.perfumeForm)
 		r.Post("/perfumes", s.perfumeCreate)
 		r.With(lookupLimit()).Post("/perfumes/lookup", s.perfumeLookup)
+		r.Get("/perfumes/search", s.lookupResults)
 		r.Get("/perfumes/{id}", s.perfumeDetail)
 		r.Get("/perfumes/{id}/edit", s.perfumeEdit)
 		r.Post("/perfumes/{id}", s.perfumeUpdate)

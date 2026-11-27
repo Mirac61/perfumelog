@@ -71,6 +71,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 | Inventur | 4 Spalten, ab 1280 px 5, darüber das Farbregal | 2 Spalten (ab 640 px 3) |
 | Parfüm | Fotos links, Angaben rechts | untereinander |
 | Anlegen, Ändern | zwei Spalten | eine Spalte |
+| Duftdaten suchen | Treffer in 3 Spalten | eine Spalte |
 
 **Wenige Kästen (Magazin-Layout).** Ordnung entsteht durch Abstand, klare Textstufen und durchgehende feine Trennlinien (`border-t`) über den Abschnitten. Einen Rahmen bekommen nur Eingaben und Auswahlknöpfe, die man daran erkennt. Keine Rahmen oder Karten um Vorschläge, Abschnitte, Meldungen, Trefferlisten und leere Ansichten. Auch die untere Navigationsleiste am Handy nutzt den warmen Seitengrund. Meldungen sind eine ruhig gefüllte Fläche, Trefferlisten haben Trennlinien.
 

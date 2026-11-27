@@ -14,7 +14,7 @@ Keine allgemeine Websuche und kein Auslesen von Webseiten, sondern zwei **APIs**
 Regeln:
 - Gesucht wird **nur beim Absenden**, nie beim Tippen. Mindestens 3 Zeichen
 - Alle Anfragen laufen **über den Pi**. So bleibt der Key geheim, die CSP bei `'self'`, und Limits und Timeouts liegen an einer Stelle
-- **Nie automatisch den ersten Treffer nehmen.** Die Liste zeigt Name, Marke, Jahr, Konzentration und die Quelle (ohne fremde Bilder)
+- **Nie automatisch den ersten Treffer nehmen.** Die Treffer stehen auf einer eigenen Suchseite mit Name, Marke und je nach Quelle Jahr und Konzentration (Fragella) oder Duftfamilie, so wie Scento sie nennt. Die Quelle steht einmal bei der Anzahl (ohne fremde Bilder)
 - Nach der Auswahl wird ein **vorausgefülltes Formular** geöffnet. Gespeichert wird erst, wenn der Nutzer bestätigt
 - Pro gespeichertem Parfüm eine Kopie der Daten mit Quelle und Abrufdatum. Kein automatisches Aktualisieren. Eigene Änderungen werden nie überschrieben
 - Jede Anfrage: feste Basisadresse, 10 Sekunden Timeout, Antwort auf 1 MB begrenzt, keine Weiterleitung auf andere Hosts
@@ -24,12 +24,12 @@ Regeln:
 
 ```go
 type Source interface {
-	Search(ctx context.Context, query string) ([]Candidate, error)
+	Search(ctx context.Context, query string) (Results, error)
 	Details(ctx context.Context, reference string) (perfume.Draft, error)
 }
 ```
 
-Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Treffer (leere Liste), Kontingent leer (`429`, `402`), nicht erreichbar (alles andere, auch `503`), keine Details. Tests laufen gegen gespeicherte Beispielantworten mit `httptest`, **nie gegen die echten APIs**.
+`Results` enthält die Treffer und sagt, warum die Liste unvollständig sein kann. Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Treffer (leere Liste), Kontingent leer (`429`, `402`), nicht erreichbar (alles andere, auch `503`), keine Details. Tests laufen gegen gespeicherte Beispielantworten mit `httptest`, **nie gegen die echten APIs**.
 
 ## Fragella
 
@@ -38,6 +38,7 @@ Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Tref
 **Laut Doku, noch nie mit echtem Key getestet.** Auch die Testdaten in `internal/source/fragella/testdata/` sind nach der Doku (Stand 1.11.2026) von Hand geschrieben, nicht aus einer echten Antwort. Die einfache Suche liefert laut Doku eine Liste, nur die gefilterte oder geblätterte ein Objekt mit `data`.
 
 - `GET https://api.fragella.com/api/v1/fragrances?search=…&limit=10`, Header `x-api-key`
+- Es bleibt bei dieser einen Anfrage pro Suche. Kommen 10 Treffer, steht auf der Suchseite, dass es mehr geben kann
 - Gratis: **20 Anfragen pro Monat**. Erfolgreiche leere Antworten zählen, Fehler nicht. Bei leerem Kontingent `429` (laut Doku auch `402` oder `503` möglich)
 - `GET /usage` nennt das Restkontingent (`usage.requests_remaining`) und zählt selbst nicht. Anzeigen als „noch X Suchen diesen Monat“, 10 Minuten im Speicher gecacht und nach jeder Fragella-Suche aufgefrischt
 - **Sparsam:** Die Suche liefert schon alle Daten. Treffer 10 Minuten pro Konto im Speicher halten und beim Auswählen daraus lesen, ohne zweite Anfrage. Dieselbe Suche in dieser Zeit nicht erneut senden
@@ -77,6 +78,9 @@ Mit Stichproben getestet, die Antwortform am 26.11.2026 noch einmal geprüft. Di
 
 - Basis `https://www.scento.com/api/perfume/v1`
 - Suche: `GET /search?q=…&kind=perfume`, Treffer in `detail.matches[]` mit `name`, `house`, `family`, `page`
+- **10 Treffer pro Anfrage.** Gibt es mehr, steht `continuation` auf oberster Ebene der Antwort (nicht in `detail`) und geht als Query-Parameter `continuation` in die nächste Anfrage (am 27.11.2026 echt geprüft, `limit`, `page` und `offset` waren wirkungslos)
+- Pro Suche **höchstens 5 Anfragen**, zusammen höchstens 15 Sekunden. Gibt es danach noch eine Fortsetzung, sagt die Suchseite das. Scheitert eine spätere Anfrage, läuft die Zeit ab oder ist `continuation` länger als 200 Zeichen, bleiben die geladenen Treffer mit Hinweis stehen. Eine so abgebrochene Suche wird beim nächsten Mal neu gesendet
+- Das Feld `total` ist in der Schnittstellenbeschreibung nicht festgelegt und wird nicht gelesen
 - Details: `GET /perfumes/{slug}`, Daten in `detail`: `pyramid.top/heart/base`, `notes`, `year`, `concentration`, `family`, `character_words`, `wears.seasons`, `wears.hours`
 - Den Slug **immer aus `page` lesen** (`/perfumes/{slug}`) und auf `[a-z0-9-]` prüfen, nie aus dem Namen bauen
 - Zeigt `page` auf `/brand/…`, gibt es keine Details: Formular nur mit Name und Marke füllen

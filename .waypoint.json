@@ -1,5 +1,5 @@
 {
-  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md. Design v3 (Phase 10) nach docs/superpowers/plans/2026-11-27-design-v3.md ist komplett umgesetzt und geprüft.",
+  "objective": "PerfumeLog läuft auf dem Pi. Einstieg: AGENTS.md, neue Version einspielen nach deploy/README.md. Die neue Suchseite ist committet, aber noch nicht auf dem Pi.",
   "tasks": [
     {
       "id": "1",
@@ -28,13 +28,13 @@
     },
     {
       "id": "6",
-      "title": "Phase 3: Erster Deploy und Backup (Artefakte geschrieben, echter Deploy wartet auf Pi)",
-      "status": "BLOCKED"
+      "title": "Phase 3: Erster Deploy und Backup (läuft auf dem Pi, Login am Handy vom Nutzer bestätigt, Backup vom Pi in einem Testordner auf dem Mac wiederhergestellt; nicht geprüft: Neustart des Pi, Zurückspielen auf dem Pi)",
+      "status": "DONE"
     },
     {
       "id": "7",
-      "title": "Phase 4: Parfüm pflegen und Fotos (gebaut; fehlt: Test mit einem echten Handyfoto durch den Nutzer)",
-      "status": "IN_PROGRESS"
+      "title": "Phase 4: Parfüm pflegen und Fotos (mit echtem Handyfoto auf dem Pi vom Nutzer bestätigt)",
+      "status": "DONE"
     },
     {
       "id": "8",
@@ -85,7 +85,17 @@
       "id": "17",
       "title": "Formular entschlackt: vier Blöcke, Chip-Raster, Seltenes eingeklappt; Abschnittsüberschriften auf Formular und Detailseite groß (geprüft bei 375/1280 px, hell und dunkel nicht auf jeder Seite; Rückmeldung des Nutzers offen)",
       "status": "DONE"
+    },
+    {
+      "id": "18",
+      "title": "Fehlgeschlagene Logins protokollieren (verlangt docs/architektur.md, siehe SECURITY_AUDIT.md Nr. 14)",
+      "status": "TODO"
+    },
+    {
+      "id": "19",
+      "title": "Eigene Suchseite für Duftdaten nach docs/superpowers/plans/2026-11-27-suchseite.md: gebaut, make check grün, committet, noch nicht auf dem Pi (offen: Deploy nach Absprache; ungeprüft: Fragella mit Key, echtes Zeitlimit, Handy)",
+      "status": "IN_PROGRESS"
     }
   ],
-  "updated_at": "2026-11-27T13:00:00Z"
+  "updated_at": "2026-11-27T13:25:00Z"
 }

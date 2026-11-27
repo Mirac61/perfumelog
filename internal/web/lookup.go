@@ -8,6 +8,7 @@ import (
 	"perfumelog/internal/perfume"
 	"perfumelog/internal/source"
 	"perfumelog/internal/source/fragella"
+	"perfumelog/ui/pages"
 	"slices"
 	"strconv"
 	"strings"
@@ -38,6 +39,7 @@ type search struct {
 	origin  perfume.Source
 	query   string
 	hits    []source.Candidate
+	rest    source.Rest
 	expires time.Time
 }
 
@@ -45,40 +47,50 @@ func newLookup(fragellaClient *fragella.Client, scentoClient source.Source) *loo
 	return &lookup{fragella: fragellaClient, scento: scentoClient}
 }
 
-// find asks Fragella first and falls back to Scento. The notice explains a fallback.
-func (l *lookup) find(ctx context.Context, userID int64, query string, wantScento bool) (search, string, error) {
+// find asks Fragella first and falls back to Scento.
+func (l *lookup) find(ctx context.Context, userID int64, query string, wantScento bool) (search, pages.Fallback, error) {
 	if l.fragella == nil || wantScento {
 		found, err := l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
-		return found, "", err
+		return found, pages.FallbackNone, err
 	}
 
 	found, err := l.ask(ctx, userID, query, perfume.SourceFragella, l.fragella)
 	if err == nil {
-		return found, "", nil
+		return found, pages.FallbackNone, nil
 	}
 	slog.Warn("fragella search failed", "error", err)
 
-	notice := noticeFragellaDown
+	fallback := pages.FallbackDown
 	if errors.Is(err, source.ErrQuota) {
-		notice = noticeQuota
+		fallback = pages.FallbackQuota
 	}
 	found, err = l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
-	return found, notice, err
+	return found, fallback, err
 }
 
 func (l *lookup) ask(ctx context.Context, userID int64, query string, origin perfume.Source, from source.Source) (search, error) {
 	key := strings.ToLower(query)
-	if earlier, found := l.earlier(func(s search) bool {
-		return s.userID == userID && s.origin == origin && s.query == key
+	if earlier, found := l.earlier(func(old search) bool {
+		sameSearch := old.userID == userID && old.origin == origin && old.query == key
+		// An incomplete list is not reused, so searching again really asks again.
+		return sameSearch && old.rest != source.RestFailed
 	}); found {
 		return earlier, nil
 	}
 
-	hits, err := from.Search(ctx, query)
+	results, err := from.Search(ctx, query)
 	if err != nil {
 		return search{origin: origin}, fmt.Errorf("lookup: %w", err)
 	}
-	return l.keep(search{userID: userID, origin: origin, query: key, hits: hits}), nil
+	return l.keep(search{userID: userID, origin: origin, query: key, hits: results.Hits, rest: results.Rest}), nil
+}
+
+// kept returns the search behind a result page. The query must match, because numbers start over after a restart.
+func (l *lookup) kept(userID int64, searchID int, query string) (search, bool) {
+	key := strings.ToLower(query)
+	return l.earlier(func(s search) bool {
+		return s.id == searchID && s.userID == userID && s.query == key
+	})
 }
 
 func (l *lookup) earlier(matches func(search) bool) (search, bool) {

@@ -63,23 +63,23 @@ func SortPerfumes(perfumes []Perfume, order SortOrder) {
 func comparePerfumes(first, second Perfume, order SortOrder) int {
 	switch order {
 	case SortByBrand:
-		return cmp.Or(compareText(first.Brand, second.Brand), compareText(first.Name, second.Name))
+		return cmp.Or(CompareText(first.Brand, second.Brand), CompareText(first.Name, second.Name))
 	case SortByNewest:
 		return cmp.Or(second.CreatedAt.Compare(first.CreatedAt), cmp.Compare(second.ID, first.ID))
 	case SortByLiking:
-		return cmp.Or(cmp.Compare(likingRank(second.Liking), likingRank(first.Liking)), compareText(first.Name, second.Name))
+		return cmp.Or(cmp.Compare(likingRank(second.Liking), likingRank(first.Liking)), CompareText(first.Name, second.Name))
 	case SortByStock:
 		return cmp.Or(
 			cmp.Compare(stockRank(first.FillLevel), stockRank(second.FillLevel)),
 			compareRemaining(first.RemainingML, second.RemainingML),
-			compareText(first.Name, second.Name),
+			CompareText(first.Name, second.Name),
 		)
 	default:
-		return cmp.Or(compareText(first.Name, second.Name), compareText(first.Brand, second.Brand))
+		return cmp.Or(CompareText(first.Name, second.Name), CompareText(first.Brand, second.Brand))
 	}
 }
 
-func compareText(first, second string) int {
+func CompareText(first, second string) int {
 	return strings.Compare(strings.ToLower(first), strings.ToLower(second))
 }
 

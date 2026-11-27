@@ -4,7 +4,7 @@
 
 **Konto:** Registrierung (vorerst nur ein Konto), Login, Logout.
 
-**Parfüm anlegen:** Suchen, Treffer wählen, prüfen, ergänzen, speichern, oder alles selbst eintragen. Ablauf in [datenquellen.md](datenquellen.md).
+**Parfüm anlegen:** Suchen, Treffer wählen, prüfen, ergänzen, speichern, oder alles selbst eintragen. Die Treffer stehen auf einer eigenen Suchseite, sortierbar nach Name oder Marke und auf „nur mit Noten“ einschränkbar. Ablauf in [datenquellen.md](datenquellen.md).
 
 **Pro Parfüm:**
 - Name, Marke, Konzentration, Jahr
