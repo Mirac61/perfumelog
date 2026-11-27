@@ -56,34 +56,71 @@ func TestEmptyCollectionInvitesTheFirstEntry(t *testing.T) {
 func TestFillLevelChangesWithOneRequest(t *testing.T) {
 	server := newTestServer(t)
 	owner := signUp(t, server)
-	path := createPerfume(t, server, owner, url.Values{"name": {"Testduft"}, "brand": {"Marke"}})
+	path := createPerfume(t, server, owner, url.Values{"name": {"Testduft"}, "brand": {"Marke"}, "size_ml": {"100"}})
+	sizelessPath := createPerfume(t, server, owner, url.Values{"name": {"OhneGroesse"}, "brand": {"Marke"}})
 	stranger := addSecondAccount(t, server)
 
-	cases := []struct {
-		name   string
-		cookie *http.Cookie
-		value  string
-		status int
+	t.Run("set remaining_ml updates fill_level and stores remaining_ml", func(t *testing.T) {
+		response := postAs(t, server, path+"/fill-level", url.Values{"remaining_ml": {"15"}}, owner)
+		if response.Code != http.StatusSeeOther {
+			t.Fatalf("got status %d, want %d", response.Code, http.StatusSeeOther)
+		}
+		assertStoredFillAndRemaining(t, server, 1, "low", 15, true)
+	})
+
+	t.Run("tapping a fill_level clears remaining_ml", func(t *testing.T) {
+		response := postAs(t, server, path+"/fill-level", url.Values{"fill_level": {"full"}}, owner)
+		if response.Code != http.StatusSeeOther {
+			t.Fatalf("got status %d, want %d", response.Code, http.StatusSeeOther)
+		}
+		assertStoredFillAndRemaining(t, server, 1, "full", 0, false)
+	})
+
+	badCases := []struct {
+		name       string
+		targetPath string
+		cookie     *http.Cookie
+		form       url.Values
+		status     int
 	}{
-		{name: "owner", cookie: owner, value: "low", status: http.StatusSeeOther},
-		{name: "unknown value", cookie: owner, value: "overflowing", status: http.StatusBadRequest},
-		{name: "other account", cookie: stranger, value: "empty", status: http.StatusNotFound},
+		{name: "unknown fill_level", targetPath: path, cookie: owner, form: url.Values{"fill_level": {"overflowing"}}, status: http.StatusBadRequest},
+		{name: "remaining above size", targetPath: path, cookie: owner, form: url.Values{"remaining_ml": {"150"}}, status: http.StatusBadRequest},
+		{name: "remaining non-numeric", targetPath: path, cookie: owner, form: url.Values{"remaining_ml": {"abc"}}, status: http.StatusBadRequest},
+		{name: "empty body", targetPath: path, cookie: owner, form: url.Values{}, status: http.StatusBadRequest},
+		{name: "both fill_level and remaining_ml", targetPath: path, cookie: owner, form: url.Values{"fill_level": {"half"}, "remaining_ml": {"50"}}, status: http.StatusBadRequest},
+		{name: "other account with remaining_ml", targetPath: path, cookie: stranger, form: url.Values{"remaining_ml": {"5"}}, status: http.StatusNotFound},
+		{name: "other account with fill_level", targetPath: path, cookie: stranger, form: url.Values{"fill_level": {"empty"}}, status: http.StatusNotFound},
+		{name: "perfume without size", targetPath: sizelessPath, cookie: owner, form: url.Values{"remaining_ml": {"5"}}, status: http.StatusBadRequest},
 	}
 
-	for _, testCase := range cases {
+	for _, testCase := range badCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			response := postAs(t, server, path+"/fill-level", url.Values{"fill_level": {testCase.value}}, testCase.cookie)
+			response := postAs(t, server, testCase.targetPath+"/fill-level", testCase.form, testCase.cookie)
 			if response.Code != testCase.status {
 				t.Errorf("got status %d, want %d", response.Code, testCase.status)
 			}
 		})
 	}
 
-	var stored string
-	if err := server.store.DB().QueryRowContext(t.Context(), `SELECT fill_level FROM perfumes`).Scan(&stored); err != nil {
-		t.Fatalf("read fill level: %v", err)
+	assertStoredFillAndRemaining(t, server, 1, "full", 0, false)
+	assertStoredFillAndRemaining(t, server, 2, "full", 0, false)
+}
+
+func assertStoredFillAndRemaining(t *testing.T, server *Server, id int, wantLevel string, wantRemaining int, wantHasRemaining bool) {
+	t.Helper()
+	var storedLevel string
+	var storedRemaining *int
+	if err := server.store.DB().QueryRowContext(t.Context(), `SELECT fill_level, remaining_ml FROM perfumes WHERE id = ?`, id).Scan(&storedLevel, &storedRemaining); err != nil {
+		t.Fatalf("read perfume %d: %v", id, err)
 	}
-	if stored != "low" {
-		t.Errorf("got fill level %q, want low", stored)
+	if storedLevel != wantLevel {
+		t.Errorf("got fill_level %q, want %q", storedLevel, wantLevel)
+	}
+	hasRemaining := storedRemaining != nil
+	if hasRemaining != wantHasRemaining {
+		t.Fatalf("got hasRemaining %v, want %v", hasRemaining, wantHasRemaining)
+	}
+	if wantHasRemaining && *storedRemaining != wantRemaining {
+		t.Errorf("got remaining_ml %d, want %d", *storedRemaining, wantRemaining)
 	}
 }

@@ -92,9 +92,8 @@ func (s *Server) loadPerfume(w http.ResponseWriter, r *http.Request) (perfume.Pe
 
 func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
-	id, err := perfumeID(r)
-	if err != nil {
-		notFound(w, r)
+	existing, found := s.loadPerfume(w, r)
+	if !found {
 		return
 	}
 
@@ -103,18 +102,20 @@ func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
 	}
-	p, err := toPerfume(form)
+	form.ID = existing.ID
+	form.HasRemainingML = existing.RemainingML != nil
+
+	p, err := toUpdatedPerfume(form, existing)
 	if err != nil {
 		if errors.Is(err, errInvalidForm) {
 			http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 			return
 		}
-		form.ID = id
 		s.renderForm(w, r, withError(form, err.Error()))
 		return
 	}
 
-	p.ID = id
+	p.ID = existing.ID
 	p.UpdatedAt = time.Now().UTC()
 	if err := s.perfumes.Update(r.Context(), userID, p); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
@@ -124,7 +125,7 @@ func (s *Server) perfumeUpdate(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, perfumePath(id), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
+	http.Redirect(w, r, perfumePath(existing.ID), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
 }
 
 func (s *Server) perfumeScales(w http.ResponseWriter, r *http.Request) {

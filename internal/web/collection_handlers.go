@@ -7,6 +7,8 @@ import (
 	"perfumelog/internal/perfume"
 	"perfumelog/internal/store"
 	"perfumelog/ui/pages"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -52,18 +54,66 @@ func (s *Server) perfumeFillLevel(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
 	}
+
+	hasLevel := r.PostForm.Has("fill_level")
+	hasRemaining := r.PostForm.Has("remaining_ml")
+	if hasLevel == hasRemaining {
+		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
+		return
+	}
+
+	if hasRemaining {
+		s.saveRemainingML(w, r, userID, id)
+		return
+	}
+
 	level, known := perfume.ParseValue(r.PostFormValue("fill_level"), perfume.FillLevels())
 	if !known {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
 	}
 
-	err = s.perfumes.SetFillLevel(r.Context(), userID, id, level, time.Now().UTC())
+	err = s.perfumes.SetFillLevel(r.Context(), userID, id, level, nil, time.Now().UTC())
 	if errors.Is(err, store.ErrNotFound) {
 		notFound(w, r)
 		return
 	}
 	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, perfumePath(id), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
+}
+
+func (s *Server) saveRemainingML(w http.ResponseWriter, r *http.Request, userID, id int64) {
+	rawValue := strings.TrimSpace(r.PostFormValue("remaining_ml"))
+	if rawValue == "" {
+		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
+		return
+	}
+	remaining, err := strconv.Atoi(rawValue)
+	if err != nil {
+		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
+		return
+	}
+
+	existing, err := s.perfumes.Get(r.Context(), userID, id)
+	if errors.Is(err, store.ErrNotFound) {
+		notFound(w, r)
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+
+	existing.SetRemaining(&remaining)
+	if err := existing.Validate(); err != nil {
+		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
+		return
+	}
+
+	if err := s.perfumes.SetFillLevel(r.Context(), userID, id, existing.FillLevel, existing.RemainingML, time.Now().UTC()); err != nil {
 		s.internalError(w, r, err)
 		return
 	}

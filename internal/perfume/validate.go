@@ -18,6 +18,9 @@ var (
 
 	ErrDupeNameRequired = errors.New("Beim Dupe fehlt der Name des Originals")         //nolint:staticcheck
 	ErrDupeOfItself     = errors.New("Ein Parfüm kann kein Dupe von sich selbst sein") //nolint:staticcheck
+
+	ErrRemainingNeedsSize = errors.New("Für den Rest in ml fehlt die Flakongröße")            //nolint:staticcheck
+	ErrRemainingInvalid   = errors.New("Der Rest muss zwischen 0 und der Flakongröße liegen") //nolint:staticcheck
 )
 
 // Validate prüft die Pflichtfelder und Werte eines Parfüms. Wertelisten
@@ -35,6 +38,9 @@ func (p *Perfume) Validate() error {
 	}
 	if p.SizeML < 0 {
 		return ErrSizeInvalid
+	}
+	if err := p.validateRemaining(); err != nil {
+		return err
 	}
 	if p.ReferenceURL != "" {
 		parsed, err := url.Parse(p.ReferenceURL)
@@ -60,6 +66,19 @@ func (p *Perfume) validateDupe() error {
 	namesItself := sameText(p.DupeOfName, p.Name) && sameText(p.DupeOfBrand, p.Brand)
 	if namesItself {
 		return ErrDupeOfItself
+	}
+	return nil
+}
+
+func (p *Perfume) validateRemaining() error {
+	if p.RemainingML == nil {
+		return nil
+	}
+	if p.SizeML <= 0 {
+		return ErrRemainingNeedsSize
+	}
+	if *p.RemainingML < 0 || *p.RemainingML > p.SizeML {
+		return ErrRemainingInvalid
 	}
 	return nil
 }

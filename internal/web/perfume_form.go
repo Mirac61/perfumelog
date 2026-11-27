@@ -116,6 +116,7 @@ func formFromPerfume(value perfume.Perfume) pages.PerfumeFormData {
 		Concentration:   value.Concentration,
 		BottleKind:      value.BottleKind,
 		FillLevel:       value.FillLevel,
+		HasRemainingML:  value.RemainingML != nil,
 		NotesTop:        joinNotes(value.Notes, perfume.LayerTop),
 		NotesHeart:      joinNotes(value.Notes, perfume.LayerHeart),
 		NotesBase:       joinNotes(value.Notes, perfume.LayerBase),
@@ -153,6 +154,33 @@ func formFromPerfume(value perfume.Perfume) pages.PerfumeFormData {
 }
 
 func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
+	result, err := buildPerfume(form)
+	if err != nil {
+		return perfume.Perfume{}, err
+	}
+	if err := result.Validate(); err != nil {
+		return perfume.Perfume{}, err
+	}
+	return result, nil
+}
+
+func toUpdatedPerfume(form pages.PerfumeFormData, existing perfume.Perfume) (perfume.Perfume, error) {
+	result, err := buildPerfume(form)
+	if err != nil {
+		return perfume.Perfume{}, err
+	}
+	if result.FillLevel == existing.FillLevel && existing.RemainingML != nil {
+		result.SetRemaining(existing.RemainingML)
+	} else {
+		result.SetRemaining(nil)
+	}
+	if err := result.Validate(); err != nil {
+		return perfume.Perfume{}, err
+	}
+	return result, nil
+}
+
+func buildPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
 	releaseYear, yearOK := parseNumber(form.ReleaseYear)
 	sizeML, sizeOK := parseNumber(form.SizeML)
 	listedSillage, listedOK := parseLevel(form.ListedSillage)
@@ -202,10 +230,6 @@ func toPerfume(form pages.PerfumeFormData) (perfume.Perfume, error) {
 	}
 	for _, occasion := range form.Occasions {
 		result.Tags = append(result.Tags, perfume.Tag{Kind: perfume.TagKindOccasion, Value: string(occasion)})
-	}
-
-	if err := result.Validate(); err != nil {
-		return perfume.Perfume{}, err
 	}
 	return result, nil
 }

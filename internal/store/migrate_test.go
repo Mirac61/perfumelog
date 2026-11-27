@@ -59,6 +59,9 @@ func TestExistingPerfumeSurvivesTheMigrations(t *testing.T) {
 	if item.DupeOfName != "" || item.DupeOfBrand != "" {
 		t.Errorf("got dupe of %q by %q, want both empty", item.DupeOfName, item.DupeOfBrand)
 	}
+	if item.RemainingML != nil {
+		t.Errorf("got remaining_ml %v, want nil", *item.RemainingML)
+	}
 
 	item.MainDirection = perfume.DirectionWoody
 	item.DupeOfName = "Paragon"

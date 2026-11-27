@@ -4,32 +4,75 @@ import (
 	"strconv"
 
 	"perfumelog/internal/perfume"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
 )
 
 func stockText(item perfume.Perfume) string {
 	if item.SizeML == 0 {
 		return item.BottleKind.Label()
 	}
+	if item.RemainingML != nil {
+		return item.BottleKind.Label() + " · " + strconv.Itoa(*item.RemainingML) + " von " + strconv.Itoa(item.SizeML) + " ml"
+	}
 	return item.BottleKind.Label() + " · " + strconv.Itoa(item.SizeML) + " ml"
 }
 
-// One tap per level: each button submits the form with its own value.
+func remainingInputValue(remaining *int) string {
+	if remaining == nil {
+		return ""
+	}
+	return strconv.Itoa(*remaining)
+}
+
+// One tap per level submits its value; with a known bottle size, an exact ml remainder can be saved below.
 templ stock(item perfume.Perfume) {
-	<section class="space-y-3">
+	{{ fillAction := "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/fill-level" }}
+	<section class="space-y-3 border-t pt-5">
 		@sectionTitle("Bestand")
 		<p>{ stockText(item) }</p>
-		<form method="post" action={ "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/fill-level" } class="flex max-w-md divide-x divide-input rounded-lg border border-input" aria-label="Füllstand ändern">
+		<form method="post" action={ fillAction } class="flex max-w-md divide-x divide-input rounded-md border border-input" aria-label="Füllstand ändern">
 			for _, level := range perfume.FillLevels() {
 				<button
 					type="submit"
 					name="fill_level"
 					value={ string(level) }
 					aria-pressed={ strconv.FormatBool(item.FillLevel == level) }
-					class="min-h-11 flex-1 px-2 text-sm first:rounded-l-md last:rounded-r-md aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
+					class="min-h-11 flex-1 px-2 text-sm first:rounded-l-[5px] last:rounded-r-[5px] aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
 				>
 					{ level.Label() }
 				</button>
 			}
 		</form>
+		if item.SizeML > 0 {
+			<form method="post" action={ fillAction } class="max-w-md space-y-1.5 pt-1">
+				@label.Label(label.Props{For: "remaining_ml"}) {
+					Rest in ml
+				}
+				<div class="flex gap-2">
+					@input.Input(input.Props{
+						ID:       "remaining_ml",
+						Name:     "remaining_ml",
+						Type:     "number",
+						Value:    remainingInputValue(item.RemainingML),
+						Required: true,
+						Class:    "w-32",
+						Attributes: templ.Attributes{
+							"min":       "0",
+							"max":       strconv.Itoa(item.SizeML),
+							"inputmode": "numeric",
+						},
+					})
+					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+						Rest speichern
+					}
+				</div>
+			</form>
+		} else {
+			<p class="text-sm text-muted-foreground">
+				<a href={ perfumeHref(item) + "/edit" } class="inline-flex min-h-11 items-center underline underline-offset-4">Trag die Flakongröße ein</a>, dann kannst du den Rest in ml angeben.
+			</p>
+		}
 	</section>
 }

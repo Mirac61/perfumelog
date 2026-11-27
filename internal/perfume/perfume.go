@@ -113,6 +113,7 @@ type Perfume struct {
 	ReleaseYear     int
 	BottleKind      BottleKind
 	SizeML          int
+	RemainingML     *int
 	FillLevel       FillLevel
 	ListedSillage   *int
 	OwnSillage      *int
