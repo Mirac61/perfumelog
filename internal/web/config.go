@@ -2,8 +2,10 @@ package web
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"os"
+	"perfumelog/internal/settings"
 	"strconv"
 	"strings"
 )
@@ -18,6 +20,7 @@ type Config struct {
 	DevNoLogin   bool
 
 	FragellaAPIKey string // optional
+	SettingsCipher *settings.Cipher
 }
 
 func LoadConfig() (Config, error) {
@@ -39,6 +42,14 @@ func LoadConfig() (Config, error) {
 	}
 
 	cfg.FragellaAPIKey = strings.TrimSpace(os.Getenv("FRAGELLA_API_KEY"))
+	encryptionKey := strings.TrimSpace(os.Getenv("SETTINGS_ENCRYPTION_KEY"))
+	if encryptionKey != "" {
+		cipher, err := settings.NewCipher(encryptionKey)
+		if err != nil {
+			return Config{}, fmt.Errorf("SETTINGS_ENCRYPTION_KEY: %w", err)
+		}
+		cfg.SettingsCipher = cipher
+	}
 	cfg.CookieSecure = parseBool(os.Getenv("COOKIE_SECURE"))
 
 	cfg.DevNoLogin = parseBool(os.Getenv("DEV_NO_LOGIN"))

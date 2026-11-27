@@ -39,8 +39,9 @@ func (s *Server) perfumeForm(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	data.Lookup.HasFragella = s.lookup.fragella != nil
-	data.Lookup.Remaining = s.remainingSearches(r.Context())
+	userID, _ := auth.UserIDFrom(r.Context())
+	data.Lookup.HasFragella = s.lookup.fragellaFor(userID) != nil
+	data.Lookup.Remaining = s.remainingSearches(r.Context(), userID)
 	s.renderForm(w, r, data)
 }
 
@@ -52,7 +53,7 @@ func (s *Server) formFromResult(r *http.Request, resultID string) (pages.Perfume
 	}
 
 	var notices []string
-	draft, err := s.lookup.details(r.Context(), candidate)
+	draft, err := s.lookup.details(r.Context(), userID, candidate)
 	if err != nil {
 		draft = perfume.Draft{Name: candidate.Name, Brand: candidate.Brand}
 		notice := noticeNoDetails
@@ -136,20 +137,22 @@ func (s *Server) lookupResults(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) renderLookup(w http.ResponseWriter, r *http.Request, data pages.SearchData) {
-	data.Lookup.HasFragella = s.lookup.fragella != nil
-	data.Lookup.Remaining = s.remainingSearches(r.Context())
+	userID, _ := auth.UserIDFrom(r.Context())
+	data.Lookup.HasFragella = s.lookup.fragellaFor(userID) != nil
+	data.Lookup.Remaining = s.remainingSearches(r.Context(), userID)
 	renderPage(w, r, pages.Search(data), http.StatusOK)
 }
 
 // remainingSearches is nil without a key or when Fragella does not answer in time.
-func (s *Server) remainingSearches(ctx context.Context) *int {
-	if s.lookup.fragella == nil {
+func (s *Server) remainingSearches(ctx context.Context, userID int64) *int {
+	client := s.lookup.fragellaFor(userID)
+	if client == nil {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, usageTimeout)
 	defer cancel()
 
-	remaining, err := s.lookup.fragella.Remaining(ctx)
+	remaining, err := client.Remaining(ctx)
 	if err != nil {
 		slog.Warn("fragella usage failed", "error", err)
 		return nil

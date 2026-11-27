@@ -28,7 +28,7 @@ DATA_DIR="$(mktemp -d)" make dev
 
 ## Konfiguration
 
-Die App wird nur über Umgebungsvariablen eingestellt. [.env.example](.env.example) listet sie mit Erklärung auf. Die Datei ist eine Vorlage und wird nicht automatisch geladen.
+Der Server wird über Umgebungsvariablen konfiguriert. [.env.example](.env.example) listet sie mit Erklärung auf. Die Datei ist eine Vorlage und wird nicht automatisch geladen. Persönliche Einstellungen wie das Theme liegen dagegen pro Konto in der Datenbank.
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
@@ -37,10 +37,13 @@ Die App wird nur über Umgebungsvariablen eingestellt. [.env.example](.env.examp
 | `SETUP_TOKEN` | ja | Token für die Registrierung des ersten Kontos |
 | `LISTEN_ADDR` | nein | Adresse, auf der der Server lauscht; Standard `127.0.0.1:8090` |
 | `COOKIE_SECURE` | nein | `true`, sobald die App über HTTPS läuft |
-| `FRAGELLA_API_KEY` | nein | schaltet Fragella als zweite Datenquelle ein |
+| `FRAGELLA_API_KEY` | nein | schaltet Fragella als zweite Datenquelle ein und hat Vorrang vor `/settings` |
+| `SETTINGS_ENCRYPTION_KEY` | mit gespeichertem Fragella-Schlüssel | 32 Bytes als Base64, verschlüsselt API-Schlüssel aus `/settings` |
 | `DEV_NO_LOGIN` | nein | Login abschalten, nur für die Entwicklung |
 
 Für einen Probelauf reicht `SETUP_TOKEN=<eigenes langes Token> ./perfumelog serve`. Die App lauscht dann nur auf `127.0.0.1:8090` und legt `./data` an. Für jede andere Adresse bleiben `ALLOWED_HOSTS` und `DATA_DIR` Pflicht.
+
+Unter `/settings` wählt jedes Konto System, Hell oder Dunkel und kann seinen Fragella-Schlüssel eintragen. Dafür wird `SETTINGS_ENCRYPTION_KEY` benötigt. Der Schlüssel liegt verschlüsselt in der Datenbank, der gespeicherte Wert wird nicht wieder angezeigt.
 
 Es gibt genau ein Konto. Es wird unter `/register` mit dem `SETUP_TOKEN` angelegt. Ein vergessenes Passwort setzt `perfumelog set-password` auf dem Server neu.
 

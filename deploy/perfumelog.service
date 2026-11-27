@@ -12,7 +12,8 @@ Environment=DATA_DIR=/home/pi/perfumelog/daten
 #   Environment=LISTEN_ADDR=<vpn-adresse>:<port>
 #   Environment=ALLOWED_HOSTS=<vpn-adresse>
 #   Environment=SETUP_TOKEN=<langes-zufaelliges-token>
-#   Environment=FRAGELLA_API_KEY=<key>   (optional)
+#   Environment=SETTINGS_ENCRYPTION_KEY=<32-bytes-als-base64>
+#   Environment=FRAGELLA_API_KEY=<key>   (optional, Vorrang vor /settings)
 # Ohne ALLOWED_HOSTS und SETUP_TOKEN startet der Dienst nicht.
 ExecStart=/home/pi/perfumelog/perfumelog serve
 Restart=on-failure

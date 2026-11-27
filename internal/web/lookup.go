@@ -25,8 +25,11 @@ const (
 )
 
 type lookup struct {
-	fragella *fragella.Client // nil without an API key
+	fragella *fragella.Client // shared server configuration or a fixed test client
 	scento   source.Source
+
+	clientsMu sync.RWMutex
+	clients   map[int64]*fragella.Client
 
 	mu     sync.Mutex
 	recent []search
@@ -47,14 +50,53 @@ func newLookup(fragellaClient *fragella.Client, scentoClient source.Source) *loo
 	return &lookup{fragella: fragellaClient, scento: scentoClient}
 }
 
+func (l *lookup) fragellaFor(userID int64) *fragella.Client {
+	l.clientsMu.RLock()
+	defer l.clientsMu.RUnlock()
+
+	if l.fragella != nil {
+		return l.fragella
+	}
+	return l.clients[userID]
+}
+
+func (l *lookup) setFragella(userID int64, client *fragella.Client) {
+	l.clientsMu.Lock()
+	if l.clients == nil {
+		l.clients = map[int64]*fragella.Client{}
+	}
+	if client == nil {
+		delete(l.clients, userID)
+	} else {
+		l.clients[userID] = client
+	}
+	l.clientsMu.Unlock()
+
+	l.mu.Lock()
+	l.recent = slices.DeleteFunc(l.recent, func(kept search) bool { return kept.userID == userID })
+	l.mu.Unlock()
+}
+
 // find asks Fragella first and falls back to Scento.
 func (l *lookup) find(ctx context.Context, userID int64, query string, wantScento bool) (search, pages.Fallback, error) {
-	if l.fragella == nil || wantScento {
+	if wantScento {
 		found, err := l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
 		return found, pages.FallbackNone, err
 	}
 
-	found, err := l.ask(ctx, userID, query, perfume.SourceFragella, l.fragella)
+	// setFragella waits for the old search, then removes it from the cache.
+	l.clientsMu.RLock()
+	client := l.fragella
+	if client == nil {
+		client = l.clients[userID]
+	}
+	if client == nil {
+		l.clientsMu.RUnlock()
+		found, err := l.ask(ctx, userID, query, perfume.SourceScento, l.scento)
+		return found, pages.FallbackNone, err
+	}
+	found, err := l.ask(ctx, userID, query, perfume.SourceFragella, client)
+	l.clientsMu.RUnlock()
 	if err == nil {
 		return found, pages.FallbackNone, nil
 	}
@@ -143,12 +185,16 @@ func (l *lookup) chosen(userID int64, resultID string) (source.Candidate, bool) 
 	return found.hits[position], true
 }
 
-func (l *lookup) details(ctx context.Context, candidate source.Candidate) (perfume.Draft, error) {
+func (l *lookup) details(ctx context.Context, userID int64, candidate source.Candidate) (perfume.Draft, error) {
 	if candidate.Reference == "" {
 		return perfume.Draft{}, source.ErrNoDetails
 	}
 	if candidate.Source == perfume.SourceFragella {
-		return l.fragella.Details(ctx, candidate.Reference)
+		client := l.fragellaFor(userID)
+		if client == nil {
+			return perfume.Draft{}, source.ErrNoDetails
+		}
+		return client.Details(ctx, candidate.Reference)
 	}
 	return l.scento.Details(ctx, candidate.Reference)
 }

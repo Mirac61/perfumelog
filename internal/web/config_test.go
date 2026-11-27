@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/base64"
 	"strings"
 	"testing"
 )
@@ -82,10 +83,44 @@ func TestLoadConfig(t *testing.T) {
 	}
 }
 
+func TestSettingsEncryptionKeyConfig(t *testing.T) {
+	validKey := base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))
+	cases := []struct {
+		name       string
+		key        string
+		wantErr    bool
+		wantCipher bool
+	}{
+		{name: "missing is allowed until a key is saved"},
+		{name: "valid base64 key", key: validKey, wantCipher: true},
+		{name: "invalid base64", key: "not-base64", wantErr: true},
+		{name: "wrong length", key: base64.StdEncoding.EncodeToString([]byte("too short")), wantErr: true},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			setConfigEnv(t, map[string]string{"SETUP_TOKEN": "token", "SETTINGS_ENCRYPTION_KEY": testCase.key})
+			config, err := LoadConfig()
+			if testCase.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "SETTINGS_ENCRYPTION_KEY") {
+					t.Fatalf("got error %v, want encryption key error", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("load config: %v", err)
+			}
+			if (config.SettingsCipher != nil) != testCase.wantCipher {
+				t.Errorf("got cipher %t, want %t", config.SettingsCipher != nil, testCase.wantCipher)
+			}
+		})
+	}
+}
+
 func setConfigEnv(t *testing.T, values map[string]string) {
 	t.Helper()
 
-	for _, key := range []string{"LISTEN_ADDR", "ALLOWED_HOSTS", "DATA_DIR", "SETUP_TOKEN", "COOKIE_SECURE", "FRAGELLA_API_KEY", "DEV_NO_LOGIN"} {
+	for _, key := range []string{"LISTEN_ADDR", "ALLOWED_HOSTS", "DATA_DIR", "SETUP_TOKEN", "COOKIE_SECURE", "FRAGELLA_API_KEY", "SETTINGS_ENCRYPTION_KEY", "DEV_NO_LOGIN"} {
 		t.Setenv(key, "")
 	}
 	for key, value := range values {

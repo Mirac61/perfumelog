@@ -43,7 +43,7 @@ type Source interface {
 - `GET /usage` nennt das Restkontingent (`usage.requests_remaining`) und zählt selbst nicht. Anzeigen als „noch X Suchen diesen Monat“, 10 Minuten im Speicher gecacht. Nach einer erfolgreichen Suche zieht die App selbst 1 ab, statt neu zu fragen, sonst wartet die Trefferseite auf eine zweite Anfrage. Nur bei leerem Kontingent wird sofort neu gefragt. Eine Nutzung desselben Keys an anderer Stelle (z. B. `make dev`) zeigt sich deshalb erst nach bis zu 10 Minuten
 - **Sparsam:** Die Suche liefert schon alle Daten. Treffer 10 Minuten pro Konto im Speicher halten und beim Auswählen daraus lesen, ohne zweite Anfrage. Dieselbe Suche in dieser Zeit nicht erneut senden
 - Beim ersten Erfassen der Sammlung reichen 20 Suchen eventuell nicht. Dann Scento oder Handeingabe
-- Den Key legt **der Nutzer** an. Er steht nur in `FRAGELLA_API_KEY` auf dem Pi
+- Den Key legt **der Nutzer** im [Fragella Developer Dashboard](https://api.fragella.com/dashboard.html) an. Er steht entweder in `FRAGELLA_API_KEY` auf dem Pi oder wird pro Konto unter `/settings` eingetragen. Die Servervariable hat Vorrang. In der Datenbank liegt der Key mit AES-256-GCM verschlüsselt; `SETTINGS_ENCRYPTION_KEY` bleibt in der Serverkonfiguration. Eintragen und Löschen wirken ohne Neustart und verwerfen die gemerkten Suchen dieses Kontos. Ein vorhandener Key kann nicht überschrieben werden; zum Ersetzen wird er zuerst gelöscht
 
 | Feld der API | Bei uns |
 |---|---|

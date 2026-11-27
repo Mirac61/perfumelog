@@ -9,6 +9,7 @@ const (
 	SectionCollection Section = "/collection"
 	SectionLayering   Section = "/layering"
 	SectionAdd        Section = "/perfumes/new"
+	SectionSettings   Section = "/settings"
 	// SectionNone is for pages below a section, such as a single perfume.
 	SectionNone Section = ""
 )
@@ -48,6 +49,13 @@ templ navigation(current Section) {
 					}
 				</li>
 			</ul>
+			<a
+				href="/settings"
+				if current == SectionSettings {
+					aria-current="page"
+				}
+				class="hidden min-h-11 items-center text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground lg:flex"
+			>Einstellungen</a>
 			<form method="post" action="/logout" class="hidden lg:block">
 				<button type="submit" class="min-h-11 text-muted-foreground hover:text-foreground">Abmelden</button>
 			</form>

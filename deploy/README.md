@@ -39,6 +39,12 @@ Zwischenablage, ohne es anzuzeigen. Danach gleich im Passwortmanager speichern:
 openssl rand -hex 32 | tr -d '\n' | pbcopy
 ```
 
+Für den Fragella-Schlüssel aus den Einstellungen wird ein zweiter Wert gebraucht. Ebenfalls erzeugen und im Passwortmanager aufbewahren:
+
+```sh
+openssl rand -base64 32 | tr -d '\n' | pbcopy
+```
+
 ```sh
 ssh -t <pi> sudo systemctl edit perfumelog.service
 ```
@@ -51,7 +57,8 @@ Der Eintrag gehört **zwischen die beiden Kommentarblöcke**. Alles unter
 Environment=LISTEN_ADDR=<vpn-adresse>:<port>
 Environment=ALLOWED_HOSTS=<vpn-adresse>
 Environment=SETUP_TOKEN=<token>
-# Environment=FRAGELLA_API_KEY=<key>   (optional)
+Environment=SETTINGS_ENCRYPTION_KEY=<base64-key>
+# Environment=FRAGELLA_API_KEY=<key>   (optional, Vorrang vor /settings)
 ```
 
 `LISTEN_ADDR` braucht die VPN-Adresse. Nur mit `:<port>` lauscht die App auf
@@ -110,7 +117,10 @@ jedem Deploy automatisch.
 ## Wiederherstellen
 
 Ein Backup-Ordner enthält `perfumelog.db` und `photos/` und ist damit ein
-vollständiger Datenordner.
+vollständiger Datenordner. In den Einstellungen gespeicherte API-Schlüssel
+liegen darin verschlüsselt. Auf dem Ziel muss derselbe
+`SETTINGS_ENCRYPTION_KEY` wie auf dem Quellserver gesetzt werden, sonst kann
+die App sie nicht verwenden.
 
 **Nie nur `perfumelog.db` über die vorhandene Datei kopieren.** Neben ihr liegen
 `perfumelog.db-wal` und `perfumelog.db-shm`, auch nach dem Stoppen, weil die App

@@ -1,13 +1,30 @@
 package layouts
 
 import (
+	"context"
 	"perfumelog/ui/components"
 	"perfumelog/ui/components/toast"
 )
 
+type themeContextKey int
+
+const themeKey themeContextKey = iota
+
+func WithTheme(ctx context.Context, theme string) context.Context {
+	return context.WithValue(ctx, themeKey, theme)
+}
+
+func themeFrom(ctx context.Context) string {
+	theme, _ := ctx.Value(themeKey).(string)
+	if theme == "light" || theme == "dark" {
+		return theme
+	}
+	return "system"
+}
+
 templ Base(title, description string) {
 	<!DOCTYPE html>
-	<html lang="de">
+	<html lang="de" data-theme={ themeFrom(ctx) }>
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -16,6 +33,7 @@ templ Base(title, description string) {
 			<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml"/>
 			<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"/>
 			<meta name="apple-mobile-web-app-title" content="PerfumeLog"/>
+			<script src="/assets/js/theme.js"></script>
 			<link rel="stylesheet" href="/assets/css/output.css"/>
 			@components.Scripts()
 			<script defer src="/assets/js/photo-resize.js"></script>

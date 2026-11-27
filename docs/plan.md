@@ -79,6 +79,7 @@ Eine Phase nach der anderen. Jede endet mit grünem `make check`.
 | 9 | Design v2, Regler und Zeitstrahl, Notenbilder, Dupes ([Plan](superpowers/plans/2026-11-26-design-v2.md)) | Bei 1280 und 375 px vom Nutzer abgenommen |
 | 10 | Design v3: Hintergrund, Pyramide, Richtungskreise, ml-Rest, Allrounder ([Plan](superpowers/plans/2026-11-27-design-v3.md)) | An den Haltepunkten bei 1280 und 375 px abgenommen |
 | 11 | Layering: Kombis aus zwei Parfüms, Regeln, Empfehlungen, Partner-Vorschläge, Detail-Verknüpfung ([Plan](superpowers/plans/2026-11-27-layering.md)) | Alle Regeln getestet, Symmetrie geprüft, bei 375 px bedienbar |
+| 12 | Einstellungen: System/Hell/Dunkel und verschlüsselter Fragella-Schlüssel pro Konto | Alle drei Modi bei 375 und 1280 px geprüft, Schlüsselwechsel ohne Neustart getestet |
 
 Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
 

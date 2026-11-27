@@ -27,7 +27,7 @@ Berechnet auf Hintergrund, Fläche und gedämpfter Fläche: Text erreicht mindes
 
 Punkte der Duftrichtungen haben einen dünnen Ring in der umgebenden Textfarbe, damit sie sich auch auf dunklem Grund und in ausgewählten Chips abheben.
 
-Hell und dunkel richten sich nach dem Gerät (`prefers-color-scheme`), ohne Umschalter. Dafür die `.dark`-Logik der Komponentenbibliothek passend einstellen.
+Hell und dunkel richten sich standardmäßig nach dem Gerät (`prefers-color-scheme`). Unter `/settings` wählt jedes Konto System, Hell oder Dunkel. Das serverseitig gerenderte `data-theme` und ein kleines externes Skript setzen die `.dark`-Logik vor dem Stylesheet; bei „System“ reagiert sie auch auf einen Wechsel am Gerät.
 
 **Duftrichtungen** (für Flächen, Bänder, Punkte und den Duftverlauf, **nie als Textfarbe**, nie ohne Namen in der Nähe):
 
@@ -71,7 +71,7 @@ Ein Flakon mit drei Schichten (zitrisch, blumig, holzig: Kopf, Herz, Basis) auf 
 
 Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 px. Raster in 4-px-Schritten. Linksbündig. Tippziele mindestens 44 px. Für Knöpfe, Eingaben und Auswahlfelder setzt `app.css` das zentral, nicht jede Seite einzeln.
 
-**Navigation:** Am Handy eine feste Leiste unten mit vier Zielen, mit Abstand für `safe-area-inset-bottom`. Ab 1024 px eine Leiste oben: links „PerfumeLog“, rechts die vier Ziele und „Abmelden“. Der Inhalt ist dann bis 1152 px breit, keine schmale Spalte in der Mitte. Am Handy bleibt „Abmelden“ unten in der Inventur.
+**Navigation:** Am Handy eine feste Leiste unten mit vier Zielen, mit Abstand für `safe-area-inset-bottom`. Ab 1024 px eine Leiste oben: links „PerfumeLog“, rechts die vier Ziele, „Einstellungen“ und „Abmelden“. Der Inhalt ist dann bis 1152 px breit, keine schmale Spalte in der Mitte. Am Handy bleiben „Einstellungen“ und „Abmelden“ unten in der Inventur.
 
 **Tipp-Rückmeldung:** Jeder Link, Knopf, Chip und jede Kachel wird beim Drücken sofort gedimmt (`:active`, ohne Übergang). Dauert ein Seitenwechsel länger als 100 ms, erscheint oben ein 3 px schmaler Ladebalken und das angetippte Element trägt `aria-busy`; Screenreader hören „Seite wird geladen …“. Ab 300 ms legt sich ein ruhiges Skeleton über den Inhalt, damit keine leere Seite entsteht. Es passt zur Zielseite: Startseite, Inventur, Detail, Formular, Layering, Suche und Anmeldung haben eigene Formen. Kein Ladebalken bei Sprungmarken, neuen Tabs, Zusatztasten, Downloads, fremden Adressen oder ungültigen Formularen. Beim Zurückgehen wird alles zurückgesetzt. Die Bewegung entfällt bei `prefers-reduced-motion`; Balken und Skeleton bleiben dann statisch.
 
@@ -109,6 +109,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 - **Duftdaten suchen, Warten:** Dauert eine Suche länger als 100 ms, ersetzen „Suche läuft …“ und Platzhalterzeilen die alten Treffer (einspaltig, am Handy in Form der Trefferliste). Beim Antippen eines Treffers erscheint darin „Wird geladen …“. Ein zweites Absenden während der Suche wird verworfen, damit es kein Fragella-Kontingent kostet (`loading.js`). Die Platzhalter pulsieren nur ohne `prefers-reduced-motion`
 - **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht (Marke mit Vorschlägen aus der eigenen Sammlung), optional gleich ein eigenes Foto, nach dem Speichern „Nächstes hinzufügen“
 - **Anmelden und Konto einrichten:** Unter dem Passwort steht „Passwort anzeigen“ (natives Kästchen, `show-password.js`). Bei der Login-Sperre nennt die Meldung die Restzeit in Minuten. Die Felder tragen `autocomplete`, damit Passwortmanager sie richtig füllen
+- **Einstellungen:** Zwei offene Abschnitte für „Darstellung“ und „Fragella“, ab 1024 px mit Erklärung links und Formular rechts. Die drei Farbmodi sind native Radioknöpfe mit kleiner Hell-/Dunkel-Vorschau. Solange kein Fragella-Schlüssel eingetragen ist, stehen ein Link zum Developer Dashboard, Eingabe und Speichern dort; ab 640 px stehen Eingabe und Knopf nebeneinander. Danach erscheinen nur Status, Hinweis auf die verschlüsselte Speicherung und „Löschen“. Zum Ersetzen wird der Schlüssel zuerst gelöscht. Ein Schlüssel aus der Serverkonfiguration ist hier nur lesbar
 - **Formular (Anlegen und Ändern):** vier Blöcke mit Überschrift, „Grunddaten“, „Duftverlauf“ (Noten mit Pyramiden-Symbol, Duftrichtungen), „Wann passt er?“ (Jahreszeit, Tageszeit, Anlass) und „Dein Eindruck“, dazu „Extras“. Selten Gebrauchtes ist eingeklappt (natives `details`): Noten ohne Aufteilung, Hauptrichtung, Herstellerangaben, Dupe, Notiz und Link. Hat ein Bereich schon einen Wert, ist er offen. Verlangt der Browser eine Korrektur in einem zugeklappten Bereich, klappt `open-invalid.js` ihn auf
 
 ## Notenbilder

@@ -9,7 +9,11 @@ import (
 
 // saveTitleImage copies the picture of a Fragella hit once. The client refuses any other host.
 func (s *Server) saveTitleImage(ctx context.Context, userID, perfumeID int64, address string) error {
-	data, err := s.lookup.fragella.DownloadImage(ctx, address)
+	client := s.lookup.fragellaFor(userID)
+	if client == nil {
+		return fmt.Errorf("download title image: no Fragella client")
+	}
+	data, err := client.DownloadImage(ctx, address)
 	if err != nil {
 		return err
 	}

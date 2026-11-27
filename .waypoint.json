@@ -150,7 +150,12 @@
       "id": "30",
       "title": "Teil B aus docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md: B1 Loopback-Standards und B2 Release-Builds gebaut; offen: B3 README mit Bildschirmfotos, B4 gitleaks/Aufgabe 18/SECURITY_AUDIT/Testdaten, GitHub-Release durch den Nutzer",
       "status": "TODO"
+    },
+    {
+      "id": "31",
+      "title": "Phase 12: Einstellungen mit System/Hell/Dunkel pro Konto, verschlüsseltem Fragella-Schlüssel (AES-256-GCM), Servervariable mit Vorrang, Schlüsselwechsel ohne Neustart und kontobezogenen Clients/Caches. Einstellungsseite im Magazin-Stil mit Theme-Vorschauen. make check, Race-Tests und Browser bei 375/1280 px auf Startseite, Inventur, Detail, Layering und Einstellungen geprüft; nicht geprüft: echter Fragella-Key und Deploy auf dem Pi",
+      "status": "DONE"
     }
   ],
-  "updated_at": "2026-11-27T20:05:00Z"
+  "updated_at": "2026-11-27T19:53:23Z"
 }

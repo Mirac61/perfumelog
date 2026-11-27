@@ -12,6 +12,7 @@ import (
 	"perfumelog/internal/source/scento"
 	"perfumelog/internal/store"
 	"perfumelog/ui/assets"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -20,15 +21,18 @@ import (
 )
 
 type Server struct {
-	config     Config
-	store      *store.Store
-	auth       *auth.Service
-	lockout    *loginLockout
-	photoLimit *httprate.RateLimiter
-	perfumes   *store.PerfumeStore
-	combos     *store.ComboStore
-	photos     *photo.Store
-	lookup     *lookup
+	config          Config
+	store           *store.Store
+	auth            *auth.Service
+	lockout         *loginLockout
+	photoLimit      *httprate.RateLimiter
+	perfumes        *store.PerfumeStore
+	combos          *store.ComboStore
+	settings        *store.SettingsStore
+	photos          *photo.Store
+	lookup          *lookup
+	fragellaOptions fragella.Options
+	settingsMu      sync.Mutex
 }
 
 // OpenAuth richtet Datenordner und Datenbank ein und baut den Auth-Dienst.
@@ -66,7 +70,7 @@ func New(cfg Config) (*Server, error) {
 	perfumesStore := store.NewPerfumeStore(database.DB())
 	combosStore := store.NewComboStore(database.DB(), perfumesStore)
 
-	return &Server{
+	server := &Server{
 		config:     cfg,
 		store:      database,
 		auth:       service,
@@ -74,9 +78,15 @@ func New(cfg Config) (*Server, error) {
 		photoLimit: newPhotoUploadLimiter(),
 		perfumes:   perfumesStore,
 		combos:     combosStore,
+		settings:   store.NewSettingsStore(database.DB()),
 		photos:     photo.NewStore(photosDir),
 		lookup:     newLookup(fragellaClient(cfg.FragellaAPIKey), scento.New(scento.BaseURL)),
-	}, nil
+	}
+	if err := server.loadFragellaClients(); err != nil {
+		_ = database.Close()
+		return nil, err
+	}
+	return server, nil
 }
 
 func fragellaClient(apiKey string) *fragella.Client {
@@ -84,6 +94,13 @@ func fragellaClient(apiKey string) *fragella.Client {
 		return nil
 	}
 	return fragella.New(apiKey, fragella.Options{})
+}
+
+func (s *Server) newFragellaClient(apiKey string) *fragella.Client {
+	if apiKey == "" {
+		return nil
+	}
+	return fragella.New(apiKey, s.fragellaOptions)
 }
 
 func (s *Server) Close() error { return s.store.Close() }
@@ -113,9 +130,14 @@ func (s *Server) routes() http.Handler {
 
 	r.Group(func(r chi.Router) {
 		r.Use(s.authentication())
+		r.Use(s.loadTheme)
 		r.Get("/", s.home)
 		r.Get("/collection", s.collection)
 		r.Get("/credits", s.credits)
+		r.Get("/settings", s.settingsPage)
+		r.Post("/settings/theme", s.settingsTheme)
+		r.Post("/settings/fragella-key", s.settingsFragellaKey)
+		r.Post("/settings/fragella-key/delete", s.settingsFragellaKeyDelete)
 
 		r.Get("/perfumes/new", s.perfumeForm)
 		r.Post("/perfumes", s.perfumeCreate)

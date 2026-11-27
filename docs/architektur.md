@@ -55,6 +55,7 @@ internal/
   store/               SQL und migrations/
   source/              Duftdaten holen: source.go, fragella/, scento/
   recommend/           „Was trage ich?“ als reine Funktionen
+  settings/            Theme-Werte und AES-GCM für API-Schlüssel
   photo/               Prüfen, neu kodieren, Vorschaubild, Dateien
   web/                 Router, Middleware, Rate Limits, Handler
 ui/
@@ -66,7 +67,7 @@ deploy/                deploy.sh, backup.sh, perfumelog.service
 
 Abhängigkeiten zeigen nach innen: `web` benutzt die anderen Pakete, `perfume` benutzt keines davon. `recommend` kennt nur `perfume`. Legt die shadcn-templ-CLI andere Pfade an, gelten ihre.
 
-**Konfiguration** nur über Umgebungsvariablen: `LISTEN_ADDR` (Standard `127.0.0.1:8090`), `DATA_DIR`, `ALLOWED_HOSTS`, `COOKIE_SECURE`, `SETUP_TOKEN`, `FRAGELLA_API_KEY` (optional), `DEV_NO_LOGIN` (nur Entwicklung). Auf Loopback-Adressen sind `DATA_DIR` (Standard `./data`) und `ALLOWED_HOSTS` (Standard `localhost,127.0.0.1`) freiwillig; für jede andere Adresse bleiben beide Pflicht. `SETUP_TOKEN` ist immer Pflicht. Fehlt eine Pflichtangabe, bricht der Start mit klarer Meldung ab. Eine `.env.example` mit Platzhaltern gehört ins Repo.
+**Serverkonfiguration** über Umgebungsvariablen: `LISTEN_ADDR` (Standard `127.0.0.1:8090`), `DATA_DIR`, `ALLOWED_HOSTS`, `COOKIE_SECURE`, `SETUP_TOKEN`, `FRAGELLA_API_KEY` (optional), `SETTINGS_ENCRYPTION_KEY`, `DEV_NO_LOGIN` (nur Entwicklung). Auf Loopback-Adressen sind `DATA_DIR` (Standard `./data`) und `ALLOWED_HOSTS` (Standard `localhost,127.0.0.1`) freiwillig; für jede andere Adresse bleiben beide Pflicht. `SETUP_TOKEN` ist immer Pflicht. Fehlt eine Pflichtangabe, bricht der Start mit klarer Meldung ab. Eine `.env.example` mit Platzhaltern gehört ins Repo. Theme und Fragella-Schlüssel liegen pro Konto in `user_settings` und werden unter `/settings` gepflegt. `FRAGELLA_API_KEY` hat dabei Vorrang vor dem Datenbankwert.
 
 ## 4. Datenbank
 
@@ -82,6 +83,7 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `photos` | `id`, `perfume_id`, `file_name`, `origin` (own, source), `position`, `created_at` |
 | `combos` | `id`, `user_id`, `first_perfume_id`, `second_perfume_id`, `rating`, `note`, `created_at`, `updated_at` |
 | `combo_tags` | `combo_id`, `kind` (occasion, season), `value` |
+| `user_settings` | `user_id` (Schlüssel), `theme` (system, light, dark), `fragella_api_key` (verschlüsseltes BLOB oder `NULL`) |
 
 - Sillage, Haltbarkeit und `liking`: Zahl von 1 bis 5 oder `NULL` für „noch offen“
 - `remaining_ml`: Ganze Zahl `>= 0` oder `NULL` für „nicht angegeben“ (Migration 005, mit Phase 10 / Design v3). Aus dem ml-Rest folgt die Stufe `fill_level`
@@ -110,6 +112,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `GET /layering`, `GET /layering/new`, `POST /layering` | Layering: Übersicht, Partner-Vorschläge, Paar-Analyse (`?first=&second=`), Kombi speichern |
 | `GET /layering/{id}/edit`, `POST /layering/{id}`, `POST /layering/{id}/delete` | Kombi bearbeiten und löschen |
 | `GET /credits` | Bildnachweis der Notenbilder (Phase 9) |
+| `GET /settings`, `POST /settings/theme` | Einstellungen und Farbmodus |
+| `POST /settings/fragella-key`, `POST /settings/fragella-key/delete` | Fragella-Schlüssel verschlüsselt speichern oder löschen |
 | `GET /health`, `GET /assets/*` | Betrieb |
 
 Ohne Anmeldung erreichbar sind nur `/login`, `/register`, `/health` und `/assets/*`. **Kein `GET` ändert etwas.**
@@ -160,7 +164,9 @@ Die IP kommt nur aus `RemoteAddr`. `X-Forwarded-For` und `X-Real-IP` nicht vertr
 **Betrieb**
 - Protokoll mit `log/slog`: fehlgeschlagene Logins, Fehler und die Dauer jeder Suche bei einer Datenquelle (ohne Suchbegriff; Fehlermeldungen können ihn in der Adresse enthalten). Nie Passwörter, Tokens, Cookies oder API-Keys
 - Fehlerseiten verraten keine Interna
-- Geheimnisse nur in der systemd-Override-Datei auf dem Pi. `systemctl edit` legt sie mit `644` an, deshalb danach `chmod 600`. Über `systemctl show` bleiben die Werte für lokale Benutzer lesbar
+- `SETUP_TOKEN`, `SETTINGS_ENCRYPTION_KEY` und ein optionaler `FRAGELLA_API_KEY` stehen nur in der systemd-Override-Datei auf dem Pi. `systemctl edit` legt sie mit `644` an, deshalb danach `chmod 600`. Über `systemctl show` bleiben die Werte für lokale Benutzer lesbar
+- Unter `/settings` eingetragene API-Schlüssel werden mit AES-256-GCM und zufälligem Nonce verschlüsselt. Der 32-Byte-`SETTINGS_ENCRYPTION_KEY` ist Base64-kodiert und steht nicht in der Datenbank. Sobald ein verschlüsselter Schlüssel existiert, ist er zum Start Pflicht. Der Klartext erscheint nie im HTML oder Protokoll; jeder Fragella-Client und alle gemerkten Suchen bleiben kontobezogen
+- Backups enthalten nur verschlüsselte API-Schlüssel. Zum Wiederherstellen ihrer Verwendung muss derselbe `SETTINGS_ENCRYPTION_KEY` gesetzt sein
 - systemd: `MemoryMax=256M`, `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` nur für den Datenordner. `MemoryMax` ist auf dem Pi derzeit **wirkungslos**, weil der Memory-cgroup-Controller nicht aktiviert ist. Den Speicher begrenzen praktisch die Upload-Grenzen und dass nur ein Bild gleichzeitig verarbeitet wird
 
 **Mit Tests absichern:** Konto B sieht nichts von Konto A (auch keine Fotos), Login-Sperre, zweite Registrierung abgelehnt, fremder `Origin` abgelehnt, geschützte Route ohne Sitzung, zu großes oder falsches Bild.

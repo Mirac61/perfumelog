@@ -2,6 +2,8 @@
 @import "./tw-animate.css";
 @import "./shadcn-tailwind.css";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
+
 /* Schriften (selbst gehostet, OFL-Lizenz in ui/assets/fonts/) */
 
 @font-face {
@@ -110,9 +112,10 @@
 }
 
 /* Richtung B („Magazin“) aus docs/design.md: warme Neutraltöne, offenes Layout.
-   Hell/dunkel folgt dem Gerät (prefers-color-scheme), ohne Umschalter. */
+   theme.js setzt .dark; die Media-Query deckt System ohne JavaScript ab. */
 
 :root {
+  color-scheme: light;
   --background: #F4F1EC;
   --foreground: #221F1A;
   --card: #FBF9F5;
@@ -134,8 +137,32 @@
   --radius: 0.5rem;
 }
 
+:root.dark,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1B1916;
+  --foreground: #EFEBE4;
+  --card: #24211D;
+  --card-foreground: #EFEBE4;
+  --popover: #24211D;
+  --popover-foreground: #EFEBE4;
+  --primary: #EFEBE4;
+  --primary-foreground: #24211D;
+  --secondary: #2C2824;
+  --secondary-foreground: #EFEBE4;
+  --muted: #2C2824;
+  --muted-foreground: #AFA89C;
+  --accent: #2C2824;
+  --accent-foreground: #EFEBE4;
+  --destructive: #F08A9B;
+  --border: #36322C;
+  --input: #7A7367;
+  --ring: #7A7367;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme="system"]:not(.dark) {
+    color-scheme: dark;
     --background: #1B1916;
     --foreground: #EFEBE4;
     --card: #24211D;

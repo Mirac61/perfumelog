@@ -104,7 +104,7 @@ func (s *Server) storeCreatedPerfume(r *http.Request, userID int64, item perfume
 }
 
 func (s *Server) fetchOptionalTitleImage(r *http.Request, userID, id int64, origin perfume.Source, imageURL string) {
-	wantsTitleImage := origin == perfume.SourceFragella && imageURL != "" && s.lookup.fragella != nil
+	wantsTitleImage := origin == perfume.SourceFragella && imageURL != "" && s.lookup.fragellaFor(userID) != nil
 	if !wantsTitleImage {
 		return
 	}
@@ -283,9 +283,9 @@ func (s *Server) renderFormStatus(w http.ResponseWriter, r *http.Request, data p
 		return
 	}
 	if data.ID == 0 {
-		data.Lookup.HasFragella = s.lookup.fragella != nil
+		data.Lookup.HasFragella = s.lookup.fragellaFor(userID) != nil
 		if data.Lookup.Remaining == nil {
-			data.Lookup.Remaining = s.remainingSearches(r.Context())
+			data.Lookup.Remaining = s.remainingSearches(r.Context(), userID)
 		}
 	}
 	data.Owned = owned

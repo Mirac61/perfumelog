@@ -98,11 +98,14 @@ templ Collection(data CollectionData) {
 					@tileGrid(data.Shown)
 				}
 			}
-			<form method="post" action="/logout" class="lg:hidden">
-				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost}) {
-					Abmelden
-				}
-			</form>
+			<div class="flex items-center justify-between lg:hidden">
+				<a href="/settings" class="flex min-h-11 items-center px-3 text-muted-foreground">Einstellungen</a>
+				<form method="post" action="/logout">
+					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost}) {
+						Abmelden
+					}
+				</form>
+			</div>
 		</main>
 	}
 }

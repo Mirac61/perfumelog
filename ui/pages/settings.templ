@@ -1,0 +1,162 @@
+package pages
+
+import (
+	"perfumelog/internal/settings"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/layouts"
+)
+
+type SettingsData struct {
+	Theme              settings.Theme
+	HasFragellaKey     bool
+	FragellaFromServer bool
+	EncryptionReady    bool
+	Notice             string
+	Error              string
+}
+
+templ Settings(data SettingsData) {
+	@layouts.App("Einstellungen · PerfumeLog", "Darstellung und Duftdaten einrichten.", layouts.SectionSettings) {
+		<main class="mx-auto max-w-6xl space-y-10 px-6 py-8 pb-28 lg:space-y-12 lg:px-8 lg:py-12 lg:pb-16">
+			<header class="space-y-2">
+				<h1 class="font-heading text-[44px] leading-[1.05] font-semibold tracking-[-0.025em]">Einstellungen</h1>
+				<p class="text-[17px] text-muted-foreground">PerfumeLog so einrichten, wie du es nutzt.</p>
+			</header>
+			if data.Notice != "" {
+				<p class="flex items-center gap-3 rounded-lg bg-muted p-4" role="status">
+					@icon.Check(icon.Props{Class: "size-5 shrink-0", Attributes: templ.Attributes{"aria-hidden": "true"}})
+					{ data.Notice }
+				</p>
+			}
+			if data.Error != "" {
+				<p class="text-sm text-destructive" role="alert">{ data.Error }</p>
+			}
+			<section class="grid gap-6 border-t pt-8 lg:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.3fr)] lg:gap-16" aria-labelledby="appearance-heading">
+				<div class="space-y-3">
+					<div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+						@icon.Palette(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+					</div>
+					<h2 id="appearance-heading" class="font-heading text-[22px]">Darstellung</h2>
+					<p class="max-w-sm text-sm text-muted-foreground">Wähle einen festen Modus oder lass PerfumeLog der Einstellung deines Geräts folgen.</p>
+				</div>
+				<form method="post" action="/settings/theme" class="space-y-5">
+					<div class="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Farbmodus">
+						@themeOption("system", "System", data.Theme == settings.ThemeSystem)
+						@themeOption("light", "Hell", data.Theme == settings.ThemeLight)
+						@themeOption("dark", "Dunkel", data.Theme == settings.ThemeDark)
+					</div>
+					<div class="flex justify-end">
+						@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full sm:w-auto"}) {
+							Darstellung speichern
+						}
+					</div>
+				</form>
+			</section>
+			<section class="grid gap-6 border-t pt-8 lg:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.3fr)] lg:gap-16" aria-labelledby="fragella-heading">
+				<div class="space-y-3">
+					<div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+						@icon.KeyRound(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
+					</div>
+					<h2 id="fragella-heading" class="font-heading text-[22px]">Fragella</h2>
+					<p class="max-w-sm text-sm text-muted-foreground">Ergänzt beim Anlegen Noten, Sillage, Haltbarkeit und Titelbilder. Der Schlüssel wird nur von deinem Server an Fragella gesendet.</p>
+				</div>
+				<div class="space-y-5">
+					<div class="flex items-center justify-between gap-4">
+						<div class="flex items-center gap-3">
+							if data.HasFragellaKey || data.FragellaFromServer {
+								<span class="size-2 rounded-full bg-foreground" aria-hidden="true"></span>
+								if data.FragellaFromServer {
+									<p class="font-semibold">Über Serverkonfiguration eingerichtet</p>
+								} else {
+									<p class="font-semibold">Schlüssel eingerichtet</p>
+								}
+							} else {
+								<span class="size-2 rounded-full border border-input" aria-hidden="true"></span>
+								<p class="text-muted-foreground">Noch kein Schlüssel eingerichtet.</p>
+							}
+						</div>
+						if data.HasFragellaKey && !data.FragellaFromServer {
+							<form method="post" action="/settings/fragella-key/delete">
+								@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Class: "text-destructive"}) {
+									Löschen
+								}
+							</form>
+						}
+					</div>
+					if data.FragellaFromServer {
+						<p class="text-sm text-muted-foreground">Zum Ändern oder Entfernen bearbeite FRAGELLA_API_KEY auf dem Server.</p>
+					} else if data.HasFragellaKey {
+						<p class="flex items-center gap-2 text-sm text-muted-foreground">
+							@icon.ShieldCheck(icon.Props{Class: "size-4 shrink-0", Attributes: templ.Attributes{"aria-hidden": "true"}})
+							Verschlüsselt gespeichert und nicht einsehbar. Zum Ersetzen zuerst löschen.
+						</p>
+					} else {
+						<a href="https://api.fragella.com/dashboard.html" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 hover:text-muted-foreground">
+							API-Schlüssel bei Fragella erstellen
+							@icon.ExternalLink(icon.Props{Class: "size-4", Attributes: templ.Attributes{"aria-hidden": "true"}})
+						</a>
+						if data.EncryptionReady {
+							<form method="post" action="/settings/fragella-key" class="space-y-3">
+								@label.Label(label.Props{For: "fragella-api-key"}) {
+									API-Schlüssel
+								}
+								<div class="flex flex-col gap-2 sm:flex-row">
+									@input.Input(input.Props{ID: "fragella-api-key", Name: "api_key", Type: "password", Required: true, Class: "flex-1", Attributes: passwordAttributes(templ.Attributes{"autocomplete": "off", "maxlength": "512", "placeholder": "Schlüssel hier einfügen"})})
+									@button.Button(button.Props{Type: button.TypeSubmit, Class: "shrink-0"}) {
+										Schlüssel speichern
+									}
+								</div>
+								<p class="flex items-center gap-2 text-sm text-muted-foreground">
+									@icon.ShieldCheck(icon.Props{Class: "size-4 shrink-0", Attributes: templ.Attributes{"aria-hidden": "true"}})
+									Verschlüsselt gespeichert und nie wieder angezeigt
+								</p>
+							</form>
+						} else {
+							<p class="rounded-lg bg-muted p-4" role="status">Zum Speichern muss zuerst SETTINGS_ENCRYPTION_KEY auf dem Server eingerichtet werden.</p>
+						}
+					}
+				</div>
+			</section>
+		</main>
+	}
+}
+
+templ themeOption(value string, text string, checked bool) {
+	<label class="group relative cursor-pointer space-y-3 rounded-md border border-input p-2 transition-colors has-checked:border-foreground has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring sm:p-3">
+		<input type="radio" class="sr-only" name="theme" value={ value } checked?={ checked }/>
+		<span class="flex h-14 overflow-hidden rounded-sm border border-border sm:h-16" aria-hidden="true">
+			if value == "light" {
+				@themePreviewHalf("#F4F1EC", "#DCD6CB", "#221F1A", true)
+			} else if value == "dark" {
+				@themePreviewHalf("#1B1916", "#36322C", "#EFEBE4", true)
+			} else {
+				@themePreviewHalf("#F4F1EC", "#DCD6CB", "#221F1A", false)
+				@themePreviewHalf("#1B1916", "#36322C", "#EFEBE4", false)
+			}
+		</span>
+		<span class="flex items-center justify-center gap-1.5 text-sm has-checked:font-semibold">
+			if value == "light" {
+				@icon.Sun(icon.Props{Class: "hidden size-4 sm:block", Attributes: templ.Attributes{"aria-hidden": "true"}})
+			} else if value == "dark" {
+				@icon.Moon(icon.Props{Class: "hidden size-4 sm:block", Attributes: templ.Attributes{"aria-hidden": "true"}})
+			} else {
+				@icon.Monitor(icon.Props{Class: "hidden size-4 sm:block", Attributes: templ.Attributes{"aria-hidden": "true"}})
+			}
+			{ text }
+		</span>
+	</label>
+}
+
+templ themePreviewHalf(background string, border string, foreground string, full bool) {
+	<span
+		class={ "h-full space-y-1.5 p-2", templ.KV("flex-1", !full), templ.KV("w-full", full) }
+		style={ "background:" + background }
+	>
+		<span class="block h-1.5 w-2/3 rounded-sm" style={ "background:" + foreground }></span>
+		<span class="block h-1 w-full rounded-sm" style={ "background:" + border }></span>
+		<span class="block h-1 w-4/5 rounded-sm" style={ "background:" + border }></span>
+	</span>
+}
