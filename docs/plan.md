@@ -18,18 +18,19 @@
 - Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos
 
 **Inventur:** Der Nutzer hat noch keine Bestandsliste, sie entsteht in der App.
-- Art (Flakon, Probe, Abfüllung), ml, Füllstand (voll, halb, fast leer, leer)
+- Art (Flakon, Probe, Abfüllung), ml, Füllstand (voll, halb, fast leer, leer) oder genauer Rest in ml. Aus dem ml-Rest folgt die Stufe, ein Tipp auf eine Stufe löscht den ml-Wert. Grenzen: 0 → leer, Rest <= 20% → fast leer, Rest <= 75% → halb, sonst voll
 - Zahlen oben: gesamt (ohne leere), pro Duftrichtung, fast leer
 - Suche nach Name, Marke, Note. Filter nach Richtung und Füllstand
 
-**Was trage ich?** (Startseite): Anlass wählen, optional Tag/Abend und Duftrichtung. Die Jahreszeit ist nach Datum vorausgewählt (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember) und änderbar.
+**Was trage ich?** (Startseite): Anlass wählen (Vorauswahl „Allrounder“), optional Tag/Abend und Duftrichtung. Die Jahreszeit ist nach Datum vorausgewählt (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember) und änderbar.
 
-Anlässe: Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
+Anlässe: Allrounder (Standard), Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
 
 ## Regeln der Empfehlung
 
 | Trifft zu | Punkte |
 |---|---|
+| Allrounder (kein Anlass gewählt): je angehakter Anlass beim Parfüm | +1 |
 | Anlass beim Parfüm angehakt | +3 |
 | Gewünschte Duftrichtung | +3 |
 | Jahreszeit | +2 |
@@ -41,6 +42,7 @@ Anlässe: Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
 | Ausgehen: Haltbarkeit 4 oder 5 | +1 |
 | Sport: Sillage 1 oder 2 | +1 |
 
+- Beim Allrounder geben Sillage und Haltbarkeit keine Punkte; auch Düfte mit 0 Punkten werden vorgeschlagen
 - Für Sillage und Haltbarkeit zählt „bei mir“, sonst „angegeben“. Fehlt beides, gibt es 0 Punkte
 - Leere Flaschen fallen raus
 - Gleichstand: höheres „Gefallen“ zuerst (ohne Angabe zuletzt), dann Name
@@ -64,6 +66,7 @@ Eine Phase nach der anderen. Jede endet mit grünem `make check`.
 | 7 | Was trage ich? | Jede Regel hat einen Test, jede Anzeige-Situation wurde ausprobiert |
 | 8 | Abschluss: Security- und UX-Prüfung, README | Befunde behoben oder dem Nutzer genannt |
 | 9 | Design v2, Regler und Zeitstrahl, Notenbilder, Dupes ([Plan](superpowers/plans/2026-11-26-design-v2.md)) | Bei 1280 und 375 px vom Nutzer abgenommen |
+| 10 | Design v3: Hintergrund, Pyramide, Richtungskreise, ml-Rest, Allrounder ([Plan](superpowers/plans/2026-11-27-design-v3.md)) | An den Haltepunkten bei 1280 und 375 px abgenommen |
 
 Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
 

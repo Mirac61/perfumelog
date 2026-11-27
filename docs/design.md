@@ -2,27 +2,28 @@
 
 ## Idee
 
-Farbig, ruhig, genau, wie Flakons aus farbigem Glas in einem Regal. **Farbe kommt nur von zwei Dingen: den Flakonfotos und den Duftrichtungen.** Deshalb gibt es keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt. Die Duftfarben **tragen** das Design: als Flächen und Bänder, nicht nur als kleine Punkte.
+Farbig, ruhig, genau, wie Flakons aus farbigem Glas in einem Regal. **Farbe kommt nur von zwei Dingen: den Flakonfotos und den Duftrichtungen.** Deshalb gibt es keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt. Farbe sitzt im Balken unter dem Foto, in den Richtungskreisen und im Farbregal, nirgends sonst.
 
-> **Stand v2 (26.11.2026):** Der Nutzer fand den ersten Entwurf langweilig und „typisch AI“: Farben kaum sichtbar, zu viele Kästen, kein Laptop-Layout. Abgenommen ist die Skizze [design-skizze-v2.html](design-skizze-v2.html). Umsetzung: [Plan](superpowers/plans/2026-11-26-design-v2.md).
+> **Stand v3 (27.11.2026):** Feedbackrunde 1 aus den Screenshots des Nutzers umgesetzt nach [Plan](superpowers/plans/2026-11-27-design-v3.md). Weniger Farbe (keine Farbrahmen mehr ums Foto, kein Balken neben den Noten), Richtungskreise in drei Größen statt Pillen, Pyramiden-Symbole je Schicht, Stift- und Info-Symbole, echter Zeitstrahl, Allrounder-Start, Bestand in ml, direkte Nachlesen-Links.
 
-Das eine Wiedererkennungsmerkmal ist der **Duftverlauf**: Kopf, Herz und Basis untereinander in der Reihenfolge, in der man sie riecht. Ein senkrechter Balken links wird von Schicht zu Schicht kräftiger. Keine gezeichnete Dreiecks-Pyramide, auf 375 px wäre darin kein Platz für Text. Der Duftverlauf bekommt keine Zeitangaben. Zeiten gibt es nur beim Zeitstrahl der Haltbarkeit, und nur die dokumentierten (siehe unten).
+Das eine Wiedererkennungsmerkmal ist der **Duftverlauf**: Kopf, Herz und Basis untereinander in der Reihenfolge, in der man sie riecht. Ein Pyramiden-Symbol links zeigt die jeweilige Schicht. Keine gezeichnete Dreiecks-Pyramide, auf 375 px wäre darin kein Platz für Text. Der Duftverlauf bekommt keine Zeitangaben. Zeiten gibt es nur beim Zeitstrahl der Haltbarkeit, und nur die dokumentierten (siehe unten).
 
 ## Farben
 
-Die Werte gehören in die CSS-Variablen, die `shadcn-templ init` anlegt (`--background`, `--foreground`, `--card`, `--primary`, …). Kein zweites Token-System daneben.
+Gewählte Richtung: **B „Magazin“ (Editorial)** mit warmen Neutraltönen und offenem Layout ohne Kasten-Optik. Die Werte gehören in die CSS-Variablen, die `shadcn-templ init` anlegt (`--background`, `--foreground`, `--card`, `--primary`, …). Kein zweites Token-System daneben.
 
 | Rolle | Hell | Dunkel |
 |---|---|---|
-| Hintergrund | `#F6F7F9` | `#16171E` |
-| Fläche | `#FFFFFF` | `#20222C` |
-| Text, auch Hauptknopf | `#1C1F2A` | `#ECEDF3` |
-| Nebentext | `#555B6E` | `#A9AEBF` |
-| Rahmen von Eingaben, Fokusring | `#858B9E` | `#6E7488` |
-| Trennlinien, leere Balkenfelder | `#D5D9E2` | `#363948` |
-| Gefahr | `#A8233B` | `#F08A9B` |
+| Hintergrund (`--background`) | `#F4F1EC` | `#1B1916` |
+| Fläche (`--card`, `--popover`) | `#FBF9F5` | `#24211D` |
+| Gedämpfte Fläche (`--muted`, `--secondary`, `--accent`) | `#E9E4DA` | `#2C2824` |
+| Text, auch Hauptknopf (`--foreground`, `--primary`) | `#221F1A` | `#EFEBE4` |
+| Nebentext (`--muted-foreground`) | `#5E574C` | `#AFA89C` |
+| Rahmen von Eingaben, Fokusring (`--input`, `--ring`) | `#847C70` | `#7A7367` |
+| Trennlinien, leere Balkenfelder (`--border`) | `#DCD6CB` | `#36322C` |
+| Gefahr (`--destructive`) | `#A8233B` | `#F08A9B` |
 
-Berechnet: Text, Nebentext und Gefahr erreichen mindestens 4,5:1, die Rahmenfarbe mindestens 3:1, jeweils auf Hintergrund und Fläche. Text auf dem Hauptknopf nutzt die Flächenfarbe. Der Fokusring ist mindestens 2 px stark und hat 2 px Abstand zum Element. Die Farbe für Trennlinien ist bewusst leise und erreicht keine 3:1: Sie trennt oder ist Hintergrund einer Skala, bei der der Wert immer als Wort danebensteht. Rahmen, an denen man ein Bedienelement erkennt, nehmen die Rahmenfarbe.
+Berechnet auf Hintergrund, Fläche und gedämpfter Fläche: Text erreicht mindestens 12,3:1, Nebentext mindestens 5,6:1, Gefahr mindestens 5,5:1 (gefordert je 4,5:1), die Rahmenfarbe mindestens 3,1:1 (gefordert 3,0:1). Text auf dem Hauptknopf nutzt die Flächenfarbe. Der Fokusring ist mindestens 2 px stark und hat 2 px Abstand zum Element. Die Farbe für Trennlinien ist bewusst leise und erreicht keine 3:1: Sie trennt Abschnitte oder ist Hintergrund einer Skala, bei der der Wert immer als Wort danebensteht. Rahmen, an denen man ein Bedienelement erkennt, nehmen die Rahmenfarbe.
 
 Punkte der Duftrichtungen haben einen dünnen Ring in der umgebenden Textfarbe, damit sie sich auch auf dunklem Grund und in ausgewählten Chips abheben.
 
@@ -49,7 +50,13 @@ Selbst gehostet als `woff2`, keine Google-Fonts-Einbindung. Beide unter der Open
 - **Bricolage Grotesque** (600): Parfümnamen und Seitentitel
 - **Atkinson Hyperlegible Next** (400, 600): alles andere, gut lesbar auf kleinen Bildschirmen
 
-Größen: 14, 16 (Fließtext, auch in Eingaben, sonst zoomt das iPhone), 20, 28 px.
+**Textstufen:**
+- **Seitentitel (`h1`):** 44 px, kräftig (`600`), enge Laufweite (`-0.025em`), Zeilenhöhe `1.05`
+- **Untertitel** (Marke · Konzentration · Jahr, Bestandszusammenfassung): 17 px, gedämpft
+- **Kachel- und Gruppentitel:** 18 bis 20 px, kräftig
+- **Notennamen:** 17 px, kräftig (`600`)
+- **Fließtext, Werte und Eingaben:** 16 px normal (sonst zoomt das iPhone)
+- **Abschnittsüberschriften und Unterlabels** (Kopfnote/Herznote/Basisnote, angegeben/bei mir, Jahreszeit/Tageszeit/Anlass): 12 px, Großbuchstaben, weit gesperrt (`0.1em` bis `0.16em`), gedämpft
 
 ## Layout
 
@@ -59,26 +66,33 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 
 | Seite | Ab 1024 px | Handy |
 |---|---|---|
-| Was trage ich? | Auswahl links, Vorschläge rechts | untereinander, Anlässe als große Wörter in zwei Spalten |
+| Was trage ich? | Auswahl links, Vorschläge rechts | Top-Vorschläge oben als wischbare Slides (je ein Duft sichtbar), Auswahl darunter |
 | Inventur | 4 Spalten, ab 1280 px 5, darüber das Farbregal | 2 Spalten (ab 640 px 3) |
 | Parfüm | Fotos links, Angaben rechts | untereinander |
 | Anlegen, Ändern | zwei Spalten | eine Spalte |
 
-**Wenige Kästen.** Ordnung entsteht durch Abstand, Schriftgröße und Trennlinien. Einen Rahmen bekommen nur Eingaben und Auswahlknöpfe, die man daran erkennt. Keine Rahmen um Vorschläge, Meldungen, Trefferlisten und leere Ansichten. Meldungen sind eine ruhig gefüllte Fläche, Trefferlisten haben Trennlinien.
+**Wenige Kästen (Magazin-Layout).** Ordnung entsteht durch Abstand, klare Textstufen und durchgehende feine Trennlinien (`border-t`) über den Abschnitten. Einen Rahmen bekommen nur Eingaben und Auswahlknöpfe, die man daran erkennt. Keine Rahmen oder Karten um Vorschläge, Abschnitte, Meldungen, Trefferlisten und leere Ansichten. Auch die untere Navigationsleiste am Handy nutzt den warmen Seitengrund. Meldungen sind eine ruhig gefüllte Fläche, Trefferlisten haben Trennlinien.
+
+## Formen
+
+- **Drei Stufen (passend zu Richtung B „Magazin“):** große Flächen, Dialoge und Fotos 8 px, Knöpfe, Eingaben, Chips und Füllstand 6 px, kleine Teile (Farbbalken, Vorschaubilder, Farbregal) 4 px. Innen ist nie runder als außen
+- **Keine Pillenform:** `rounded-full` bleibt nur bei echten Kreisen (Notenfoto, Richtungskreis, Punkte auf dem Zeitstrahl, Gefallen-Punkte, Radioknopf). Keine Pillen bei Badges oder Chips
+- **Squircle-Zugabe:** Für Browser mit Unterstützung `@supports (corner-shape: squircle) { … corner-shape: squircle; }`
 
 ## Farbe im Einsatz
 
 - **Hauptrichtung:** Jeder Duft hat eine. Sie ist wählbar, sobald er mehrere Richtungen hat. Ohne Wahl gilt die erste in der Reihenfolge der Tabelle oben. Aus einer Datenquelle ist es deren erste (stärkste) Richtung
-- **Farbfläche:** Das Foto liegt mit Rand auf einer Fläche in der Farbe der Hauptrichtung. Ohne Richtung ist die Fläche ruhig (`--muted`). Ohne Foto stehen dort die Anfangsbuchstaben auf einem ruhigen Feld, nie als Text direkt auf der Farbe
-- **Farbband:** ein Streifen mit gleich breiten Abschnitten für alle Richtungen eines Dufts, darunter die Namen als kleiner Text
-- **Duftverlauf:** Der Balken hat die Farbe der Hauptrichtung und wird von Kopf zu Basis kräftiger (35, 65, 100 Prozent)
+- **Fotofläche:** Das Foto liegt ruhig auf neutralem Grund (`--muted`) ohne Randabstand; in der Detailgalerie stehen vorhandene Fotos frei ohne Kasten
+- **Farbbalken und Farbband:** ein Streifen mit gleich breiten Abschnitten für alle Richtungen eines Dufts direkt unter dem Foto (`colorBar` bei Vorschlägen und unter der Detailgalerie; `colorBand` zusätzlich mit den Namen als kleiner Text in Kacheln)
+- **Richtungskreise:** Farbiger Kreis und Name daneben, wie bei Parfumo, in drei Größen (groß, mittel, klein), berechnet aus den Noten. Daneben der Hinweis „Größe aus den Noten geschätzt“
+- **Pyramiden-Symbol:** je Schicht im Duftverlauf ein eigenes Dreiecks-Symbol
 - **Farbregal** (Inventur): ein durchgehendes Band ohne Lücken, auch am Handy in einer Zeile. Seine Abschnitte sind so breit wie der Anteil der Richtung an allen vergebenen Richtungen. Darunter eine Legende mit Farbe, Name und Zahl, am Handy zweispaltig. Die Legendeneinträge sind die Filter-Links, mindestens 44 px hoch. Beim Filtern treten die anderen Abschnitte im Band zurück
 
 ## Seiten
 
-- **Was trage ich?:** Die Anlässe sind große Wörter, der gewählte ist kräftig mit einem Farbstrich darunter in der Farbe des besten Vorschlags (ohne Vorschlag in Textfarbe). Bester Vorschlag groß auf seiner Farbfläche, die zwei anderen kompakt. Die Rangfolge ist sichtbar
-- **Inventur:** Kacheln mit Farbfläche (3:4), darunter Farbband, Name, Marke. Zahlen, Suche, Farbregal und Füllstand-Filter darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
-- **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos, Name mit Richtungen und Dupe, Duftverlauf mit Notenbildern, Sillage, Haltbarkeit, weitere Angaben, „Bestand“ mit vier Knöpfen für den Füllstand, „Nachlesen“, eingeklappt „Fotos verwalten“ (ohne Fotos offen). Auf den Fotos selbst liegen keine Knöpfe
+- **Was trage ich?:** Startet mit der Vorauswahl „Allrounder“, zeigt sofort Vorschläge. Am Handy stehen die Top-Vorschläge oben als wischbare Slides (immer ein Duft sichtbar, per Wischen der nächste), darunter die Auswahl („Wofür?“ als große Wörter, der gewählte kräftig mit Strich darunter in Textfarbe). Ab 1024 px steht die Auswahl links, rechts der beste Vorschlag groß und die zwei anderen kompakt. Die Rangfolge ist sichtbar
+- **Inventur:** Kacheln mit ruhiger Fotofläche (3:4), darunter Farbband, Name, Marke. Zahlen, Suche, Farbregal und Füllstand-Filter darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
+- **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos mit Vorschaubildern ab zwei Fotos, Name mit Dupe, Duftrichtungen als Kreise, Duftverlauf mit Notenbildern und Info-Knopf für den Bildnachweis, Sillage und Haltbarkeit mit Zeitstrahl und Stift-Knopf zum Verstellen, „Passt zu“ mit Icons in drei Reihen, „Bestand“ mit Stufen und Rest in ml, „Nachlesen“ mit direkten Links zu Parfumo und Fragrantica, eingeklappt „Fotos verwalten“ (ohne Fotos offen). Auf den Fotos selbst liegen keine Knöpfe
 - **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht, nach dem Speichern „Nächstes hinzufügen“
 
 ## Notenbilder
@@ -86,7 +100,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder neben dem Namen, wie bei Fragrantica.
 
 - Nur frei lizenzierte Fotos von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA, **kein** NC oder ND), fest im Programm unter `ui/assets/notes/`. Nie Bilder von Fragrantica oder Parfumo, nie von fremden Servern nachladen
-- Jedes Bild hat in `ui/assets/notes/credits.json` Titel, Urheber, Lizenz und Quelle. Die Seite `/credits` („Bildnachweis“, verlinkt unter dem Duftverlauf) zeigt das an
+- Jedes Bild hat in `ui/assets/notes/credits.json` Titel, Urheber, Lizenz und Quelle. Die Seite `/credits` („Bildnachweis“) ist über einen Info-Symbol-Knopf neben der Überschrift des Duftverlaufs verlinkt
 - Eine Note findet ihr Bild über eine Namenstabelle in Deutsch und Englisch, ohne Rücksicht auf Groß- und Kleinschreibung und doppelte Leerzeichen. Nur ganze Namen zählen („Rosmarin“ ist keine „Rose“)
 - Unbekannte Noten bekommen einen ruhigen Kreis mit dem Anfangsbuchstaben
 - Das Bild ist Schmuck (`alt=""`), der Name steht immer als Text daneben
@@ -95,11 +109,11 @@ Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder n
 
 **Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5). Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** ist ein fünfter Regler („noch offen“, „1 von 5“ bis „5 von 5“).
 
-**Auf der Detailseite** lassen sich die vier Werte für Sillage und Haltbarkeit unter „Werte verstellen“ ändern und speichern, ohne das ganze Formular.
+**Auf der Detailseite** lassen sich die vier Werte für Sillage und Haltbarkeit über einen Stift-Knopf (`icon.Pencil`) in der Abschnittsüberschrift ändern und speichern, ohne das ganze Formular.
 
 **Auf der Detailseite:**
-- **Haltbarkeit als Zeitstrahl** von 0 bis „über 12 Stunden“ mit zwei Zeilen, „angegeben“ und „bei mir“. Markiert ist der Zeitraum der Stufe. Die Abschnitte schließen lückenlos an: 0–2, 2–4, 4–8, 8–12, ab 12 Stunden. Als Text stehen die Wörter aus [datenquellen.md](datenquellen.md): „unter 2“, „2 bis 3“, „4 bis 7“, „8 bis 12“, „über 12 Stunden“
-- **Sillage** hat keine Zeit: dieselbe Darstellung mit fünf gleich breiten Stufen von „hautnah“ bis „raumfüllend“
+- **Haltbarkeit als Zeitstrahl:** Durchgehende 2-px-Achse mit Marken von 0 bis „über 12 Stunden“ mit zwei Zeilen, „angegeben“ (umrandet) und „bei mir“ (gefüllt). Markiert ist der Zeitraum der Stufe mit Punkten an den Enden (ab 12 Stunden nach rechts offen). Die Abschnitte schließen lückenlos an: 0–2, 2–4, 4–8, 8–12, ab 12 Stunden. Als Text stehen die Wörter aus [datenquellen.md](datenquellen.md): „unter 2“, „2 bis 3“, „4 bis 7“, „8 bis 12“, „über 12 Stunden“
+- **Sillage:** Dieselbe 2-px-Achse mit fünf Haltepunkten von „hautnah“ bis „raumfüllend“, der Wert als großer Punkt
 - Beide immer mit Wort, nie nur als Grafik
 
 ## Dupe
@@ -121,14 +135,13 @@ Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ 
 | Formulare | Field, Input, Textarea, Native Select, Radio Group |
 | Mehrfachauswahl (Duftrichtungen, Jahreszeit, Tageszeit, Anlass) | eigener Auswahl-Chip |
 | Sillage, Haltbarkeit, Gefallen | eigener Schieberegler |
-| Duftrichtungen | Badge |
 | Löschen bestätigen | Alert Dialog |
 | Filter am Handy | eigene Filter-Chips (Links), kein Sheet nötig |
 | Rückmeldung | Toast |
 | Leere Ansichten | eigener Baustein mit Knopf zum nächsten Schritt |
 | Laden | Spinner, Skeleton |
 
-Selbst gebaut werden nur: Navigation, Duftverlauf, Zeitstrahl, Schieberegler, Farbfläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
+Selbst gebaut werden nur: Navigation, Duftverlauf, Richtungskreise, Passung („Passt zu“), Zeitstrahl, Schieberegler, Fotofläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
 
 Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer Einfachauswahl (Tag oder Abend auf der Startseite) ein Radioknopf: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
 
@@ -138,7 +151,7 @@ Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer E
 
 ## Texte und Zustände
 
-- Deutsch, du-Form, normale Groß- und Kleinschreibung
+- Deutsch, du-Form, normale Groß- und Kleinschreibung im Fließtext und auf Knöpfen (Großbuchstaben nur für kurze Abschnittsüberschriften und Unterlabels)
 - Knöpfe mit Verb: „Parfüm speichern“, „Foto hinzufügen“. Nicht „OK“ oder „Absenden“
 - Jede Ansicht hat Zustände für leer, lädt und Fehler. Die leere Inventur lädt zum ersten Eintrag ein
 - Fehler sagen, was passiert ist und was man tun kann, z. B. „Fragella-Kontingent ist leer. Such bei Scento oder trag das Parfüm selbst ein.“
@@ -146,4 +159,4 @@ Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer E
 
 ## Nicht
 
-Farbverläufe, Glas-Effekte, Leuchten, Deko-Animationen, überall dieselbe Karte mit Schatten, Großbuchstaben-Labels, Emojis. Bewegung nur als Antwort auf eine Aktion (150 bis 200 ms), mit `prefers-reduced-motion` abschaltbar.
+Farbverläufe, Glas-Effekte, Leuchten, Deko-Animationen, überall dieselbe Karte mit Schatten, Emojis. Bewegung nur als Antwort auf eine Aktion (150 bis 200 ms), mit `prefers-reduced-motion` abschaltbar.

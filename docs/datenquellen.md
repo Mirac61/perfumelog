@@ -105,7 +105,7 @@ Noten bleiben so, wie die Quelle sie liefert (meist englisch), und sind änderba
 
 Der Nutzer liest dort nur nach, ob sich ein Kauf lohnt. Die App **liest diese Seiten nicht aus**.
 
-- Auf der Detailseite zwei Knöpfe, die eine normale Websuche öffnen, z. B. `https://duckduckgo.com/?q=<Marke>+<Name>+parfumo`
+- Auf der Detailseite zwei Knöpfe, die direkt zur Suche auf der jeweiligen Seite führen (oder die gespeicherte Seite öffnen, wenn `reference_url` dorthin zeigt)
 - Ein selbst eingefügter Link kann als `reference_url` gespeichert werden
 - Werte von dort trägt der Nutzer von Hand ein
 

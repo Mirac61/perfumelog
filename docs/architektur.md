@@ -76,12 +76,13 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 |---|---|
 | `users` | `id`, `email` (eindeutig, `COLLATE NOCASE`), `password_hash`, `created_at` |
 | `sessions` | `token_hash` (Schlüssel), `user_id`, `created_at`, `expires_at` |
-| `perfumes` | `id`, `user_id`, `name`, `brand`, `concentration`, `release_year`, `bottle_kind` (bottle, sample, decant), `size_ml`, `fill_level` (full, half, low, empty), `listed_sillage`, `own_sillage`, `listed_longevity`, `own_longevity`, `liking`, `personal_note`, `reference_url`, `main_direction`, `dupe_of_name`, `dupe_of_brand`, `source` (manual, fragella, scento), `source_reference`, `source_fetched_at`, `created_at`, `updated_at` |
+| `perfumes` | `id`, `user_id`, `name`, `brand`, `concentration`, `release_year`, `bottle_kind` (bottle, sample, decant), `size_ml`, `remaining_ml`, `fill_level` (full, half, low, empty), `listed_sillage`, `own_sillage`, `listed_longevity`, `own_longevity`, `liking`, `personal_note`, `reference_url`, `main_direction`, `dupe_of_name`, `dupe_of_brand`, `source` (manual, fragella, scento), `source_reference`, `source_fetched_at`, `created_at`, `updated_at` |
 | `perfume_notes` | `perfume_id`, `layer` (top, heart, base, unsorted), `position`, `name` |
 | `perfume_tags` | `perfume_id`, `kind` (direction, season, daytime, occasion), `value` |
 | `photos` | `id`, `perfume_id`, `file_name`, `origin` (own, source), `position`, `created_at` |
 
 - Sillage, Haltbarkeit und `liking`: Zahl von 1 bis 5 oder `NULL` für „noch offen“
+- `remaining_ml`: Ganze Zahl `>= 0` oder `NULL` für „nicht angegeben“ (Migration 005, mit Phase 10 / Design v3). Aus dem ml-Rest folgt die Stufe `fill_level`
 - `main_direction`, `dupe_of_name`, `dupe_of_brand`: Text, leer für „nicht gesetzt“ (Migrationen 003 und 004, mit Phase 9). Ob das Original eines Dupes in der Sammlung ist, wird beim Anzeigen über Name und Marke geprüft, es gibt bewusst keinen Fremdschlüssel
 - Feste Wertelisten per `CHECK` in der Datenbank **und** als Typen in `internal/perfume`
 - Alle Fremdschlüssel mit `ON DELETE CASCADE`. Beim Löschen auch die Bilddateien entfernen
@@ -100,7 +101,7 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `GET /perfumes/new?result=…` | Formular mit gewähltem Treffer |
 | `GET /perfumes/{id}`, `GET /perfumes/{id}/edit`, `POST /perfumes/{id}` | Ansehen, ändern |
 | `POST /perfumes/{id}/delete` | Löschen nach Rückfrage |
-| `POST /perfumes/{id}/fill-level` | Füllstand schnell ändern |
+| `POST /perfumes/{id}/fill-level` | Füllstand schnell ändern (nimmt `fill_level` oder `remaining_ml`) |
 | `POST /perfumes/{id}/scales` | Sillage und Haltbarkeit auf der Detailseite ändern |
 | `POST /perfumes/{id}/photos`, `GET /photos/{id}`, `POST /photos/{id}/delete` | Fotos (`GET` auch als Vorschaubild) |
 | `GET /credits` | Bildnachweis der Notenbilder (Phase 9) |
