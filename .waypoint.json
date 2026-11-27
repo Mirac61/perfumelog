@@ -1,5 +1,5 @@
 {
-  "objective": "PerfumeLog läuft auf dem Pi. Einstieg: AGENTS.md, neue Version einspielen nach deploy/README.md. Die neue Suchseite ist committet, aber noch nicht auf dem Pi.",
+  "objective": "PerfumeLog läuft auf dem Pi. Einstieg: AGENTS.md, neue Version einspielen nach deploy/README.md. Die neue Suchseite ist seit dem 27.11.2026 auf dem Pi.",
   "tasks": [
     {
       "id": "1",
@@ -93,8 +93,8 @@
     },
     {
       "id": "19",
-      "title": "Eigene Suchseite für Duftdaten nach docs/superpowers/plans/2026-11-27-suchseite.md: gebaut, make check grün, committet, noch nicht auf dem Pi (offen: Deploy nach Absprache; ungeprüft: Fragella mit Key, echtes Zeitlimit, Handy)",
-      "status": "IN_PROGRESS"
+      "title": "Eigene Suchseite für Duftdaten nach docs/superpowers/plans/2026-11-27-suchseite.md: gebaut, make check grün, committet und auf dem Pi (ungeprüft: Suche am Handy bzw. vom Pi zu Scento, Fragella mit Key, echtes Zeitlimit)",
+      "status": "DONE"
     }
   ],
   "updated_at": "2026-11-27T13:25:00Z"
