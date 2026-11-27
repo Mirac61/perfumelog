@@ -44,6 +44,11 @@ func TestCollectionShowsPerfumeTiles(t *testing.T) {
 			perfume: perfume.Perfume{FillLevel: perfume.FillLevelEmpty},
 			want:    []string{">leer<"},
 		},
+		{
+			name:    "decant that is almost empty",
+			perfume: perfume.Perfume{BottleKind: perfume.BottleKindDecant, FillLevel: perfume.FillLevelLow},
+			want:    []string{"Abfüllung · fast leer"},
+		},
 	}
 
 	for _, testCase := range cases {

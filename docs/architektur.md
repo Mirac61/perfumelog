@@ -94,16 +94,16 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | Methode und Pfad | Zweck |
 |---|---|
 | `GET/POST /login`, `GET/POST /register`, `POST /logout` | Konto |
-| `GET /` | Was trage ich? (`?occasion=&daytime=&direction=&season=`) |
-| `GET /collection` | Inventur (`?q=&direction=&fill=`) |
-| `GET /perfumes/new`, `POST /perfumes` | Anlegen |
+| `GET /` | Was trage ich? (`?occasion=&daytime=&direction=&season=&shuffle=`) |
+| `GET /collection` | Inventur (`?q=&direction=&fill=&sort=`) |
+| `GET /perfumes/new`, `POST /perfumes` | Anlegen (optional gleich mit eigenem Foto) |
 | `POST /perfumes/lookup` | Duftdaten suchen |
 | `GET /perfumes/new?result=…` | Formular mit gewähltem Treffer |
 | `GET /perfumes/{id}`, `GET /perfumes/{id}/edit`, `POST /perfumes/{id}` | Ansehen, ändern |
 | `POST /perfumes/{id}/delete` | Löschen nach Rückfrage |
 | `POST /perfumes/{id}/fill-level` | Füllstand schnell ändern (nimmt `fill_level` oder `remaining_ml`) |
 | `POST /perfumes/{id}/scales` | Sillage und Haltbarkeit auf der Detailseite ändern |
-| `POST /perfumes/{id}/photos`, `GET /photos/{id}`, `POST /photos/{id}/delete` | Fotos (`GET` auch als Vorschaubild) |
+| `POST /perfumes/{id}/photos`, `GET /photos/{id}`, `POST /photos/{id}/cover`, `POST /photos/{id}/delete` | Fotos (`GET` auch als Vorschaubild, mit `Cache-Control: private, immutable`) |
 | `GET /credits` | Bildnachweis der Notenbilder (Phase 9) |
 | `GET /health`, `GET /assets/*` | Betrieb |
 
@@ -115,7 +115,7 @@ Ohne Anmeldung erreichbar sind nur `/login`, `/register`, `/health` und `/assets
 - Registrierung nur für das **erste** Konto und nur mit `SETUP_TOKEN`. Prüfen und Anlegen in einer Transaktion (Shukatsu hat hier eine bekannte Lücke)
 - Passwort 12 bis 128 Zeichen. Argon2id mit 19 MiB, 2 Durchläufen, Parallelität 1, höchstens 2 Hashes gleichzeitig
 - Gleiche Fehlermeldung und ähnliche Antwortzeit bei falscher E-Mail und falschem Passwort (Dummy-Hash)
-- Sitzungs-Token: 32 Zufallsbytes, in der Datenbank nur als SHA-256. 30 Tage, gleitend, höchstens alle 15 Minuten verlängert. Neu bei jedem Login, gelöscht bei Logout
+- Sitzungs-Token: 32 Zufallsbytes, in der Datenbank nur als SHA-256. 30 Tage, gleitend, höchstens alle 15 Minuten verlängert. Neu bei jedem Login (dabei werden abgelaufene Sitzungen gelöscht), gelöscht bei Logout
 - Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` über `COOKIE_SECURE` (im VPN über HTTP auf `false`)
 - Passwort vergessen: `perfumelog set-password` auf dem Pi. Das beendet alle Sitzungen
 - Das Ziel nach dem Login (`?next=`) darf nur ein Pfad der eigenen Seite sein

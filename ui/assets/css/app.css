@@ -194,6 +194,10 @@ input[type="range"] {
   accent-color: var(--foreground);
 }
 
+[data-slot="native-select"] {
+  appearance: none;
+}
+
 /* Unter 16px zoomt das iPhone beim Antippen in das Feld. */
 [data-slot="input"],
 [data-slot="textarea"],

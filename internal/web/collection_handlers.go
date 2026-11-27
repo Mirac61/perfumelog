@@ -32,6 +32,7 @@ func (s *Server) collection(w http.ResponseWriter, r *http.Request) {
 			data.Shown = append(data.Shown, item)
 		}
 	}
+	perfume.SortPerfumes(data.Shown, filter.EffectiveSort())
 	renderPage(w, r, pages.Collection(data), http.StatusOK)
 }
 
@@ -40,7 +41,8 @@ func parseFilter(r *http.Request) perfume.Filter {
 	query := r.URL.Query()
 	direction, _ := perfume.ParseValue(query.Get("direction"), perfume.Directions())
 	fill, _ := perfume.ParseValue(query.Get("fill"), perfume.FillLevels())
-	return perfume.Filter{Query: query.Get("q"), Direction: direction, Fill: fill}
+	sortOrder, _ := perfume.ParseValue(query.Get("sort"), perfume.SortOrders())
+	return perfume.Filter{Query: query.Get("q"), Direction: direction, Fill: fill, Sort: sortOrder}
 }
 
 func (s *Server) perfumeFillLevel(w http.ResponseWriter, r *http.Request) {

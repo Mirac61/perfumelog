@@ -1,19 +1,122 @@
 package perfume
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 )
+
+type SortOrder string
+
+const (
+	SortByName   SortOrder = "name"
+	SortByBrand  SortOrder = "brand"
+	SortByNewest SortOrder = "newest"
+	SortByLiking SortOrder = "liking"
+	SortByStock  SortOrder = "stock"
+)
+
+func SortOrders() []SortOrder {
+	return []SortOrder{SortByName, SortByBrand, SortByNewest, SortByLiking, SortByStock}
+}
+
+func (s SortOrder) Label() string {
+	switch s {
+	case SortByBrand:
+		return "Marke"
+	case SortByNewest:
+		return "Neu"
+	case SortByLiking:
+		return "Gefallen"
+	case SortByStock:
+		return "Bestand"
+	default:
+		return "Name"
+	}
+}
 
 // Filter narrows the inventory. A zero field filters nothing.
 type Filter struct {
 	Query     string
 	Direction Direction
 	Fill      FillLevel
+	Sort      SortOrder
 }
 
 func (f Filter) Active() bool {
-	return f != Filter{}
+	return f.Query != "" || f.Direction != "" || f.Fill != ""
+}
+
+func (f Filter) EffectiveSort() SortOrder {
+	if f.Sort == "" {
+		return SortByName
+	}
+	return f.Sort
+}
+
+func SortPerfumes(perfumes []Perfume, order SortOrder) {
+	slices.SortStableFunc(perfumes, func(first, second Perfume) int {
+		return comparePerfumes(first, second, order)
+	})
+}
+
+func comparePerfumes(first, second Perfume, order SortOrder) int {
+	switch order {
+	case SortByBrand:
+		return cmp.Or(compareText(first.Brand, second.Brand), compareText(first.Name, second.Name))
+	case SortByNewest:
+		return cmp.Or(second.CreatedAt.Compare(first.CreatedAt), cmp.Compare(second.ID, first.ID))
+	case SortByLiking:
+		return cmp.Or(cmp.Compare(likingRank(second.Liking), likingRank(first.Liking)), compareText(first.Name, second.Name))
+	case SortByStock:
+		return cmp.Or(
+			cmp.Compare(stockRank(first.FillLevel), stockRank(second.FillLevel)),
+			compareRemaining(first.RemainingML, second.RemainingML),
+			compareText(first.Name, second.Name),
+		)
+	default:
+		return cmp.Or(compareText(first.Name, second.Name), compareText(first.Brand, second.Brand))
+	}
+}
+
+func compareText(first, second string) int {
+	return strings.Compare(strings.ToLower(first), strings.ToLower(second))
+}
+
+func likingRank(liking *int) int {
+	if liking == nil {
+		return 0
+	}
+	return *liking
+}
+
+// Low bottles come first so they are easy to spot; empty ones sit at the end.
+func stockRank(level FillLevel) int {
+	switch level {
+	case FillLevelLow:
+		return 1
+	case FillLevelHalf:
+		return 2
+	case FillLevelFull:
+		return 3
+	case FillLevelEmpty:
+		return 4
+	default:
+		return 3
+	}
+}
+
+func compareRemaining(first, second *int) int {
+	if first == nil && second == nil {
+		return 0
+	}
+	if first == nil {
+		return 1
+	}
+	if second == nil {
+		return -1
+	}
+	return cmp.Compare(*first, *second)
 }
 
 func (f Filter) Matches(item Perfume) bool {

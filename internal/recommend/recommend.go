@@ -3,6 +3,7 @@ package recommend
 
 import (
 	"cmp"
+	"hash/fnv"
 	"perfumelog/internal/perfume"
 	"slices"
 	"strconv"
@@ -17,6 +18,8 @@ const (
 	seasonPoints     = 2
 	daytimePoints    = 1
 	scalePoints      = 1
+	favoritePoints   = 1
+	favoriteLevel    = 5
 
 	maxSuggestions = 3
 )
@@ -27,6 +30,7 @@ type Request struct {
 	Daytime   perfume.Daytime
 	Direction perfume.Direction
 	Season    perfume.Season
+	Seed      string
 }
 
 type Suggestion struct {
@@ -37,6 +41,7 @@ type Suggestion struct {
 
 type Result struct {
 	Suggestions      []Suggestion
+	MatchingCount    int
 	DirectionMissing bool
 }
 
@@ -57,18 +62,39 @@ func Recommend(perfumes []perfume.Perfume, request Request) Result {
 		}
 	}
 
-	slices.SortStableFunc(result.Suggestions, better)
+	result.MatchingCount = len(result.Suggestions)
+	slices.SortStableFunc(result.Suggestions, func(first, second Suggestion) int {
+		return better(first, second, request.Seed)
+	})
 	result.Suggestions = result.Suggestions[:min(len(result.Suggestions), maxSuggestions)]
 	return result
 }
 
-// better orders by points, then liking with "not rated" last, then name.
-func better(first, second Suggestion) int {
+// better orders by points, then liking with "not rated" last, then daily seed (if given), then name.
+func better(first, second Suggestion, seed string) int {
 	return cmp.Or(
 		cmp.Compare(second.Points, first.Points),
 		cmp.Compare(likingOf(second.Perfume), likingOf(first.Perfume)),
+		compareBySeed(first.Perfume, second.Perfume, seed),
 		strings.Compare(strings.ToLower(first.Perfume.Name), strings.ToLower(second.Perfume.Name)),
 	)
+}
+
+func compareBySeed(first, second perfume.Perfume, seed string) int {
+	if seed == "" {
+		return 0
+	}
+	return cmp.Compare(seedHash(seed, first), seedHash(seed, second))
+}
+
+func seedHash(seed string, item perfume.Perfume) uint64 {
+	hasher := fnv.New64a()
+	_, _ = hasher.Write([]byte(seed))
+	_, _ = hasher.Write([]byte{0})
+	_, _ = hasher.Write([]byte(strconv.FormatInt(item.ID, 10)))
+	_, _ = hasher.Write([]byte{0})
+	_, _ = hasher.Write([]byte(strings.ToLower(item.Name)))
+	return hasher.Sum64()
 }
 
 func likingOf(item perfume.Perfume) int {
@@ -128,6 +154,10 @@ func score(item perfume.Perfume, request Request) (int, []string) {
 	longevity := firstKnown(item.OwnLongevity, item.ListedLongevity)
 	if longevityRules[request.Occasion].fits(longevity) {
 		add(scalePoints, "hält "+perfume.LongevityLabel(longevity))
+	}
+	isFavorite := likingOf(item) == favoriteLevel
+	if points > 0 && isFavorite {
+		add(favoritePoints, "Favorit")
 	}
 	return points, reasons
 }

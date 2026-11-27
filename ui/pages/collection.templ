@@ -29,10 +29,21 @@ func collectionHref(filter perfume.Filter) string {
 	if filter.Fill != "" {
 		query.Set("fill", string(filter.Fill))
 	}
+	if filter.Sort != "" && filter.Sort != perfume.SortByName {
+		query.Set("sort", string(filter.Sort))
+	}
 	if len(query) == 0 {
 		return "/collection"
 	}
 	return "/collection?" + query.Encode()
+}
+
+func withSort(filter perfume.Filter, order perfume.SortOrder) perfume.Filter {
+	if order == perfume.SortByName {
+		order = ""
+	}
+	filter.Sort = order
+	return filter
 }
 
 // Tapping the chosen chip again removes that filter.
@@ -97,23 +108,28 @@ templ Collection(data CollectionData) {
 }
 
 templ collectionSearch(filter perfume.Filter) {
-	<form method="get" action="/collection" role="search" class="space-y-1.5 lg:w-96">
-		@label.Label(label.Props{For: "q"}) {
-			Suche nach Name, Marke oder Note
-		}
-		<div class="flex gap-2">
-			@input.Input(input.Props{ID: "q", Name: "q", Type: "search", Value: filter.Query})
-			if filter.Direction != "" {
-				<input type="hidden" name="direction" value={ string(filter.Direction) }/>
+	<search class="lg:w-96">
+		<form method="get" action="/collection" class="space-y-1.5">
+			@label.Label(label.Props{For: "q"}) {
+				Suche nach Name, Marke oder Note
 			}
-			if filter.Fill != "" {
-				<input type="hidden" name="fill" value={ string(filter.Fill) }/>
-			}
-			@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
-				Suchen
-			}
-		</div>
-	</form>
+			<div class="flex gap-2">
+				@input.Input(input.Props{ID: "q", Name: "q", Type: "search", Value: filter.Query, Attributes: templ.Attributes{"autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
+				if filter.Direction != "" {
+					<input type="hidden" name="direction" value={ string(filter.Direction) }/>
+				}
+				if filter.Fill != "" {
+					<input type="hidden" name="fill" value={ string(filter.Fill) }/>
+				}
+				if filter.Sort != "" && filter.Sort != perfume.SortByName {
+					<input type="hidden" name="sort" value={ string(filter.Sort) }/>
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+					Suchen
+				}
+			</div>
+		</form>
+	</search>
 }
 
 templ collectionFilters(data CollectionData) {
@@ -129,10 +145,24 @@ templ collectionFilters(data CollectionData) {
 			}
 			if data.Filter.Active() && len(data.Shown) > 0 {
 				<li class="sm:ml-auto">
-					<a href="/collection" class="inline-flex min-h-11 items-center underline underline-offset-4">Filter zurücksetzen</a>
+					<a href={ collectionHref(perfume.Filter{Sort: data.Filter.Sort}) } class="inline-flex min-h-11 items-center underline underline-offset-4">Filter zurücksetzen</a>
 				</li>
 			}
 		</ul>
+		if len(data.Shown) > 1 {
+			<div class="flex flex-wrap items-center gap-x-4 border-t pt-2 text-sm">
+				<span class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Sortieren</span>
+				<ul class="flex flex-wrap gap-x-4">
+					for _, order := range perfume.SortOrders() {
+						<li>
+							@fillSwitch(collectionHref(withSort(data.Filter, order)), data.Filter.EffectiveSort() == order) {
+								{ order.Label() }
+							}
+						</li>
+					}
+				</ul>
+			</div>
+		}
 	</nav>
 }
 

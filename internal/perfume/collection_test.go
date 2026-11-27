@@ -63,3 +63,40 @@ func TestSummarizeLeavesEmptyBottlesOutOfTheTotals(t *testing.T) {
 		t.Errorf("got %v, want %v", summary.PerDirection, want)
 	}
 }
+
+func TestSortPerfumes(t *testing.T) {
+	liked := func(value int) *int { return &value }
+	remaining := func(value int) *int { return &value }
+
+	items := []Perfume{
+		{ID: 1, Name: "Zeder", Brand: "Alpha", FillLevel: FillLevelFull, Liking: liked(3)},
+		{ID: 2, Name: "Amber", Brand: "Zeta", FillLevel: FillLevelLow, RemainingML: remaining(8), Liking: liked(5)},
+		{ID: 3, Name: "Bergamotte", Brand: "Beta", FillLevel: FillLevelEmpty},
+	}
+
+	cases := []struct {
+		order SortOrder
+		want  []string
+	}{
+		{order: SortByName, want: []string{"Amber", "Bergamotte", "Zeder"}},
+		{order: SortByBrand, want: []string{"Zeder", "Bergamotte", "Amber"}},
+		{order: SortByNewest, want: []string{"Bergamotte", "Amber", "Zeder"}},
+		{order: SortByLiking, want: []string{"Amber", "Zeder", "Bergamotte"}},
+		{order: SortByStock, want: []string{"Amber", "Zeder", "Bergamotte"}},
+	}
+
+	for _, testCase := range cases {
+		t.Run(string(testCase.order), func(t *testing.T) {
+			cloned := slices.Clone(items)
+			SortPerfumes(cloned, testCase.order)
+
+			var got []string
+			for _, item := range cloned {
+				got = append(got, item.Name)
+			}
+			if !slices.Equal(got, testCase.want) {
+				t.Errorf("got %v, want %v", got, testCase.want)
+			}
+		})
+	}
+}

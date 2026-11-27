@@ -64,6 +64,13 @@ func (d PerfumeFormData) action() string {
 	return "/perfumes/" + strconv.FormatInt(d.ID, 10)
 }
 
+func (d PerfumeFormData) enctype() string {
+	if d.ID == 0 {
+		return "multipart/form-data"
+	}
+	return "application/x-www-form-urlencoded"
+}
+
 func (d PerfumeFormData) section() layouts.Section {
 	if d.ID == 0 {
 		return layouts.SectionAdd
@@ -110,7 +117,7 @@ templ PerfumeForm(data PerfumeFormData) {
 					@lookupSection(data.Lookup)
 				</div>
 			}
-			<form method="post" action={ data.action() } class="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:space-y-0">
+			<form method="post" action={ data.action() } enctype={ data.enctype() } class="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:space-y-0">
 				@sourceFields(data)
 				<div class="space-y-6">
 					<section class="space-y-4">
@@ -124,7 +131,8 @@ templ PerfumeForm(data PerfumeFormData) {
 							@label.Label(label.Props{For: "brand"}) {
 								Marke
 							}
-							@input.Input(input.Props{ID: "brand", Name: "brand", Value: data.Brand, Required: true})
+							@input.Input(input.Props{ID: "brand", Name: "brand", Value: data.Brand, Required: true, Attributes: templ.Attributes{"list": "owned-brands", "autocomplete": "off"}})
+							@suggestionList("owned-brands", suggestedValues(data.Owned, 0, perfumeBrand))
 						</div>
 						<div class="grid grid-cols-2 gap-4">
 							<div class="space-y-1.5">
@@ -183,6 +191,14 @@ templ PerfumeForm(data PerfumeFormData) {
 						</div>
 						if data.HasRemainingML {
 							<p class="text-xs text-muted-foreground">Eine andere Stufe löscht den Rest in ml.</p>
+						}
+						if data.ID == 0 {
+							<div class="space-y-1.5">
+								@label.Label(label.Props{For: "photo"}) {
+									Eigenes Foto
+								}
+								@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/*", Attributes: templ.Attributes{"data-downscale": true}})
+							</div>
 						}
 					</section>
 					<section class="space-y-4 border-t pt-5">
@@ -290,7 +306,7 @@ templ PerfumeForm(data PerfumeFormData) {
 							@label.Label(label.Props{For: "reference_url"}) {
 								Link
 							}
-							@input.Input(input.Props{ID: "reference_url", Name: "reference_url", Type: "url", Value: data.ReferenceURL})
+							@input.Input(input.Props{ID: "reference_url", Name: "reference_url", Type: "url", Value: data.ReferenceURL, Attributes: templ.Attributes{"autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
 						</div>
 					</section>
 				</div>

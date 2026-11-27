@@ -2,7 +2,7 @@
 
 Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi, nur über VPN erreichbar, wird vor allem am Handy benutzt. Ein Nutzer.
 
-**Stand:** Nur Dokumentation, noch kein Code.
+**Stand:** Phasen 0–2 und 4–10 gebaut (siehe `.waypoint.json`). Echter Deploy auf dem Pi (Phase 3) steht noch aus.
 
 ## Zuerst lesen
 
@@ -11,7 +11,7 @@ Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi
 3. [docs/datenquellen.md](docs/datenquellen.md): wie Duftdaten aus dem Netz kommen
 4. [docs/design.md](docs/design.md): Designsprache und UI-Bausteine
 
-Mit Phase 0 aus `docs/plan.md` anfangen. Widerspricht die Wirklichkeit der Doku (API, Library, Pi), dem Nutzer sagen und die Doku mitändern.
+Widerspricht die Wirklichkeit der Doku (API, Library, Pi), dem Nutzer sagen und die Doku mitändern.
 
 ## Code-Qualität
 

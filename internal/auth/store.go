@@ -145,6 +145,11 @@ func (s *SQLiteSessionStore) DeleteAllByUser(ctx context.Context, userID int64) 
 	return err
 }
 
+func (s *SQLiteSessionStore) DeleteExpired(ctx context.Context, now time.Time) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= ?`, formatTime(now))
+	return err
+}
+
 func formatTime(t time.Time) string {
 	return t.UTC().Format(time.RFC3339)
 }

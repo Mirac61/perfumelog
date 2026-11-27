@@ -61,7 +61,6 @@ templ PerfumeDetail(data PerfumeDetailData) {
 								<a
 									href="/credits"
 									aria-label="Bildnachweis"
-									title="Bildnachweis"
 									class="-my-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
 								>
 									@icon.Info(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})
@@ -111,7 +110,6 @@ templ scaleEditor(item perfume.Perfume) {
 	<details id="scales" class="group">
 		<summary
 			aria-label="Sillage und Haltbarkeit ändern"
-			title="Sillage und Haltbarkeit ändern"
 			class="absolute top-3 right-0 -mr-2 flex size-11 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground hover:text-foreground group-open:bg-primary group-open:text-primary-foreground [&::-webkit-details-marker]:hidden"
 		>
 			@icon.Pencil(icon.Props{Class: "size-5", Attributes: templ.Attributes{"aria-hidden": "true"}})

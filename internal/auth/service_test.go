@@ -211,3 +211,40 @@ func TestExpiredSessionIsRejected(t *testing.T) {
 		t.Errorf("got error %v, want ErrNoSession", err)
 	}
 }
+
+func TestLoginDeletesExpiredSessions(t *testing.T) {
+	database, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+
+	service := auth.NewService(
+		auth.NewSQLiteUserStore(database.DB()),
+		auth.NewSQLiteSessionStore(database.DB()),
+		auth.NewHasher(),
+	)
+	ctx := context.Background()
+	if _, err := service.Register(ctx, "test@example.com", "ein langes passwort"); err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	expiredToken, err := service.Login(ctx, "test@example.com", "ein langes passwort")
+	if err != nil {
+		t.Fatalf("first login: %v", err)
+	}
+	if err := service.Extend(ctx, expiredToken, time.Now().UTC().Add(-time.Minute)); err != nil {
+		t.Fatalf("expire: %v", err)
+	}
+
+	if _, err := service.Login(ctx, "test@example.com", "ein langes passwort"); err != nil {
+		t.Fatalf("second login: %v", err)
+	}
+
+	var count int
+	if err := database.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM sessions`).Scan(&count); err != nil {
+		t.Fatalf("count sessions: %v", err)
+	}
+	if count != 1 {
+		t.Errorf("got %d sessions, want 1", count)
+	}
+}

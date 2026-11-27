@@ -29,7 +29,7 @@ func TestCollectionSearchesAndFilters(t *testing.T) {
 		{name: "by fill level", path: "/collection?fill=low", want: []string{"Rosenduft"}, unwanted: []string{"Waldduft"}},
 		{name: "numbers stay when filtered", path: "/collection?q=vetiver", want: []string{"2 Düfte"}},
 		{name: "no matches", path: "/collection?q=gibtsnicht", want: []string{"Keine Treffer", "Filter zurücksetzen"}},
-		{name: "unknown filter value is ignored", path: "/collection?direction=quatsch&fill=x", want: []string{"Waldduft", "Rosenduft"}},
+		{name: "unknown filter value is ignored", path: "/collection?direction=quatsch&fill=x&sort=nonsense", want: []string{"Waldduft", "Rosenduft"}},
 	}
 
 	for _, testCase := range cases {
@@ -41,6 +41,15 @@ func TestCollectionSearchesAndFilters(t *testing.T) {
 			assertPage(t, response.Body.String(), testCase.want, testCase.unwanted)
 		})
 	}
+
+	t.Run("sort by brand flips order", func(t *testing.T) {
+		byBrand := getAs(t, server, "/collection?sort=brand", cookie).Body.String()
+		nordPos := strings.Index(byBrand, "Waldduft")
+		suedPos := strings.Index(byBrand, "Rosenduft")
+		if nordPos < 0 || suedPos < 0 || nordPos > suedPos {
+			t.Errorf("got Waldduft (Nord) at %d and Rosenduft (Süd) at %d, want Nord before Süd", nordPos, suedPos)
+		}
+	})
 }
 
 func TestEmptyCollectionInvitesTheFirstEntry(t *testing.T) {

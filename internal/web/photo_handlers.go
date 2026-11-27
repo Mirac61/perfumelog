@@ -114,7 +114,28 @@ func (s *Server) photoServe(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Get("size") == "thumb" {
 		path = s.photos.ThumbPath(record.FileName)
 	}
+	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
 	http.ServeFile(w, r, path)
+}
+
+func (s *Server) photoCover(w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserIDFrom(r.Context())
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil {
+		notFound(w, r)
+		return
+	}
+
+	record, err := s.perfumes.SetCoverPhoto(r.Context(), userID, id)
+	if errors.Is(err, store.ErrNotFound) {
+		notFound(w, r)
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, perfumePath(record.PerfumeID), http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
 }
 
 func (s *Server) photoDelete(w http.ResponseWriter, r *http.Request) {

@@ -39,7 +39,7 @@ Zwei Umsetzungen: `fragella` und `scento`. Fehlerarten unterscheiden: keine Tref
 
 - `GET https://api.fragella.com/api/v1/fragrances?search=…&limit=10`, Header `x-api-key`
 - Gratis: **20 Anfragen pro Monat**. Erfolgreiche leere Antworten zählen, Fehler nicht. Bei leerem Kontingent `429` (laut Doku auch `402` oder `503` möglich)
-- `GET /usage` nennt das Restkontingent (`usage.requests_remaining`) und zählt selbst nicht. Anzeigen als „noch X Suchen diesen Monat“
+- `GET /usage` nennt das Restkontingent (`usage.requests_remaining`) und zählt selbst nicht. Anzeigen als „noch X Suchen diesen Monat“, 10 Minuten im Speicher gecacht und nach jeder Fragella-Suche aufgefrischt
 - **Sparsam:** Die Suche liefert schon alle Daten. Treffer 10 Minuten pro Konto im Speicher halten und beim Auswählen daraus lesen, ohne zweite Anfrage. Dieselbe Suche in dieser Zeit nicht erneut senden
 - Beim ersten Erfassen der Sammlung reichen 20 Suchen eventuell nicht. Dann Scento oder Handeingabe
 - Den Key legt **der Nutzer** an. Er steht nur in `FRAGELLA_API_KEY` auf dem Pi

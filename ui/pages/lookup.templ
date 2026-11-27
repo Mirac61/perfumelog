@@ -39,27 +39,29 @@ func hitDetails(candidate source.Candidate) string {
 
 templ lookupSection(data LookupData) {
 	<section class="space-y-4">
-		<form method="post" action="/perfumes/lookup" class="space-y-3">
-			<div class="space-y-1.5">
-				@label.Label(label.Props{For: "lookup"}) {
-					Duftdaten suchen
-				}
-				@input.Input(input.Props{ID: "lookup", Name: "q", Type: "search", Value: data.Query, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "Marke und Name"}})
-			</div>
-			<div class="flex flex-wrap gap-2">
-				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
-					Suchen
-				}
-				if data.HasFragella {
-					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceScento)}}) {
-						Bei Scento suchen
+		<search>
+			<form method="post" action="/perfumes/lookup" class="space-y-3">
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "lookup"}) {
+						Duftdaten suchen
 					}
+					@input.Input(input.Props{ID: "lookup", Name: "q", Type: "search", Value: data.Query, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "Marke und Name", "autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
+				</div>
+				<div class="flex flex-wrap gap-2">
+					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+						Suchen
+					}
+					if data.HasFragella {
+						@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceScento)}}) {
+							Bei Scento suchen
+						}
+					}
+				</div>
+				if data.Remaining != nil {
+					<p class="text-sm text-muted-foreground">Bei Fragella noch { strconv.Itoa(*data.Remaining) } Suchen diesen Monat.</p>
 				}
-			</div>
-			if data.Remaining != nil {
-				<p class="text-sm text-muted-foreground">Bei Fragella noch { strconv.Itoa(*data.Remaining) } Suchen diesen Monat.</p>
-			}
-		</form>
+			</form>
+		</search>
 		if data.Notice != "" {
 			<p class="rounded-lg bg-muted p-4" role="status">{ data.Notice }</p>
 		}

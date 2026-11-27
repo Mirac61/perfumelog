@@ -37,4 +37,17 @@ func TestOwnPhotoReplacesTheSourceImageAsTitle(t *testing.T) {
 			t.Errorf("got photo %d %q, want %q", i, got.Photos[i].FileName, want)
 		}
 	}
+
+	if _, err := perfumes.SetCoverPhoto(ctx, 1, got.Photos[2].ID); err != nil {
+		t.Fatalf("set cover photo: %v", err)
+	}
+	reordered, err := perfumes.Get(ctx, 1, id)
+	if err != nil {
+		t.Fatalf("get after reorder: %v", err)
+	}
+	for i, want := range []string{"source.jpg", "own-1.jpg", "own-2.jpg"} {
+		if reordered.Photos[i].FileName != want {
+			t.Errorf("got reordered photo %d %q, want %q", i, reordered.Photos[i].FileName, want)
+		}
+	}
 }

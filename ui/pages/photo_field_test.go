@@ -20,6 +20,7 @@ func TestPhotoField(t *testing.T) {
 		name     string
 		item     perfume.Perfume
 		size     photoSize
+		priority photoPriority
 		want     []string
 		unwanted []string
 	}{
@@ -39,21 +40,29 @@ func TestPhotoField(t *testing.T) {
 			name:     "first photo as thumbnail without direction color",
 			item:     withDirections(perfume.Perfume{Photos: photos}, perfume.DirectionWoody),
 			size:     thumbPhoto,
-			want:     []string{"bg-muted", `src="/photos/3?size=thumb"`},
-			unwanted: []string{"bg-direction-", "/photos/4", "inset-"},
+			want:     []string{"bg-muted", `src="/photos/3?size=thumb"`, `loading="lazy"`},
+			unwanted: []string{"bg-direction-", "/photos/4", "inset-", "fetchpriority"},
 		},
 		{
-			name:     "first photo in full without direction color",
+			name:     "first photo in full as hero without lazy loading",
 			item:     withDirections(perfume.Perfume{Photos: photos}, perfume.DirectionWoody),
 			size:     fullPhoto,
-			want:     []string{"bg-muted", `src="/photos/3"`},
-			unwanted: []string{"bg-direction-", "size=thumb", "inset-"},
+			priority: heroPhoto,
+			want:     []string{"bg-muted", `src="/photos/3"`, `fetchpriority="high"`},
+			unwanted: []string{"bg-direction-", "size=thumb", "inset-", `loading="lazy"`},
+		},
+		{
+			name:     "carousel photo has low priority and lazy loading",
+			item:     perfume.Perfume{Photos: photos},
+			size:     fullPhoto,
+			priority: carouselPhoto,
+			want:     []string{`src="/photos/3"`, `fetchpriority="low"`, `loading="lazy"`},
 		},
 	}
 
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			html := render(t, photoField(testCase.item, testCase.size, ""))
+			html := render(t, photoField(testCase.item, testCase.size, testCase.priority, ""))
 
 			for _, part := range testCase.want {
 				if !strings.Contains(html, part) {

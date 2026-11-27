@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -15,7 +16,29 @@ import (
 type HomeData struct {
 	Request  recommend.Request
 	Result   recommend.Result
+	Shuffle  int
 	HasNoOne bool
+}
+
+func shuffleHref(request recommend.Request, currentShuffle int) string {
+	next := (currentShuffle + 1) % 20
+	query := url.Values{}
+	if request.Occasion != "" {
+		query.Set("occasion", string(request.Occasion))
+	}
+	if request.Daytime != "" {
+		query.Set("daytime", string(request.Daytime))
+	}
+	if request.Direction != "" {
+		query.Set("direction", string(request.Direction))
+	}
+	if request.Season != "" {
+		query.Set("season", string(request.Season))
+	}
+	if next > 0 {
+		query.Set("shuffle", strconv.Itoa(next))
+	}
+	return "/?" + query.Encode() + "#suggestions"
 }
 
 func reasonsText(reasons []string) string {
@@ -157,17 +180,25 @@ templ suggestions(data HomeData) {
 					}
 				}
 			</ol>
-			if total > 1 {
-				<div class="flex items-center gap-1 lg:hidden">
-					for i := range data.Result.Suggestions {
-						{{ labelText := "Vorschlag " + strconv.Itoa(i+1) + " zeigen" }}
-						<a
-							href={ "#suggestion-" + strconv.Itoa(i+1) }
-							aria-label={ labelText }
-							title={ labelText }
-							class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-xs font-semibold text-muted-foreground hover:text-foreground"
-						>
-							{ strconv.Itoa(i + 1) }
+			if total > 1 || data.Result.MatchingCount > total {
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					if total > 1 {
+						<div class="flex items-center gap-1 lg:hidden">
+							for i := range data.Result.Suggestions {
+								{{ labelText := "Vorschlag " + strconv.Itoa(i+1) + " zeigen" }}
+								<a
+									href={ "#suggestion-" + strconv.Itoa(i+1) }
+									aria-label={ labelText }
+									class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-xs font-semibold text-muted-foreground hover:text-foreground"
+								>
+									{ strconv.Itoa(i + 1) }
+								</a>
+							}
+						</div>
+					}
+					if data.Result.MatchingCount > total {
+						<a href={ shuffleHref(data.Request, data.Shuffle) } class="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+							Andere mischen
 						</a>
 					}
 				</div>
@@ -182,7 +213,7 @@ templ bestSuggestion(suggestion recommend.Suggestion, total int) {
 		class={ "block space-y-3 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0", templ.KV("lg:border-b lg:pb-6", total > 1) }
 	>
 		<div class="space-y-2">
-			@photoField(suggestion.Perfume, fullPhoto, "h-56 w-full rounded-lg lg:h-auto lg:min-h-[24rem]")
+			@photoField(suggestion.Perfume, fullPhoto, heroPhoto, "h-56 w-full rounded-lg lg:h-auto lg:min-h-[24rem]")
 			@colorBar(suggestion.Perfume.ColorDirections())
 		</div>
 		<div class="flex min-w-0 flex-col justify-center gap-3 lg:gap-4">
@@ -206,7 +237,7 @@ templ bestSuggestion(suggestion recommend.Suggestion, total int) {
 templ otherSuggestion(suggestion recommend.Suggestion, index int, total int) {
 	<a href={ perfumeHref(suggestion.Perfume) } class="block space-y-3 rounded-lg lg:flex lg:items-center lg:gap-3 lg:space-y-0">
 		<div class="space-y-2 lg:w-16 lg:shrink-0 lg:space-y-1">
-			@photoField(suggestion.Perfume, fullPhoto, "h-56 w-full rounded-lg lg:h-20 lg:w-16 lg:rounded-md")
+			@photoField(suggestion.Perfume, fullPhoto, carouselPhoto, "h-56 w-full rounded-lg lg:h-20 lg:w-16 lg:rounded-md")
 			@colorBar(suggestion.Perfume.ColorDirections())
 		</div>
 		<div class="min-w-0 space-y-3 lg:space-y-0">

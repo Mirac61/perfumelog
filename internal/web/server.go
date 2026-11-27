@@ -15,16 +15,18 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/httprate"
 )
 
 type Server struct {
-	config   Config
-	store    *store.Store
-	auth     *auth.Service
-	lockout  *loginLockout
-	perfumes *store.PerfumeStore
-	photos   *photo.Store
-	lookup   *lookup
+	config     Config
+	store      *store.Store
+	auth       *auth.Service
+	lockout    *loginLockout
+	photoLimit *httprate.RateLimiter
+	perfumes   *store.PerfumeStore
+	photos     *photo.Store
+	lookup     *lookup
 }
 
 // OpenAuth richtet Datenordner und Datenbank ein und baut den Auth-Dienst.
@@ -60,13 +62,14 @@ func New(cfg Config) (*Server, error) {
 	}
 
 	return &Server{
-		config:   cfg,
-		store:    database,
-		auth:     service,
-		lockout:  newLoginLockout(),
-		perfumes: store.NewPerfumeStore(database.DB()),
-		photos:   photo.NewStore(photosDir),
-		lookup:   newLookup(fragellaClient(cfg.FragellaAPIKey), scento.New(scento.BaseURL)),
+		config:     cfg,
+		store:      database,
+		auth:       service,
+		lockout:    newLoginLockout(),
+		photoLimit: newPhotoUploadLimiter(),
+		perfumes:   store.NewPerfumeStore(database.DB()),
+		photos:     photo.NewStore(photosDir),
+		lookup:     newLookup(fragellaClient(cfg.FragellaAPIKey), scento.New(scento.BaseURL)),
 	}, nil
 }
 
@@ -115,9 +118,10 @@ func (s *Server) routes() http.Handler {
 		r.Post("/perfumes/{id}/delete", s.perfumeDelete)
 		r.Post("/perfumes/{id}/fill-level", s.perfumeFillLevel)
 		r.Post("/perfumes/{id}/scales", s.perfumeScales)
-		r.With(photoUploadLimit()).Post("/perfumes/{id}/photos", s.photoUpload)
+		r.With(s.photoLimit.Handler).Post("/perfumes/{id}/photos", s.photoUpload)
 
 		r.Get("/photos/{id}", s.photoServe)
+		r.Post("/photos/{id}/cover", s.photoCover)
 		r.Post("/photos/{id}/delete", s.photoDelete)
 	})
 

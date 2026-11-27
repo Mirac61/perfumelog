@@ -23,7 +23,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("aufruf: perfumelog serve | set-password")
+		return errors.New("aufruf: perfumelog serve | set-password | backup")
 	}
 
 	switch args[0] {

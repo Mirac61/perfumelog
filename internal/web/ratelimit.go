@@ -52,9 +52,9 @@ func registerLimit(next http.Handler) http.Handler {
 	return limit(5, time.Hour, clientIPKey)(next)
 }
 
-// photoUploadLimit begrenzt Foto-Uploads je Konto (30 pro 10 Minuten).
-func photoUploadLimit() func(http.Handler) http.Handler {
-	return limit(30, 10*time.Minute, accountKey)
+// newPhotoUploadLimiter begrenzt Foto-Uploads je Konto (30 pro 10 Minuten).
+func newPhotoUploadLimiter() *httprate.RateLimiter {
+	return httprate.NewRateLimiter(30, 10*time.Minute, httprate.WithKeyFuncs(accountKey), httprate.WithLimitHandler(tooManyRequests))
 }
 
 // lookupLimit begrenzt die Duftdaten-Suche je Konto (10 pro Minute).

@@ -2,6 +2,7 @@ package pages
 
 import (
 	"strconv"
+	"strings"
 
 	"perfumelog/internal/perfume"
 )
@@ -10,15 +11,30 @@ func perfumeHref(item perfume.Perfume) string {
 	return "/perfumes/" + strconv.FormatInt(item.ID, 10)
 }
 
+func tileStockHint(item perfume.Perfume) string {
+	var parts []string
+	isSmallFormat := item.BottleKind == perfume.BottleKindSample || item.BottleKind == perfume.BottleKindDecant
+	if isSmallFormat {
+		parts = append(parts, item.BottleKind.Label())
+	}
+	if item.FillLevel == perfume.FillLevelLow {
+		parts = append(parts, item.FillLevel.Label())
+	}
+	return strings.Join(parts, " · ")
+}
+
 templ perfumeTile(item perfume.Perfume) {
 	<a href={ perfumeHref(item) } class="block space-y-2 rounded-lg">
-		@photoField(item, thumbPhoto, "aspect-3/4 w-full rounded-lg")
+		@photoField(item, thumbPhoto, gridPhoto, "aspect-3/4 w-full rounded-lg")
 		@colorBand(item.ColorDirections())
 		<div>
 			<h2 class="line-clamp-2 font-heading text-lg leading-tight font-semibold break-words">{ item.Name }</h2>
 			<p class="truncate text-sm text-muted-foreground">{ item.Brand }</p>
 			if item.DupeOfName != "" {
 				<p class="truncate text-sm">Dupe von { item.DupeOfName }</p>
+			}
+			if hint := tileStockHint(item); hint != "" {
+				<p class="truncate text-sm text-muted-foreground">{ hint }</p>
 			}
 			if item.FillLevel == perfume.FillLevelEmpty {
 				<p class="text-sm font-semibold">leer</p>

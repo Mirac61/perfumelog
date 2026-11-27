@@ -66,6 +66,18 @@ func TestPointRules(t *testing.T) {
 			points:  1,
 			reasons: []string{"1 Anlass"},
 		},
+		{
+			name:    "favorite gets bonus when something already fits",
+			item:    perfume.Perfume{Liking: level(5), Tags: []perfume.Tag{{Kind: perfume.TagKindSeason, Value: "autumn"}}},
+			request: Request{Season: perfume.SeasonAutumn},
+			points:  3,
+			reasons: []string{"Herbst", "Favorit"},
+		},
+		{
+			name:    "favorite gets zero points when nothing fits",
+			item:    perfume.Perfume{Liking: level(5)},
+			request: Request{Occasion: perfume.OccasionSport},
+		},
 	}
 
 	for _, testCase := range cases {
@@ -150,6 +162,27 @@ func TestRecommendRanking(t *testing.T) {
 		daily := Recommend([]perfume.Perfume{untagged}, Request{Occasion: perfume.OccasionDaily})
 		if len(daily.Suggestions) != 0 {
 			t.Errorf("got %v, want no suggestions for daily", suggestedNames(daily))
+		}
+	})
+
+	t.Run("daily seed rotates tied perfumes deterministically", func(t *testing.T) {
+		pool := []perfume.Perfume{
+			candidate("Alpha", nil, "winter"),
+			candidate("Beta", nil, "winter"),
+			candidate("Gamma", nil, "winter"),
+			candidate("Delta", nil, "winter"),
+			candidate("Epsilon", nil, "winter"),
+		}
+
+		dayOne := suggestedNames(Recommend(pool, Request{Occasion: perfume.OccasionDate, Season: perfume.SeasonWinter, Seed: "2026-11-27"}))
+		dayOneAgain := suggestedNames(Recommend(pool, Request{Occasion: perfume.OccasionDate, Season: perfume.SeasonWinter, Seed: "2026-11-27"}))
+		dayTwo := suggestedNames(Recommend(pool, Request{Occasion: perfume.OccasionDate, Season: perfume.SeasonWinter, Seed: "2026-11-28"}))
+
+		if !slices.Equal(dayOne, dayOneAgain) {
+			t.Errorf("got %v and %v on same day, want stable order", dayOne, dayOneAgain)
+		}
+		if slices.Equal(dayOne, dayTwo) {
+			t.Errorf("got same order %v on two seeds, want rotation", dayOne)
 		}
 	})
 }

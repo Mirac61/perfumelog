@@ -107,32 +107,80 @@ func (s *PerfumeStore) List(ctx context.Context, userID int64) ([]perfume.Perfum
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	if err := s.addDetails(ctx, perfumes); err != nil {
+	if err := s.addDetails(ctx, userID, perfumes); err != nil {
 		return nil, err
 	}
 	return perfumes, nil
 }
 
-// shortcut: drei Abfragen je Parfüm, bei ein paar hundert Parfüms zu einer je Tabelle zusammenfassen.
-func (s *PerfumeStore) addDetails(ctx context.Context, perfumes []perfume.Perfume) error {
+func (s *PerfumeStore) addDetails(ctx context.Context, userID int64, perfumes []perfume.Perfume) error {
+	if len(perfumes) == 0 {
+		return nil
+	}
+
+	byID := make(map[int64]*perfume.Perfume, len(perfumes))
 	for i := range perfumes {
-		notes, err := s.notes(ctx, perfumes[i].ID)
-		if err != nil {
-			return fmt.Errorf("list notes: %w", err)
-		}
-		tags, err := s.tags(ctx, perfumes[i].ID)
-		if err != nil {
-			return fmt.Errorf("list tags: %w", err)
-		}
-		photos, err := s.photos(ctx, perfumes[i].ID)
-		if err != nil {
-			return fmt.Errorf("list photos: %w", err)
-		}
-		perfumes[i].Notes = notes
-		perfumes[i].Tags = tags
-		perfumes[i].Photos = photos
+		byID[perfumes[i].ID] = &perfumes[i]
+	}
+
+	if err := s.loadAllNotes(ctx, userID, byID); err != nil {
+		return fmt.Errorf("list notes: %w", err)
+	}
+	if err := s.loadAllTags(ctx, userID, byID); err != nil {
+		return fmt.Errorf("list tags: %w", err)
+	}
+	if err := s.loadAllPhotos(ctx, userID, byID); err != nil {
+		return fmt.Errorf("list photos: %w", err)
 	}
 	return nil
+}
+
+func (s *PerfumeStore) loadAllNotes(ctx context.Context, userID int64, byID map[int64]*perfume.Perfume) error {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT n.perfume_id, n.layer, n.position, n.name
+		FROM perfume_notes n JOIN perfumes f ON f.id = n.perfume_id
+		WHERE f.user_id = ?
+		ORDER BY n.perfume_id, n.position`, userID)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rows.Close() }()
+
+	for rows.Next() {
+		var perfumeID int64
+		var note perfume.Note
+		if err := rows.Scan(&perfumeID, &note.Layer, &note.Position, &note.Name); err != nil {
+			return err
+		}
+		if target := byID[perfumeID]; target != nil {
+			target.Notes = append(target.Notes, note)
+		}
+	}
+	return rows.Err()
+}
+
+func (s *PerfumeStore) loadAllTags(ctx context.Context, userID int64, byID map[int64]*perfume.Perfume) error {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT t.perfume_id, t.kind, t.value
+		FROM perfume_tags t JOIN perfumes f ON f.id = t.perfume_id
+		WHERE f.user_id = ?
+		ORDER BY t.perfume_id, t.kind, t.value`, userID)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rows.Close() }()
+
+	for rows.Next() {
+		var perfumeID int64
+		var tag perfume.Tag
+		if err := rows.Scan(&perfumeID, &tag.Kind, &tag.Value); err != nil {
+			return err
+		}
+		if target := byID[perfumeID]; target != nil {
+			target.Tags = append(target.Tags, tag)
+		}
+	}
+	return rows.Err()
 }
 
 func (s *PerfumeStore) Update(ctx context.Context, userID int64, p perfume.Perfume) error {

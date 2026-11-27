@@ -2,7 +2,9 @@ package web
 
 import (
 	"errors"
+	"io"
 	"net/http"
+	"net/url"
 	"perfumelog/internal/perfume"
 	"perfumelog/internal/source"
 	"perfumelog/ui/pages"
@@ -19,7 +21,67 @@ func parsePerfumeForm(w http.ResponseWriter, r *http.Request) (pages.PerfumeForm
 	if err := parseForm(w, r); err != nil {
 		return pages.PerfumeFormData{}, errInvalidForm
 	}
+	return readPerfumeFields(r)
+}
 
+func parsePerfumeCreateForm(w http.ResponseWriter, r *http.Request) (form pages.PerfumeFormData, photoData []byte, photoProblem string, err error) {
+	isMultipart := strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data")
+	if !isMultipart {
+		form, err = parsePerfumeForm(w, r)
+		return form, nil, "", err
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, maxPhotoBytes)
+	if err := r.ParseMultipartForm(maxPhotoBytes); err != nil { //nolint:gosec // MaxBytesReader begrenzt den Body auf 5 MB
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			return pages.PerfumeFormData{}, nil, uploadTooBig, nil
+		}
+		return pages.PerfumeFormData{}, nil, uploadUnreadable, nil
+	}
+	if formTextBytes(r.PostForm) > maxFormBytes {
+		return pages.PerfumeFormData{}, nil, "", errInvalidForm
+	}
+
+	form, err = readPerfumeFields(r)
+	if err != nil {
+		return pages.PerfumeFormData{}, nil, "", err
+	}
+	photoData, photoProblem = readOptionalUpload(r)
+	return form, photoData, photoProblem, nil
+}
+
+func readOptionalUpload(r *http.Request) (data []byte, problem string) {
+	file, header, err := r.FormFile("photo")
+	if errors.Is(err, http.ErrMissingFile) {
+		return nil, ""
+	}
+	if err != nil {
+		return nil, uploadUnreadable
+	}
+	defer func() { _ = file.Close() }()
+
+	if header.Size == 0 {
+		return nil, ""
+	}
+	data, err = io.ReadAll(file)
+	if err != nil {
+		return nil, uploadUnreadable
+	}
+	return data, ""
+}
+
+func formTextBytes(values url.Values) int {
+	total := 0
+	for key, entries := range values {
+		for _, value := range entries {
+			total += len(key) + len(value)
+		}
+	}
+	return total
+}
+
+func readPerfumeFields(r *http.Request) (pages.PerfumeFormData, error) {
 	form := pages.PerfumeFormData{
 		Name:            strings.TrimSpace(r.PostFormValue("name")),
 		Brand:           strings.TrimSpace(r.PostFormValue("brand")),

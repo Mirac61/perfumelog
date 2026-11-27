@@ -30,7 +30,9 @@ document.addEventListener("change", async (event) => {
   }
 
   const submitButton = input.form.querySelector("[type=submit]");
+  const originalLabel = submitButton.textContent;
   submitButton.disabled = true;
+  submitButton.textContent = "Foto wird verkleinert …";
   try {
     const transfer = new DataTransfer();
     transfer.items.add(await downscalePhoto(input.files[0]));
@@ -39,6 +41,7 @@ document.addEventListener("change", async (event) => {
     // The original is sent as it is, and the server says what is wrong with it.
     console.warn("photo not downscaled", error);
   } finally {
+    submitButton.textContent = originalLabel;
     submitButton.disabled = false;
   }
 });

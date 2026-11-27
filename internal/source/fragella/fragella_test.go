@@ -102,10 +102,38 @@ func TestDetailsWithoutEarlierSearch(t *testing.T) {
 }
 
 func TestRemaining(t *testing.T) {
-	var requests atomic.Int32
-	remaining, err := fakeFragella(t, &requests).Remaining(t.Context())
-	if err != nil || remaining != 17 {
-		t.Errorf("got %d and error %v, want 17", remaining, err)
+	var usageCalls atomic.Int32
+	var searchCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/usage" {
+			usageCalls.Add(1)
+			http.ServeFile(w, r, "testdata/usage.json")
+			return
+		}
+		searchCalls.Add(1)
+		http.ServeFile(w, r, "testdata/search.json")
+	}))
+	defer server.Close()
+	client := fragella.New("test-key", fragella.Options{BaseURL: server.URL})
+
+	for range 3 {
+		remaining, err := client.Remaining(t.Context())
+		if err != nil || remaining != 17 {
+			t.Fatalf("got %d and error %v, want 17", remaining, err)
+		}
+	}
+	if got := usageCalls.Load(); got != 1 {
+		t.Errorf("got %d usage calls before search, want 1", got)
+	}
+
+	if _, err := client.Search(t.Context(), "testwald"); err != nil {
+		t.Fatalf("search: %v", err)
+	}
+	if _, err := client.Remaining(t.Context()); err != nil {
+		t.Fatalf("remaining after search: %v", err)
+	}
+	if got := usageCalls.Load(); got != 2 {
+		t.Errorf("got %d usage calls after search, want 2", got)
 	}
 }
 

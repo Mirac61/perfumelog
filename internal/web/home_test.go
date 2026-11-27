@@ -71,6 +71,17 @@ func TestWhatDoIWear(t *testing.T) {
 			want:     []string{"Dateduft", "Allrounder", `value="" aria-pressed="true"`, `value="` + season + `" selected`},
 			unwanted: []string{"Tipp auf einen Anlass"},
 		},
+		{
+			name: "more than three matches offers shuffle link",
+			perfumes: []url.Values{
+				{"name": {"Eins"}, "brand": {"M"}, "occasions": {"date"}},
+				{"name": {"Zwei"}, "brand": {"M"}, "occasions": {"date"}},
+				{"name": {"Drei"}, "brand": {"M"}, "occasions": {"date"}},
+				{"name": {"Vier"}, "brand": {"M"}, "occasions": {"date"}},
+			},
+			path: "/?occasion=date&season=summer",
+			want: []string{"Andere mischen", "shuffle=1"},
+		},
 	}
 
 	for _, testCase := range cases {

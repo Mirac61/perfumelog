@@ -1,5 +1,5 @@
 {
-  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md. Design v2 ist gebaut, als Nächstes: Abnahme durch den Nutzer",
+  "objective": "PerfumeLog bauen. Einstieg: AGENTS.md. Design v3 (Phase 10) nach docs/superpowers/plans/2026-11-27-design-v3.md ist komplett umgesetzt und geprüft.",
   "tasks": [
     {
       "id": "1",
@@ -63,8 +63,24 @@
     },
     {
       "id": "13",
-      "title": "Phase 9 nach docs/superpowers/plans/2026-11-26-design-v2.md: Design v2, Regler/Zeitstrahl, Notenfotos, Dupes (gebaut und geprüft, Abnahme offen)",
-      "status": "IN_PROGRESS"
+      "title": "Phase 9 nach docs/superpowers/plans/2026-11-26-design-v2.md: Design v2, Regler/Zeitstrahl, Notenfotos, Dupes (gebaut und geprüft; Rückmeldung des Nutzers fließt in Design v3, Eintrag 15)",
+      "status": "DONE"
+    },
+    {
+      "id": "14",
+      "title": "Fix: make dev erlaubt auch 127.0.0.1, Proxy zielt auf 127.0.0.1 statt localhost (traf über ::1 einen alten Server)",
+      "status": "DONE"
+    },
+    {
+      "id": "15",
+      "title": "Design v3 (Feedbackrunde 1) nach docs/superpowers/plans/2026-11-27-design-v3.md umsetzen (inkl. Notenbildern auf Handy-Slides gebaut, geprüft bei 375/1280 px hell/dunkel, committet)",
+      "status": "DONE"
+    },
+    {
+      "id": "16",
+      "title": "Feinschliff & Alltags-Nutzen: gebündelte SQLite-Queries, Foto- und Fragella-Caching, Foto-Upload beim Anlegen (image/*) + Titelbild-Wahl, Marken-Vorschläge, Noten-Aliase, Inventur-Sortierung & Kachel-Hinweise, Tages-Rotation + Favoriten-Bonus",
+      "status": "DONE"
     }
-  ]
+  ],
+  "updated_at": "2026-11-27T12:08:00Z"
 }

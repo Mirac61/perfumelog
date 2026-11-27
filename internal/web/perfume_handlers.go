@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"perfumelog/internal/auth"
 	"perfumelog/internal/perfume"
+	"perfumelog/internal/photo"
 	"perfumelog/internal/store"
 	"perfumelog/ui/pages"
 	"strconv"
@@ -16,12 +17,17 @@ import (
 
 func (s *Server) perfumeCreate(w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserIDFrom(r.Context())
-	form, err := parsePerfumeForm(w, r)
+	form, photoData, photoProblem, err := parsePerfumeCreateForm(w, r)
 	if err != nil {
 		http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
 		return
 	}
-	p, err := toPerfume(form)
+	if photoProblem != "" {
+		s.renderFormStatus(w, r, withError(form, photoProblem), http.StatusUnprocessableEntity)
+		return
+	}
+
+	item, err := toPerfume(form)
 	if err != nil {
 		if errors.Is(err, errInvalidForm) {
 			http.Error(w, "Ungültige Eingabe.", http.StatusBadRequest)
@@ -31,25 +37,80 @@ func (s *Server) perfumeCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	now := time.Now().UTC()
-	p.CreatedAt = now
-	p.UpdatedAt = now
-	if p.Source != perfume.SourceManual {
-		p.SourceFetchedAt = now
+	savedPhoto, ok := s.saveOptionalPhoto(w, r, form, photoData)
+	if !ok {
+		return
 	}
 
-	id, err := s.perfumes.Create(r.Context(), userID, p)
+	id, err := s.storeCreatedPerfume(r, userID, item, savedPhoto)
 	if err != nil {
 		s.internalError(w, r, err)
 		return
 	}
-	if p.Source == perfume.SourceFragella && form.ImageURL != "" && s.lookup.fragella != nil {
-		// The perfume is saved even without its picture.
-		if err := s.saveTitleImage(r.Context(), userID, id, form.ImageURL); err != nil {
-			slog.Warn("title image not saved", "error", err)
-		}
-	}
+	s.fetchOptionalTitleImage(r, userID, id, item.Source, form.ImageURL)
 	http.Redirect(w, r, perfumePath(id)+"?saved=1", http.StatusSeeOther) //nolint:gosec // Pfad aus fester Vorsilbe und Zahl
+}
+
+// saveOptionalPhoto writes the response itself when it reports false.
+func (s *Server) saveOptionalPhoto(w http.ResponseWriter, r *http.Request, form pages.PerfumeFormData, photoData []byte) (string, bool) {
+	if len(photoData) == 0 {
+		return "", true
+	}
+	key, _ := accountKey(r)
+	if s.photoLimit.RespondOnLimit(w, r, key) {
+		return "", false
+	}
+
+	savedPhoto, err := s.photos.Save(photoData)
+	switch {
+	case errors.Is(err, photo.ErrNotJPEG), errors.Is(err, photo.ErrTooLarge):
+		s.renderFormStatus(w, r, withError(form, err.Error()+"."), http.StatusUnprocessableEntity)
+		return "", false
+	case err != nil:
+		s.internalError(w, r, err)
+		return "", false
+	}
+	return savedPhoto, true
+}
+
+func (s *Server) storeCreatedPerfume(r *http.Request, userID int64, item perfume.Perfume, savedPhoto string) (int64, error) {
+	now := time.Now().UTC()
+	item.CreatedAt = now
+	item.UpdatedAt = now
+	if item.Source != perfume.SourceManual {
+		item.SourceFetchedAt = now
+	}
+
+	id, err := s.perfumes.Create(r.Context(), userID, item)
+	if err != nil {
+		if savedPhoto != "" {
+			_ = s.photos.Remove(savedPhoto)
+		}
+		return 0, err
+	}
+	if savedPhoto == "" {
+		return id, nil
+	}
+	if _, err := s.perfumes.AddPhoto(r.Context(), userID, id, perfume.Photo{
+		FileName:  savedPhoto,
+		Origin:    perfume.PhotoOriginOwn,
+		CreatedAt: now,
+	}); err != nil {
+		_ = s.photos.Remove(savedPhoto)
+		return 0, err
+	}
+	return id, nil
+}
+
+func (s *Server) fetchOptionalTitleImage(r *http.Request, userID, id int64, origin perfume.Source, imageURL string) {
+	wantsTitleImage := origin == perfume.SourceFragella && imageURL != "" && s.lookup.fragella != nil
+	if !wantsTitleImage {
+		return
+	}
+	// The perfume is saved even without its picture.
+	if err := s.saveTitleImage(r.Context(), userID, id, imageURL); err != nil {
+		slog.Warn("title image not saved", "error", err)
+	}
 }
 
 func (s *Server) perfumeDetail(w http.ResponseWriter, r *http.Request) {
@@ -183,16 +244,26 @@ func (s *Server) perfumeDelete(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/collection", http.StatusSeeOther)
 }
 
-// renderForm adds the own collection, which feeds the suggestions for the original of a dupe.
+// renderForm adds the own collection, which feeds the suggestions for brands and dupes.
 func (s *Server) renderForm(w http.ResponseWriter, r *http.Request, data pages.PerfumeFormData) {
+	s.renderFormStatus(w, r, data, http.StatusOK)
+}
+
+func (s *Server) renderFormStatus(w http.ResponseWriter, r *http.Request, data pages.PerfumeFormData, status int) {
 	userID, _ := auth.UserIDFrom(r.Context())
 	owned, err := s.perfumes.List(r.Context(), userID)
 	if err != nil {
 		s.internalError(w, r, err)
 		return
 	}
+	if data.ID == 0 {
+		data.Lookup.HasFragella = s.lookup.fragella != nil
+		if data.Lookup.Remaining == nil {
+			data.Lookup.Remaining = s.remainingSearches(r.Context())
+		}
+	}
 	data.Owned = owned
-	renderPage(w, r, pages.PerfumeForm(data), http.StatusOK)
+	renderPage(w, r, pages.PerfumeForm(data), status)
 }
 
 // renderDetail looks up dupes in the own collection only, so nothing foreign is ever linked.

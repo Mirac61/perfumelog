@@ -42,6 +42,7 @@ type SessionStore interface {
 	Extend(ctx context.Context, tokenHash []byte, expiresAt time.Time) error
 	Delete(ctx context.Context, tokenHash []byte) error
 	DeleteAllByUser(ctx context.Context, userID int64) error
+	DeleteExpired(ctx context.Context, now time.Time) error
 }
 
 type Service struct {
@@ -112,6 +113,9 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, er
 		return "", fmt.Errorf("session token: %w", err)
 	}
 	now := time.Now().UTC()
+	if err := s.sessions.DeleteExpired(ctx, now); err != nil {
+		return "", fmt.Errorf("delete expired sessions: %w", err)
+	}
 	if err := s.sessions.Create(ctx, Session{
 		TokenHash: hash,
 		UserID:    user.ID,

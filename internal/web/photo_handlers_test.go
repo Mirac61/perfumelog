@@ -1,7 +1,10 @@
 package web
 
 import (
+	"bytes"
+	"mime/multipart"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -65,6 +68,7 @@ func TestSecondAccountCannotReachForeignPerfumes(t *testing.T) {
 			return uploadPhoto(t, server, stranger, path, "photo", testJPEG(t, 10, 10)).Code
 		}},
 		{name: "view photo", response: func(t *testing.T) int { return getAs(t, server, "/photos/1", stranger).Code }},
+		{name: "cover photo", response: func(t *testing.T) int { return postAs(t, server, "/photos/1/cover", nil, stranger).Code }},
 		{name: "delete photo", response: func(t *testing.T) int { return postAs(t, server, "/photos/1/delete", nil, stranger).Code }},
 	}
 
@@ -76,7 +80,91 @@ func TestSecondAccountCannotReachForeignPerfumes(t *testing.T) {
 		})
 	}
 
-	if got := getAs(t, server, "/photos/1", owner).Code; got != http.StatusOK {
-		t.Errorf("owner's photo: got status %d, want %d", got, http.StatusOK)
+	ownerPhoto := getAs(t, server, "/photos/1", owner)
+	if ownerPhoto.Code != http.StatusOK {
+		t.Errorf("owner's photo: got status %d, want %d", ownerPhoto.Code, http.StatusOK)
+	}
+	if got := ownerPhoto.Header().Get("Cache-Control"); got != "private, max-age=31536000, immutable" {
+		t.Errorf("got Cache-Control %q, want private immutable", got)
+	}
+}
+
+func createPerfumeMultipart(t *testing.T, server *Server, cookie *http.Cookie, fields map[string]string, photo []byte) *httptest.ResponseRecorder {
+	t.Helper()
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	for key, value := range fields {
+		if err := writer.WriteField(key, value); err != nil {
+			t.Fatalf("write field: %v", err)
+		}
+	}
+	if photo != nil {
+		part, err := writer.CreateFormFile("photo", "flakon.jpg")
+		if err != nil {
+			t.Fatalf("form file: %v", err)
+		}
+		if _, err := part.Write(photo); err != nil {
+			t.Fatalf("write photo: %v", err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close writer: %v", err)
+	}
+	return send(t, server, http.MethodPost, "/perfumes", writer.FormDataContentType(), &body, cookie)
+}
+
+func TestCreatePerfumeWithOptionalPhoto(t *testing.T) {
+	t.Run("saves photo on create", func(t *testing.T) {
+		server := newTestServer(t)
+		cookie := signUp(t, server)
+
+		response := createPerfumeMultipart(t, server, cookie, map[string]string{"name": "Fotoduft", "brand": "Marke"}, testJPEG(t, 40, 40))
+		if response.Code != http.StatusSeeOther {
+			t.Fatalf("got status %d, want %d", response.Code, http.StatusSeeOther)
+		}
+		path, _, _ := strings.Cut(response.Header().Get("Location"), "?")
+		detail := getAs(t, server, path, cookie).Body.String()
+		assertPage(t, detail, []string{`src="/photos/1"`, "Fotoduft"}, nil)
+	})
+
+	t.Run("saves without photo when file input left empty", func(t *testing.T) {
+		server := newTestServer(t)
+		cookie := signUp(t, server)
+
+		response := createPerfumeMultipart(t, server, cookie, map[string]string{"name": "Ohnefoto", "brand": "Marke"}, nil)
+		if response.Code != http.StatusSeeOther {
+			t.Fatalf("got status %d, want %d", response.Code, http.StatusSeeOther)
+		}
+	})
+
+	t.Run("bad photo re-renders create form with entered values", func(t *testing.T) {
+		server := newTestServer(t)
+		cookie := signUp(t, server)
+
+		response := createPerfumeMultipart(t, server, cookie, map[string]string{"name": "Versuch", "brand": "Haus"}, []byte("kein bild"))
+		if response.Code != http.StatusUnprocessableEntity {
+			t.Fatalf("got status %d, want %d", response.Code, http.StatusUnprocessableEntity)
+		}
+		assertPage(t, response.Body.String(), []string{"Das Bild muss ein JPEG sein", `value="Versuch"`, `value="Haus"`}, nil)
+	})
+}
+
+func TestCoverPhotoSelection(t *testing.T) {
+	server := newTestServer(t)
+	cookie := signUp(t, server)
+	path := createPerfume(t, server, cookie, url.Values{"name": {"Galerieduft"}, "brand": {"Marke"}})
+	uploadPhoto(t, server, cookie, path, "photo", testJPEG(t, 20, 20))
+	uploadPhoto(t, server, cookie, path, "photo", testJPEG(t, 30, 30))
+
+	response := postAs(t, server, "/photos/2/cover", nil, cookie)
+	if response.Code != http.StatusSeeOther {
+		t.Fatalf("got status %d, want %d", response.Code, http.StatusSeeOther)
+	}
+
+	detail := getAs(t, server, path, cookie).Body.String()
+	firstPos := strings.Index(detail, `id="photo-2"`)
+	secondPos := strings.Index(detail, `id="photo-1"`)
+	if firstPos < 0 || secondPos < 0 || firstPos > secondPos {
+		t.Errorf("got photo-2 at %d and photo-1 at %d, want photo-2 before photo-1", firstPos, secondPos)
 	}
 }

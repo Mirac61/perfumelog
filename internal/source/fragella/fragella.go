@@ -20,6 +20,7 @@ const (
 
 	// The search already holds all data, so details come from memory and cost no request.
 	draftLifetime = 10 * time.Minute
+	usageLifetime = 10 * time.Minute
 
 	MaxImageBytes = 5 << 20
 )
@@ -40,11 +41,17 @@ type Client struct {
 
 	mu     sync.Mutex
 	drafts map[string]rememberedDraft
+	usage  rememberedUsage
 }
 
 type rememberedDraft struct {
 	draft   perfume.Draft
 	expires time.Time
+}
+
+type rememberedUsage struct {
+	remaining int
+	expires   time.Time
 }
 
 func New(apiKey string, options Options) *Client {
@@ -70,7 +77,9 @@ func New(apiKey string, options Options) *Client {
 func (c *Client) Search(ctx context.Context, query string) ([]source.Candidate, error) {
 	address := c.baseURL + "/fragrances?" + url.Values{"search": {query}, "limit": {"10"}}.Encode()
 	var hits []fragrance
-	if err := c.get(ctx, address, &hits); err != nil {
+	err := c.get(ctx, address, &hits)
+	c.clearUsage()
+	if err != nil {
 		return nil, fmt.Errorf("search fragella: %w", err)
 	}
 
@@ -120,6 +129,10 @@ func (c *Client) remember(reference string, draft perfume.Draft) {
 
 // Remaining is the number of searches left this month. Asking costs none.
 func (c *Client) Remaining(ctx context.Context) (int, error) {
+	if remaining, ok := c.rememberedRemaining(); ok {
+		return remaining, nil
+	}
+
 	var answer struct {
 		Usage struct {
 			Remaining *int `json:"requests_remaining"`
@@ -131,7 +144,32 @@ func (c *Client) Remaining(ctx context.Context) (int, error) {
 	if answer.Usage.Remaining == nil {
 		return 0, fmt.Errorf("%w: usage without remaining requests", source.ErrUnavailable)
 	}
+	c.rememberRemaining(*answer.Usage.Remaining)
 	return *answer.Usage.Remaining, nil
+}
+
+func (c *Client) rememberedRemaining() (int, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if time.Now().Before(c.usage.expires) {
+		return c.usage.remaining, true
+	}
+	return 0, false
+}
+
+func (c *Client) rememberRemaining(remaining int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.usage = rememberedUsage{remaining: remaining, expires: time.Now().Add(usageLifetime)}
+}
+
+func (c *Client) clearUsage() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.usage = rememberedUsage{}
 }
 
 func (c *Client) get(ctx context.Context, address string, target any) error {

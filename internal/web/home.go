@@ -6,6 +6,7 @@ import (
 	"perfumelog/internal/perfume"
 	"perfumelog/internal/recommend"
 	"perfumelog/ui/pages"
+	"strconv"
 	"time"
 )
 
@@ -17,8 +18,9 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	request := parseRequest(r, time.Now())
-	data := pages.HomeData{Request: request, HasNoOne: len(perfumes) == 0}
+	now := time.Now()
+	request, shuffle := parseRequest(r, now)
+	data := pages.HomeData{Request: request, Shuffle: shuffle, HasNoOne: len(perfumes) == 0}
 	if !data.HasNoOne {
 		data.Result = recommend.Recommend(perfumes, request)
 	}
@@ -26,7 +28,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 }
 
 // parseRequest ignores unknown values. The season follows the date unless the user picked one.
-func parseRequest(r *http.Request, now time.Time) recommend.Request {
+func parseRequest(r *http.Request, now time.Time) (recommend.Request, int) {
 	query := r.URL.Query()
 	occasion, _ := perfume.ParseValue(query.Get("occasion"), perfume.Occasions())
 	daytime, _ := perfume.ParseValue(query.Get("daytime"), perfume.Daytimes())
@@ -35,5 +37,24 @@ func parseRequest(r *http.Request, now time.Time) recommend.Request {
 	if !chosen {
 		season = recommend.SeasonAt(now)
 	}
-	return recommend.Request{Occasion: occasion, Daytime: daytime, Direction: direction, Season: season}
+	shuffle := parseShuffle(query.Get("shuffle"))
+	seed := now.Format("2006-01-02")
+	if shuffle > 0 {
+		seed += "#" + strconv.Itoa(shuffle)
+	}
+	return recommend.Request{
+		Occasion:  occasion,
+		Daytime:   daytime,
+		Direction: direction,
+		Season:    season,
+		Seed:      seed,
+	}, shuffle
+}
+
+func parseShuffle(raw string) int {
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < 0 || value > 99 {
+		return 0
+	}
+	return value
 }

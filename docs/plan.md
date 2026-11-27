@@ -15,12 +15,13 @@
 - Dupe von: Name und Marke des Originals (freiwillig), siehe [design.md](design.md)
 - Hauptrichtung: bestimmt die Farbe des Dufts
 - Bilder zu den Noten (frei lizenziert, im Programm enthalten)
-- Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos
+- Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos (schon beim Anlegen oder später auf der Detailseite; das Titelbild ist wählbar)
 
 **Inventur:** Der Nutzer hat noch keine Bestandsliste, sie entsteht in der App.
 - Art (Flakon, Probe, Abfüllung), ml, Füllstand (voll, halb, fast leer, leer) oder genauer Rest in ml. Aus dem ml-Rest folgt die Stufe, ein Tipp auf eine Stufe löscht den ml-Wert. Grenzen: 0 → leer, Rest <= 20% → fast leer, Rest <= 75% → halb, sonst voll
 - Zahlen oben: gesamt (ohne leere), pro Duftrichtung, fast leer
-- Suche nach Name, Marke, Note. Filter nach Richtung und Füllstand
+- Suche nach Name, Marke, Note. Filter nach Richtung und Füllstand, Sortierung nach Name, Marke, Neu, Gefallen oder Bestand
+- Proben, Abfüllungen und fast leere Flaschen stehen dezent direkt auf der Kachel
 
 **Was trage ich?** (Startseite): Anlass wählen (Vorauswahl „Allrounder“), optional Tag/Abend und Duftrichtung. Die Jahreszeit ist nach Datum vorausgewählt (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember) und änderbar.
 
@@ -41,11 +42,12 @@ Anlässe: Allrounder (Standard), Uni/Arbeit, Alltag, Date, Ausgehen, Sport, fest
 | Ausgehen: Sillage 4 oder 5 | +1 |
 | Ausgehen: Haltbarkeit 4 oder 5 | +1 |
 | Sport: Sillage 1 oder 2 | +1 |
+| Favorit (Gefallen 5), wenn sonst schon mindestens 1 Punkt | +1 |
 
 - Beim Allrounder geben Sillage und Haltbarkeit keine Punkte; auch Düfte mit 0 Punkten werden vorgeschlagen
 - Für Sillage und Haltbarkeit zählt „bei mir“, sonst „angegeben“. Fehlt beides, gibt es 0 Punkte
 - Leere Flaschen fallen raus
-- Gleichstand: höheres „Gefallen“ zuerst (ohne Angabe zuletzt), dann Name
+- Gleichstand: höheres „Gefallen“ zuerst (ohne Angabe zuletzt), dann täglicher Wechsel (damit die ganze Sammlung drankommt, mit „Andere mischen“ ab vier passenden Düften), sonst Name
 - Gezeigt werden die besten drei mit mehr als 0 Punkten, mit Bild, Duftverlauf und den **Gründen** („Passt: Date, Herbst, hält lang“)
 - Gibt es die gewünschte Richtung in der Sammlung nicht, steht das über den anderen Vorschlägen
 - Hat kein Parfüm Punkte, sagt die Seite das

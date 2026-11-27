@@ -91,9 +91,9 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 ## Seiten
 
 - **Was trage ich?:** Startet mit der Vorauswahl „Allrounder“, zeigt sofort Vorschläge. Am Handy stehen die Top-Vorschläge oben als wischbare Slides (immer ein Duft sichtbar, per Wischen der nächste), darunter die Auswahl („Wofür?“ als große Wörter, der gewählte kräftig mit Strich darunter in Textfarbe). Ab 1024 px steht die Auswahl links, rechts der beste Vorschlag groß und die zwei anderen kompakt. Die Rangfolge ist sichtbar
-- **Inventur:** Kacheln mit ruhiger Fotofläche (3:4), darunter Farbband, Name, Marke. Zahlen, Suche, Farbregal und Füllstand-Filter darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
-- **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos mit Vorschaubildern ab zwei Fotos, Name mit Dupe, Duftrichtungen als Kreise, Duftverlauf mit Notenbildern und Info-Knopf für den Bildnachweis, Sillage und Haltbarkeit mit Zeitstrahl und Stift-Knopf zum Verstellen, „Passt zu“ mit Icons in drei Reihen, „Bestand“ mit Stufen und Rest in ml, „Nachlesen“ mit direkten Links zu Parfumo und Fragrantica, eingeklappt „Fotos verwalten“ (ohne Fotos offen). Auf den Fotos selbst liegen keine Knöpfe
-- **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht, nach dem Speichern „Nächstes hinzufügen“
+- **Inventur:** Kacheln mit ruhiger Fotofläche (3:4), darunter Farbband, Name, Marke und bei Bedarf ein leiser Hinweis auf Probe/Abfüllung oder „fast leer“. Zahlen, Suche, Farbregal, Füllstand-Filter und Sortier-Links darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
+- **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos mit Vorschaubildern ab zwei Fotos, Name mit Dupe, Duftrichtungen als Kreise, Duftverlauf mit Notenbildern und Info-Knopf für den Bildnachweis, Sillage und Haltbarkeit mit Zeitstrahl und Stift-Knopf zum Verstellen, „Passt zu“ mit Icons in drei Reihen, „Bestand“ mit Stufen und Rest in ml, „Nachlesen“ mit direkten Links zu Parfumo und Fragrantica, eingeklappt „Fotos verwalten“ (ohne Fotos offen, ab zwei Fotos mit Wahl des Titelbilds). Auf den Fotos selbst liegen keine Knöpfe
+- **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht (Marke mit Vorschlägen aus der eigenen Sammlung), optional gleich ein eigenes Foto, nach dem Speichern „Nächstes hinzufügen“
 
 ## Notenbilder
 
@@ -132,14 +132,13 @@ Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ 
 | Aufgabe | Komponente |
 |---|---|
 | Aktionen | Button |
-| Formulare | Field, Input, Textarea, Native Select, Radio Group |
+| Formulare | Label, Input, Textarea, Native Select |
 | Mehrfachauswahl (Duftrichtungen, Jahreszeit, Tageszeit, Anlass) | eigener Auswahl-Chip |
 | Sillage, Haltbarkeit, Gefallen | eigener Schieberegler |
 | Löschen bestätigen | Alert Dialog |
-| Filter am Handy | eigene Filter-Chips (Links), kein Sheet nötig |
+| Filter und Sortierung | eigene Filter-Links, kein Sheet nötig |
 | Rückmeldung | Toast |
 | Leere Ansichten | eigener Baustein mit Knopf zum nächsten Schritt |
-| Laden | Spinner, Skeleton |
 
 Selbst gebaut werden nur: Navigation, Duftverlauf, Richtungskreise, Passung („Passt zu“), Zeitstrahl, Schieberegler, Fotofläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
 
