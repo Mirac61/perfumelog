@@ -80,7 +80,12 @@
       "id": "16",
       "title": "Feinschliff & Alltags-Nutzen: gebündelte SQLite-Queries, Foto- und Fragella-Caching, Foto-Upload beim Anlegen (image/*) + Titelbild-Wahl, Marken-Vorschläge, Noten-Aliase, Inventur-Sortierung & Kachel-Hinweise, Tages-Rotation + Favoriten-Bonus",
       "status": "DONE"
+    },
+    {
+      "id": "17",
+      "title": "Formular entschlackt: vier Blöcke, Chip-Raster, Seltenes eingeklappt; Abschnittsüberschriften auf Formular und Detailseite groß (geprüft bei 375/1280 px, hell und dunkel nicht auf jeder Seite; Rückmeldung des Nutzers offen)",
+      "status": "DONE"
     }
   ],
-  "updated_at": "2026-11-27T12:08:00Z"
+  "updated_at": "2026-11-27T13:00:00Z"
 }

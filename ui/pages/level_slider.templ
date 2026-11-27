@@ -62,7 +62,7 @@ templ levelSlider(name string, title string, selected string, words []string) {
 			data-level-words={ strings.Join(words, "|") }
 			class="w-full"
 		/>
-		<div class="flex justify-between gap-4 text-sm text-muted-foreground" aria-hidden="true">
+		<div class="flex justify-between gap-4 text-xs text-muted-foreground" aria-hidden="true">
 			<span>{ words[1] }</span>
 			<span class="text-right">{ words[5] }</span>
 		</div>
@@ -70,8 +70,24 @@ templ levelSlider(name string, title string, selected string, words []string) {
 }
 
 templ scaleSliders(listedSillage, ownSillage, listedLongevity, ownLongevity string) {
-	@levelSlider("listed_sillage", "Sillage, angegeben", listedSillage, levelWords(perfume.SillageLabel))
-	@levelSlider("own_sillage", "Sillage, bei mir", ownSillage, levelWords(perfume.SillageLabel))
-	@levelSlider("listed_longevity", "Haltbarkeit, angegeben", listedLongevity, levelWords(longevityWord))
-	@levelSlider("own_longevity", "Haltbarkeit, bei mir", ownLongevity, levelWords(longevityWord))
+	@listedSillageSlider(listedSillage)
+	@ownSillageSlider(ownSillage)
+	@listedLongevitySlider(listedLongevity)
+	@ownLongevitySlider(ownLongevity)
+}
+
+templ listedSillageSlider(selected string) {
+	@levelSlider("listed_sillage", "Sillage, angegeben", selected, levelWords(perfume.SillageLabel))
+}
+
+templ ownSillageSlider(selected string) {
+	@levelSlider("own_sillage", "Sillage, bei mir", selected, levelWords(perfume.SillageLabel))
+}
+
+templ listedLongevitySlider(selected string) {
+	@levelSlider("listed_longevity", "Haltbarkeit, angegeben", selected, levelWords(longevityWord))
+}
+
+templ ownLongevitySlider(selected string) {
+	@levelSlider("own_longevity", "Haltbarkeit, bei mir", selected, levelWords(longevityWord))
 }

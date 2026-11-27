@@ -1,0 +1,23 @@
+package pages
+
+import "perfumelog/ui/components/icon"
+
+templ subLabel(text string) {
+	<p class="text-xs tracking-[0.1em] text-muted-foreground uppercase" aria-hidden="true">{ text }</p>
+}
+
+// A native details element: its fields are sent even while it is closed.
+templ foldout(id string, title string, hint string, open bool) {
+	<details id={ id } open?={ open } class="group">
+		<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
+			<span>
+				<span class="block font-semibold">{ title }</span>
+				<span class="block text-sm text-muted-foreground">{ hint }</span>
+			</span>
+			@icon.ChevronDown(icon.Props{Class: "size-5 shrink-0 text-muted-foreground group-open:rotate-180", Attributes: templ.Attributes{"aria-hidden": "true"}})
+		</summary>
+		<div class="space-y-4 pt-1 pb-4">
+			{ children... }
+		</div>
+	</details>
+}

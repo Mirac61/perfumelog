@@ -56,7 +56,8 @@ Selbst gehostet als `woff2`, keine Google-Fonts-Einbindung. Beide unter der Open
 - **Kachel- und Gruppentitel:** 18 bis 20 px, kräftig
 - **Notennamen:** 17 px, kräftig (`600`)
 - **Fließtext, Werte und Eingaben:** 16 px normal (sonst zoomt das iPhone)
-- **Abschnittsüberschriften und Unterlabels** (Kopfnote/Herznote/Basisnote, angegeben/bei mir, Jahreszeit/Tageszeit/Anlass): 12 px, Großbuchstaben, weit gesperrt (`0.1em` bis `0.16em`), gedämpft
+- **Abschnittsüberschriften** (Duftverlauf, Bestand, Grunddaten): Bricolage Grotesque 22 px, normale Schreibweise, Textfarbe. Sie müssen lauter sein als alles darunter
+- **Unterlabels** (Kopfnote/Herznote/Basisnote, angegeben/bei mir, Jahreszeit/Tageszeit/Anlass): 12 px, Großbuchstaben, weit gesperrt (`0.1em` bis `0.12em`), gedämpft
 
 ## Layout
 
@@ -94,6 +95,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 - **Inventur:** Kacheln mit ruhiger Fotofläche (3:4), darunter Farbband, Name, Marke und bei Bedarf ein leiser Hinweis auf Probe/Abfüllung oder „fast leer“. Zahlen, Suche, Farbregal, Füllstand-Filter und Sortier-Links darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
 - **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos mit Vorschaubildern ab zwei Fotos, Name mit Dupe, Duftrichtungen als Kreise, Duftverlauf mit Notenbildern und Info-Knopf für den Bildnachweis, Sillage und Haltbarkeit mit Zeitstrahl und Stift-Knopf zum Verstellen, „Passt zu“ mit Icons in drei Reihen, „Bestand“ mit Stufen und Rest in ml, „Nachlesen“ mit direkten Links zu Parfumo und Fragrantica, eingeklappt „Fotos verwalten“ (ohne Fotos offen, ab zwei Fotos mit Wahl des Titelbilds). Auf den Fotos selbst liegen keine Knöpfe
 - **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht (Marke mit Vorschlägen aus der eigenen Sammlung), optional gleich ein eigenes Foto, nach dem Speichern „Nächstes hinzufügen“
+- **Formular (Anlegen und Ändern):** vier Blöcke mit Überschrift, „Grunddaten“, „Duftverlauf“ (Noten mit Pyramiden-Symbol, Duftrichtungen), „Wann passt er?“ (Jahreszeit, Tageszeit, Anlass) und „Dein Eindruck“, dazu „Extras“. Selten Gebrauchtes ist eingeklappt (natives `details`): Noten ohne Aufteilung, Hauptrichtung, Herstellerangaben, Dupe, Notiz und Link. Hat ein Bereich schon einen Wert, ist er offen. Verlangt der Browser eine Korrektur in einem zugeklappten Bereich, klappt `open-invalid.js` ihn auf
 
 ## Notenbilder
 
@@ -107,7 +109,7 @@ Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder n
 
 ## Sillage und Haltbarkeit: Regler und Zeitstrahl
 
-**Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5). Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** ist ein fünfter Regler („noch offen“, „1 von 5“ bis „5 von 5“).
+**Im Formular** vier Schieberegler (`<input type="range">`, 0 bis 5), sichtbar die beiden „bei mir“, die „angegeben“ unter „Herstellerangaben“. Die erste Raste ist „noch offen“. Über dem Regler steht das gewählte Wort, bei der Haltbarkeit mit Dauer („lang, 8 bis 12 Stunden“). Unter dem Regler stehen die Enden der Skala. Ohne Skript lässt sich der Regler trotzdem bedienen. **Gefallen** ist ein fünfter Regler („noch offen“, „1 von 5“ bis „5 von 5“).
 
 **Auf der Detailseite** lassen sich die vier Werte für Sillage und Haltbarkeit über einen Stift-Knopf (`icon.Pencil`) in der Abschnittsüberschrift ändern und speichern, ohne das ganze Formular.
 
@@ -142,7 +144,7 @@ Ein Parfüm kann als Dupe eines anderen eingetragen werden („Vintage Radio“ 
 
 Selbst gebaut werden nur: Navigation, Duftverlauf, Richtungskreise, Passung („Passt zu“), Zeitstrahl, Schieberegler, Fotofläche, Farbband, Farbregal, Parfümkachel, Auswahl-Chip.
 
-Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer Einfachauswahl (Tag oder Abend auf der Startseite) ein Radioknopf: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
+Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer Einfachauswahl (Tag oder Abend auf der Startseite) ein Radioknopf: Die Toggle Group der Bibliothek schickt in einem normalen Formular keine Werte mit. Ausgewählt ist der Chip in Textfarbe gefüllt, wie der Hauptknopf, ohne sichtbares Kästchen. Im Formular teilen sich die Chips einer Gruppe einen Rahmen mit Trennlinien (Raster ohne Lücken in der letzten Zeile), damit nicht Dutzende einzelne Kästen entstehen. Icons aus dem Icon-Paket der Bibliothek, keine Emojis. Fotos zum Wischen per CSS Scroll-Snap.
 
 ## htmx
 
@@ -150,7 +152,7 @@ Der Auswahl-Chip ist ein natives Kontrollkästchen in einem `label`, bei einer E
 
 ## Texte und Zustände
 
-- Deutsch, du-Form, normale Groß- und Kleinschreibung im Fließtext und auf Knöpfen (Großbuchstaben nur für kurze Abschnittsüberschriften und Unterlabels)
+- Deutsch, du-Form, normale Groß- und Kleinschreibung im Fließtext und auf Knöpfen (Großbuchstaben nur für kurze Unterlabels)
 - Knöpfe mit Verb: „Parfüm speichern“, „Foto hinzufügen“. Nicht „OK“ oder „Absenden“
 - Jede Ansicht hat Zustände für leer, lädt und Fehler. Die leere Inventur lädt zum ersten Eintrag ein
 - Fehler sagen, was passiert ist und was man tun kann, z. B. „Fragella-Kontingent ist leer. Such bei Scento oder trag das Parfüm selbst ein.“

@@ -45,18 +45,18 @@ templ lookupSection(data LookupData) {
 					@label.Label(label.Props{For: "lookup"}) {
 						Duftdaten suchen
 					}
-					@input.Input(input.Props{ID: "lookup", Name: "q", Type: "search", Value: data.Query, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "Marke und Name", "autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
-				</div>
-				<div class="flex flex-wrap gap-2">
-					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
-						Suchen
-					}
-					if data.HasFragella {
-						@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceScento)}}) {
-							Bei Scento suchen
+					<div class="flex gap-2">
+						@input.Input(input.Props{ID: "lookup", Name: "q", Type: "search", Value: data.Query, Required: true, Class: "min-w-0 flex-1", Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "Marke und Name", "autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
+						@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantSecondary}) {
+							Suchen
 						}
-					}
+					</div>
 				</div>
+				if data.HasFragella {
+					@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantGhost, Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceScento)}}) {
+						Bei Scento suchen
+					}
+				}
 				if data.Remaining != nil {
 					<p class="text-sm text-muted-foreground">Bei Fragella noch { strconv.Itoa(*data.Remaining) } Suchen diesen Monat.</p>
 				}

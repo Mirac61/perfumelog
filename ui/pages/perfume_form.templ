@@ -92,6 +92,18 @@ func (d PerfumeFormData) backLabel() string {
 	return "Zum Parfüm"
 }
 
+func (d PerfumeFormData) hasListedScales() bool {
+	return sliderPosition(d.ListedSillage) > 0 || sliderPosition(d.ListedLongevity) > 0
+}
+
+func (d PerfumeFormData) hasDupe() bool {
+	return d.DupeOfName != "" || d.DupeOfBrand != ""
+}
+
+func (d PerfumeFormData) hasNoteOrLink() bool {
+	return d.PersonalNote != "" || d.ReferenceURL != ""
+}
+
 func contains[T comparable](values []T, wanted T) bool {
 	for _, value := range values {
 		if value == wanted {
@@ -119,196 +131,14 @@ templ PerfumeForm(data PerfumeFormData) {
 			}
 			<form method="post" action={ data.action() } enctype={ data.enctype() } class="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:space-y-0">
 				@sourceFields(data)
-				<div class="space-y-6">
-					<section class="space-y-4">
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "name"}) {
-								Name
-							}
-							@input.Input(input.Props{ID: "name", Name: "name", Value: data.Name, Required: true})
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "brand"}) {
-								Marke
-							}
-							@input.Input(input.Props{ID: "brand", Name: "brand", Value: data.Brand, Required: true, Attributes: templ.Attributes{"list": "owned-brands", "autocomplete": "off"}})
-							@suggestionList("owned-brands", suggestedValues(data.Owned, 0, perfumeBrand))
-						</div>
-						<div class="grid grid-cols-2 gap-4">
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "concentration"}) {
-									Konzentration
-								}
-								@nativeselect.NativeSelect(nativeselect.Props{ID: "concentration", Name: "concentration", Class: "w-full"}) {
-									@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.Concentration == ""}) {
-										–
-									}
-									for _, concentration := range perfume.Concentrations() {
-										@nativeselect.Option(nativeselect.OptionProps{Value: string(concentration), Selected: data.Concentration == concentration}) {
-											{ concentration.Label() }
-										}
-									}
-								}
-							</div>
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "release_year"}) {
-									Jahr
-								}
-								@input.Input(input.Props{ID: "release_year", Name: "release_year", Type: "number", Value: data.ReleaseYear, Attributes: templ.Attributes{"min": "1800", "max": "2100"}})
-							</div>
-						</div>
-						<div class="grid grid-cols-3 gap-4">
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "bottle_kind"}) {
-									Art
-								}
-								@nativeselect.NativeSelect(nativeselect.Props{ID: "bottle_kind", Name: "bottle_kind", Class: "w-full"}) {
-									for _, kind := range perfume.BottleKinds() {
-										@nativeselect.Option(nativeselect.OptionProps{Value: string(kind), Selected: data.BottleKind == kind}) {
-											{ kind.Label() }
-										}
-									}
-								}
-							</div>
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "size_ml"}) {
-									ml
-								}
-								@input.Input(input.Props{ID: "size_ml", Name: "size_ml", Type: "number", Value: data.SizeML, Attributes: templ.Attributes{"min": "0"}})
-							</div>
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "fill_level"}) {
-									Füllstand
-								}
-								@nativeselect.NativeSelect(nativeselect.Props{ID: "fill_level", Name: "fill_level", Class: "w-full"}) {
-									for _, level := range perfume.FillLevels() {
-										@nativeselect.Option(nativeselect.OptionProps{Value: string(level), Selected: data.FillLevel == level}) {
-											{ level.Label() }
-										}
-									}
-								}
-							</div>
-						</div>
-						if data.HasRemainingML {
-							<p class="text-xs text-muted-foreground">Eine andere Stufe löscht den Rest in ml.</p>
-						}
-						if data.ID == 0 {
-							<div class="space-y-1.5">
-								@label.Label(label.Props{For: "photo"}) {
-									Eigenes Foto
-								}
-								@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/*", Attributes: templ.Attributes{"data-downscale": true}})
-							</div>
-						}
-					</section>
-					<section class="space-y-4 border-t pt-5">
-						@sectionTitle("Duftverlauf")
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "notes_top"}) {
-								Kopfnoten
-							}
-							@input.Input(input.Props{ID: "notes_top", Name: "notes_top", Value: data.NotesTop, Attributes: templ.Attributes{"placeholder": "Bergamotte, Apfel"}})
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "notes_heart"}) {
-								Herznoten
-							}
-							@input.Input(input.Props{ID: "notes_heart", Name: "notes_heart", Value: data.NotesHeart, Attributes: templ.Attributes{"placeholder": "Rose, Lavendel"}})
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "notes_base"}) {
-								Basisnoten
-							}
-							@input.Input(input.Props{ID: "notes_base", Name: "notes_base", Value: data.NotesBase, Attributes: templ.Attributes{"placeholder": "Moschus, Vanille"}})
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "notes_list"}) {
-								Noten ohne Aufteilung
-							}
-							@input.Input(input.Props{ID: "notes_list", Name: "notes_list", Value: data.NotesList})
-						</div>
-					</section>
-					<section class="space-y-3 border-t pt-5">
-						@sectionTitle("Duftrichtungen")
-						<div class="flex flex-wrap gap-2">
-							for _, direction := range perfume.Directions() {
-								@choiceChip("directions", string(direction), contains(data.Directions, direction)) {
-									@directionDot(direction)
-									{ direction.Label() }
-								}
-							}
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "main_direction"}) {
-								Hauptrichtung
-							}
-							@nativeselect.NativeSelect(nativeselect.Props{ID: "main_direction", Name: "main_direction", Class: "w-full"}) {
-								@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.MainDirection == ""}) {
-									automatisch
-								}
-								for _, direction := range perfume.Directions() {
-									@nativeselect.Option(nativeselect.OptionProps{Value: string(direction), Selected: data.MainDirection == direction}) {
-										{ direction.Label() }
-									}
-								}
-							}
-						</div>
-					</section>
-					@dupeFields(data)
+				<div class="space-y-8">
+					@basicFields(data)
+					@scentFields(data)
 				</div>
-				<div class="space-y-6">
-					<section class="space-y-3 border-t pt-5 lg:border-t-0 lg:pt-0">
-						@sectionTitle("Jahreszeiten")
-						<div class="flex flex-wrap gap-2">
-							for _, season := range perfume.Seasons() {
-								@choiceChip("seasons", string(season), contains(data.Seasons, season)) {
-									{ season.Label() }
-								}
-							}
-						</div>
-					</section>
-					<section class="space-y-3 border-t pt-5">
-						@sectionTitle("Tag oder Abend")
-						<div class="flex flex-wrap gap-2">
-							for _, daytime := range perfume.Daytimes() {
-								@choiceChip("daytimes", string(daytime), contains(data.Daytimes, daytime)) {
-									{ daytime.Label() }
-								}
-							}
-						</div>
-					</section>
-					<section class="space-y-3 border-t pt-5">
-						@sectionTitle("Anlässe")
-						<div class="flex flex-wrap gap-2">
-							for _, occasion := range perfume.Occasions() {
-								@choiceChip("occasions", string(occasion), contains(data.Occasions, occasion)) {
-									{ occasion.Label() }
-								}
-							}
-						</div>
-					</section>
-					<section class="space-y-4 border-t pt-5">
-						@sectionTitle("Sillage und Haltbarkeit")
-						@scaleSliders(data.ListedSillage, data.OwnSillage, data.ListedLongevity, data.OwnLongevity)
-					</section>
-					<section class="space-y-3 border-t pt-5">
-						@sectionTitle("Gefallen")
-						@levelSlider("liking", "Wie sehr gefällt er dir?", data.Liking, levelWords(likingWord))
-					</section>
-					<section class="space-y-4 border-t pt-5">
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "personal_note"}) {
-								Eigene Notiz
-							}
-							@textarea.Textarea(textarea.Props{ID: "personal_note", Name: "personal_note", Value: data.PersonalNote, Rows: 3})
-						</div>
-						<div class="space-y-1.5">
-							@label.Label(label.Props{For: "reference_url"}) {
-								Link
-							}
-							@input.Input(input.Props{ID: "reference_url", Name: "reference_url", Type: "url", Value: data.ReferenceURL, Attributes: templ.Attributes{"autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
-						</div>
-					</section>
+				<div class="space-y-8">
+					@wearFields(data)
+					@impressionFields(data)
+					@extraFields(data)
 				</div>
 				<div class="lg:col-span-2 lg:mt-8">
 					@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full lg:max-w-sm"}) {
@@ -318,4 +148,204 @@ templ PerfumeForm(data PerfumeFormData) {
 			</form>
 		</main>
 	}
+}
+
+templ basicFields(data PerfumeFormData) {
+	<section class="space-y-4">
+		@sectionTitle("Grunddaten")
+		<div class="space-y-1.5">
+			@label.Label(label.Props{For: "name"}) {
+				Name
+			}
+			@input.Input(input.Props{ID: "name", Name: "name", Value: data.Name, Required: true})
+		</div>
+		<div class="space-y-1.5">
+			@label.Label(label.Props{For: "brand"}) {
+				Marke
+			}
+			@input.Input(input.Props{ID: "brand", Name: "brand", Value: data.Brand, Required: true, Attributes: templ.Attributes{"list": "owned-brands", "autocomplete": "off"}})
+			@suggestionList("owned-brands", suggestedValues(data.Owned, 0, perfumeBrand))
+		</div>
+		<div class="grid grid-cols-2 gap-4">
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "concentration"}) {
+					Konzentration
+				}
+				@nativeselect.NativeSelect(nativeselect.Props{ID: "concentration", Name: "concentration", Class: "w-full"}) {
+					@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.Concentration == ""}) {
+						–
+					}
+					for _, concentration := range perfume.Concentrations() {
+						@nativeselect.Option(nativeselect.OptionProps{Value: string(concentration), Selected: data.Concentration == concentration}) {
+							{ concentration.Label() }
+						}
+					}
+				}
+			</div>
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "release_year"}) {
+					Jahr
+				}
+				@input.Input(input.Props{ID: "release_year", Name: "release_year", Type: "number", Value: data.ReleaseYear, Attributes: templ.Attributes{"min": "1800", "max": "2100"}})
+			</div>
+		</div>
+		<div class="grid grid-cols-3 gap-4">
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "bottle_kind"}) {
+					Art
+				}
+				@nativeselect.NativeSelect(nativeselect.Props{ID: "bottle_kind", Name: "bottle_kind", Class: "w-full"}) {
+					for _, kind := range perfume.BottleKinds() {
+						@nativeselect.Option(nativeselect.OptionProps{Value: string(kind), Selected: data.BottleKind == kind}) {
+							{ kind.Label() }
+						}
+					}
+				}
+			</div>
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "size_ml"}) {
+					ml
+				}
+				@input.Input(input.Props{ID: "size_ml", Name: "size_ml", Type: "number", Value: data.SizeML, Attributes: templ.Attributes{"min": "0"}})
+			</div>
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "fill_level"}) {
+					Füllstand
+				}
+				@nativeselect.NativeSelect(nativeselect.Props{ID: "fill_level", Name: "fill_level", Class: "w-full"}) {
+					for _, level := range perfume.FillLevels() {
+						@nativeselect.Option(nativeselect.OptionProps{Value: string(level), Selected: data.FillLevel == level}) {
+							{ level.Label() }
+						}
+					}
+				}
+			</div>
+		</div>
+		if data.HasRemainingML {
+			<p class="text-xs text-muted-foreground">Eine andere Stufe löscht den Rest in ml.</p>
+		}
+		if data.ID == 0 {
+			<div class="space-y-1.5">
+				@label.Label(label.Props{For: "photo"}) {
+					Eigenes Foto
+				}
+				@input.Input(input.Props{ID: "photo", Name: "photo", Type: "file", Accept: "image/*", Attributes: templ.Attributes{"data-downscale": true}})
+			</div>
+		}
+	</section>
+}
+
+templ noteField(layer perfume.Layer, name string, title string, value string, example string) {
+	<div class="space-y-1.5">
+		<div class="flex items-center gap-2">
+			if layer != perfume.LayerUnsorted {
+				@pyramidIcon(layer)
+			}
+			@label.Label(label.Props{For: name}) {
+				{ title }
+			}
+		</div>
+		@input.Input(input.Props{ID: name, Name: name, Value: value, Attributes: templ.Attributes{"placeholder": example}})
+	</div>
+}
+
+templ scentFields(data PerfumeFormData) {
+	<section class="space-y-4 border-t pt-6">
+		@sectionTitle("Duftverlauf")
+		@noteField(perfume.LayerTop, "notes_top", "Kopfnoten", data.NotesTop, "Bergamotte, Apfel")
+		@noteField(perfume.LayerHeart, "notes_heart", "Herznoten", data.NotesHeart, "Rose, Lavendel")
+		@noteField(perfume.LayerBase, "notes_base", "Basisnoten", data.NotesBase, "Moschus, Vanille")
+		@choiceGrid("Duftrichtungen", "grid-cols-3") {
+			for _, direction := range perfume.Directions() {
+				@choiceCell("directions", string(direction), contains(data.Directions, direction)) {
+					<span class="flex flex-col items-center gap-1 py-0.5">
+						@directionDot(direction)
+						{ direction.Label() }
+					</span>
+				}
+			}
+		}
+		<div class="divide-y border-y">
+			@foldout("unsorted-notes", "Noten ohne Aufteilung", "Wenn Kopf, Herz und Basis unbekannt sind", data.NotesList != "") {
+				@noteField(perfume.LayerUnsorted, "notes_list", "Alle Noten", data.NotesList, "Bergamotte, Rose, Moschus")
+			}
+			@foldout("main-direction", "Hauptrichtung", "Bestimmt die Farbe, sonst automatisch", data.MainDirection != "") {
+				@nativeselect.NativeSelect(nativeselect.Props{ID: "main_direction", Name: "main_direction", Class: "w-full", Attributes: templ.Attributes{"aria-label": "Hauptrichtung"}}) {
+					@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.MainDirection == ""}) {
+						automatisch
+					}
+					for _, direction := range perfume.Directions() {
+						@nativeselect.Option(nativeselect.OptionProps{Value: string(direction), Selected: data.MainDirection == direction}) {
+							{ direction.Label() }
+						}
+					}
+				}
+			}
+		</div>
+	</section>
+}
+
+templ wearFields(data PerfumeFormData) {
+	<section class="space-y-4 border-t pt-6 lg:border-t-0 lg:pt-0">
+		@sectionTitle("Wann passt er?")
+		@choiceGrid("Jahreszeit", "grid-cols-4") {
+			for _, season := range perfume.Seasons() {
+				@choiceCell("seasons", string(season), contains(data.Seasons, season)) {
+					{ season.Label() }
+				}
+			}
+		}
+		@choiceGrid("Tageszeit", "grid-cols-2") {
+			for _, daytime := range perfume.Daytimes() {
+				@choiceCell("daytimes", string(daytime), contains(data.Daytimes, daytime)) {
+					{ daytime.Label() }
+				}
+			}
+		}
+		@choiceGrid("Anlass", "grid-cols-3") {
+			for _, occasion := range perfume.Occasions() {
+				@choiceCell("occasions", string(occasion), contains(data.Occasions, occasion)) {
+					{ occasion.Label() }
+				}
+			}
+		}
+	</section>
+}
+
+templ impressionFields(data PerfumeFormData) {
+	<section class="space-y-4 border-t pt-6">
+		@sectionTitle("Dein Eindruck")
+		@ownSillageSlider(data.OwnSillage)
+		@ownLongevitySlider(data.OwnLongevity)
+		@levelSlider("liking", "Gefallen", data.Liking, levelWords(likingWord))
+		<div class="border-y">
+			@foldout("listed-scales", "Herstellerangaben", "Sillage und Haltbarkeit, wie angegeben", data.hasListedScales()) {
+				@listedSillageSlider(data.ListedSillage)
+				@listedLongevitySlider(data.ListedLongevity)
+			}
+		</div>
+	</section>
+}
+
+templ extraFields(data PerfumeFormData) {
+	<section class="space-y-2 border-t pt-6">
+		@sectionTitle("Extras")
+		<div class="divide-y border-b">
+			@dupeFields(data)
+			@foldout("note-and-link", "Notiz und Link", "Eigene Gedanken oder eine Seite zum Duft", data.hasNoteOrLink()) {
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "personal_note"}) {
+						Eigene Notiz
+					}
+					@textarea.Textarea(textarea.Props{ID: "personal_note", Name: "personal_note", Value: data.PersonalNote, Rows: 3})
+				</div>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "reference_url"}) {
+						Link
+					}
+					@input.Input(input.Props{ID: "reference_url", Name: "reference_url", Type: "url", Value: data.ReferenceURL, Attributes: templ.Attributes{"autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
+				</div>
+			}
+		</div>
+	</section>
 }

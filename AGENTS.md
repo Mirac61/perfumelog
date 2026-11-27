@@ -1,6 +1,6 @@
 # PerfumeLog
 
-Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi, nur über VPN erreichbar, wird vor allem am Handy benutzt. Ein Nutzer.
+Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi, nur über VPN erreichbar. Ein Nutzer. Eingetragen wird meist am Laptop, vor dem Rausgehen zählt das Handy; alles muss auf beiden gehen.
 
 **Stand:** Phasen 0–2 und 4–10 gebaut (siehe `.waypoint.json`). Echter Deploy auf dem Pi (Phase 3) steht noch aus.
 

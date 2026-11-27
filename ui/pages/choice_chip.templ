@@ -1,9 +1,20 @@
 package pages
 
-templ choiceChip(name string, value string, checked bool) {
-	@chip("checkbox", name, value, checked) {
+// Gaps show the frame color as dividers, so the choices have to fill the last row.
+templ choiceGrid(label string, columns string) {
+	<div class="space-y-1.5" role="group" aria-label={ label }>
+		@subLabel(label)
+		<div class={ "grid gap-px overflow-hidden rounded-md border border-input bg-input", columns }>
+			{ children... }
+		</div>
+	</div>
+}
+
+templ choiceCell(name string, value string, checked bool) {
+	<label class="relative flex min-h-11 cursor-pointer items-center justify-center gap-1.5 bg-background px-1.5 py-1.5 text-center text-sm leading-tight has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-ring">
+		<input type="checkbox" class="sr-only" name={ name } value={ value } checked?={ checked }/>
 		{ children... }
-	}
+	</label>
 }
 
 // chip keeps a native input inside the label, so a plain form sends the value without script.
