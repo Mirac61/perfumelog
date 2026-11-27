@@ -93,9 +93,6 @@ templ PerfumeDetail(data PerfumeDetailData) {
 						</section>
 					}
 					@researchLinks(item)
-					if item.ReferenceURL != "" {
-						<a href={ item.ReferenceURL } class="inline-flex min-h-11 items-center underline underline-offset-4" rel="noopener noreferrer">Link öffnen</a>
-					}
 					@photoManagement(item, data.PhotoError != "")
 					<div class="flex flex-wrap gap-2 pt-2">
 						@button.Button(button.Props{Href: "/perfumes/" + strconv.FormatInt(item.ID, 10) + "/edit", Variant: button.VariantOutline, Class: "border-input"}) {

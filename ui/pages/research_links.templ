@@ -2,26 +2,124 @@ package pages
 
 import (
 	"net/url"
+	"strings"
+	"unicode"
 
 	"perfumelog/internal/perfume"
-	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
 )
 
-// The app never reads these sites, it only opens a web search for them.
-func researchURL(item perfume.Perfume, site string) string {
-	return "https://duckduckgo.com/?q=" + url.QueryEscape(item.Brand+" "+item.Name+" "+site)
+type researchSite struct {
+	name      string
+	letter    string
+	domains   []string
+	searchURL func(query string) string
+}
+
+var parfumoSite = researchSite{
+	name:    "Parfumo",
+	letter:  "P",
+	domains: []string{"parfumo.de", "parfumo.com"},
+	searchURL: func(query string) string {
+		return "https://duckduckgo.com/?q=" + url.QueryEscape("site:parfumo.de "+query)
+	},
+}
+
+var fragranticaSite = researchSite{
+	name:    "Fragrantica",
+	letter:  "F",
+	domains: []string{"fragrantica.com", "fragrantica.de"},
+	searchURL: func(query string) string {
+		return "https://www.fragrantica.com/search/?query=" + url.QueryEscape(query)
+	},
+}
+
+var researchSites = []researchSite{parfumoSite, fragranticaSite}
+
+func matchesSiteDomains(rawURL string, domains []string) bool {
+	if rawURL == "" {
+		return false
+	}
+	parsed, err := url.Parse(rawURL)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	for _, domain := range domains {
+		if host == domain || strings.HasSuffix(host, "."+domain) {
+			return true
+		}
+	}
+	return false
+}
+
+// The app never reads these sites; it links to the saved page or opens a search.
+func researchURL(item perfume.Perfume, site researchSite) (target string, direct bool) {
+	if matchesSiteDomains(item.ReferenceURL, site.domains) {
+		return item.ReferenceURL, true
+	}
+	query := strings.TrimSpace(item.Brand + " " + item.Name)
+	return site.searchURL(query), false
+}
+
+func customReferenceHost(rawURL string) string {
+	if rawURL == "" {
+		return ""
+	}
+	for _, site := range researchSites {
+		if matchesSiteDomains(rawURL, site.domains) {
+			return ""
+		}
+	}
+	parsed, err := url.Parse(rawURL)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return ""
+	}
+	return parsed.Hostname()
+}
+
+func hostLetter(host string) string {
+	trimmed := strings.TrimPrefix(strings.ToLower(host), "www.")
+	for _, r := range trimmed {
+		return string(unicode.ToUpper(r))
+	}
+	return "L"
+}
+
+func researchActionLabel(direct bool) string {
+	if direct {
+		return "Gespeicherte Seite öffnen"
+	}
+	return "Dort suchen"
 }
 
 templ researchLinks(item perfume.Perfume) {
+	{{ otherHost := customReferenceHost(item.ReferenceURL) }}
 	<section class="space-y-3 border-t pt-5">
 		@sectionTitle("Nachlesen")
-		<div class="flex flex-wrap gap-2">
-			@button.Button(button.Props{Href: researchURL(item, "parfumo"), Variant: button.VariantOutline, Class: "border-input", Attributes: templ.Attributes{"rel": "noopener noreferrer"}}) {
-				Bei Parfumo suchen
+		<div class="divide-y border-y">
+			for _, site := range researchSites {
+				{{ target, direct := researchURL(item, site) }}
+				@researchRow(target, site.letter, site.name, researchActionLabel(direct))
 			}
-			@button.Button(button.Props{Href: researchURL(item, "fragrantica"), Variant: button.VariantOutline, Class: "border-input", Attributes: templ.Attributes{"rel": "noopener noreferrer"}}) {
-				Bei Fragrantica suchen
+			if otherHost != "" {
+				@researchRow(item.ReferenceURL, hostLetter(otherHost), otherHost, "Gespeicherte Seite öffnen")
 			}
 		</div>
 	</section>
+}
+
+templ researchRow(href string, letter string, name string, subtitle string) {
+	<a
+		href={ href }
+		rel="noopener noreferrer"
+		class="flex min-h-14 items-center gap-3 py-2.5 hover:opacity-85"
+	>
+		<span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-foreground text-sm font-semibold text-background" aria-hidden="true">{ letter }</span>
+		<span class="min-w-0 flex-1">
+			<span class="block truncate font-semibold">{ name }</span>
+			<span class="block text-xs text-muted-foreground">{ subtitle }</span>
+		</span>
+		@icon.ExternalLink(icon.Props{Class: "size-4 shrink-0 text-muted-foreground", Attributes: templ.Attributes{"aria-hidden": "true"}})
+	</a>
 }

@@ -105,7 +105,7 @@ Noten bleiben so, wie die Quelle sie liefert (meist englisch), und sind änderba
 
 Der Nutzer liest dort nur nach, ob sich ein Kauf lohnt. Die App **liest diese Seiten nicht aus**.
 
-- Auf der Detailseite zwei Knöpfe, die direkt zur Suche auf der jeweiligen Seite führen (oder die gespeicherte Seite öffnen, wenn `reference_url` dorthin zeigt)
+- Auf der Detailseite zwei Zeilen (Parfumo und Fragrantica): Zeigt `reference_url` auf die jeweilige Seite (`parfumo.de`/`parfumo.com` bzw. `fragrantica.com`/`fragrantica.de`), öffnet sie direkt diese gespeicherte Seite; sonst führt Fragrantica direkt zur Trefferliste (`/search/?query=…`) und Parfumo zu einer auf `site:parfumo.de` eingeschränkten DuckDuckGo-Suche. Gehört `reference_url` zu einer dritten Seite, erscheint darunter eine eigene Zeile mit deren Hostnamen
 - Ein selbst eingefügter Link kann als `reference_url` gespeichert werden
 - Werte von dort trägt der Nutzer von Hand ein
 
