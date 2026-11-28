@@ -2,7 +2,7 @@
 
 Private Webseite für die eigene Parfüm-Sammlung. Läuft auf einem Raspberry Pi, nur über VPN erreichbar. Ein Nutzer. Eingetragen wird meist am Laptop, vor dem Rausgehen zählt das Handy; alles muss auf beiden gehen.
 
-**Stand:** Phasen 0–14 gebaut (siehe `.waypoint.json`). Die App läuft seit dem 27.11.2026 auf dem Pi, Login am Handy und Wiederherstellen eines Backups sind geprüft. Kaufcheck und die 200 Notenbilder aus den Phasen 13 und 14 sind lokal geprüft und noch nicht auf dem Pi. Einspielen einer neuen Version: [deploy/README.md](deploy/README.md).
+**Stand:** Phasen 0–14 gebaut (siehe `.waypoint.json`). Die App läuft seit dem 27.11.2026 auf dem Pi, Login am Handy und Wiederherstellen eines Backups sind geprüft. Kaufcheck und die 200 Notenbilder aus den Phasen 13 und 14 sind lokal geprüft und seit dem 28.11.2026 auf GitHub veröffentlicht ([Mirac61/perfumelog](https://github.com/Mirac61/perfumelog), Release v0.1.0), aber noch nicht auf dem Pi. Einspielen einer neuen Version: [deploy/README.md](deploy/README.md).
 
 ## Zuerst lesen
 

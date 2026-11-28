@@ -1,5 +1,5 @@
 {
-  "objective": "PerfumeLog läuft auf dem Pi. Einstieg: AGENTS.md, neue Version einspielen nach deploy/README.md. Die neue Suchseite ist seit dem 27.11.2026 auf dem Pi.",
+  "objective": "PerfumeLog läuft auf dem Pi und ist seit dem 28.11.2026 öffentlich auf GitHub (Mirac61/perfumelog, Release v0.1.0). Phasen 13 und 14 (Kaufcheck, 200 Notenbilder) sind lokal und auf GitHub, aber noch nicht auf dem Pi. Einstieg: AGENTS.md, neue Version einspielen nach deploy/README.md.",
   "tasks": [
     {
       "id": "1",
@@ -88,8 +88,8 @@
     },
     {
       "id": "18",
-      "title": "Fehlgeschlagene Logins protokollieren (verlangt docs/architektur.md, siehe SECURITY_AUDIT.md Nr. 14)",
-      "status": "TODO"
+      "title": "Fehlgeschlagene Logins protokollieren: `login failed` und `login blocked` mit E-Mail und Restzeit, ohne Passwort; Test ergänzt",
+      "status": "DONE"
     },
     {
       "id": "19",
@@ -148,14 +148,39 @@
     },
     {
       "id": "30",
-      "title": "Teil B aus docs/superpowers/plans/2026-11-27-richtungen-und-teilen.md: B1 Loopback-Standards und B2 Release-Builds gebaut; offen: B3 README mit Bildschirmfotos, B4 gitleaks/Aufgabe 18/SECURITY_AUDIT/Testdaten, GitHub-Release durch den Nutzer",
-      "status": "TODO"
+      "title": "Teil B: B1 Loopback-Standards, B2 Release-Builds, B3 README mit Bildschirmfotos, B4 gitleaks, Lizenzhinweise, Aufgabe 18 und SECURITY_AUDIT erledigt; CI und Release v0.1.0 auf GitHub",
+      "status": "DONE"
     },
     {
       "id": "31",
       "title": "Phase 12: Einstellungen mit System/Hell/Dunkel pro Konto, verschlüsseltem Fragella-Schlüssel (AES-256-GCM), Servervariable mit Vorrang, Schlüsselwechsel ohne Neustart und kontobezogenen Clients/Caches. Einstellungsseite im Magazin-Stil mit Theme-Vorschauen. make check, Race-Tests und Browser bei 375/1280 px auf Startseite, Inventur, Detail, Layering und Einstellungen geprüft; nicht geprüft: echter Fragella-Key und Deploy auf dem Pi",
       "status": "DONE"
+    },
+    {
+      "id": "32",
+      "title": "Phase 13: Eigener Kaufcheck mit Menüpunkt, Scento zuerst und bewusstem Fragella-Rückfall. Regeln für Anlass-Lücken, Noten-/Richtungs-/Jahreszeiten-Ähnlichkeit und Nachkauf leerer Einträge. Direkte farbige Einschätzung, klare Begründung, Duftverlauf mit Notenbildern und Jahreszeiten-Icons; Laptop mit Entscheidung und Vergleichen links, Duftdaten rechts. make check grün, echte Scento-Suche und Browser hell/dunkel geprüft; offen: exakt erzwungene 375/1280 px, echter Fragella-Key und Deploy",
+      "status": "DONE"
+    },
+    {
+      "id": "33",
+      "title": "Phase 14: Kaufcheck vertikal kompakter, Richtungskreise einheitlich in drei Größen. Notenbilder von 74 auf genau 200 erweitert, inklusive Schwarzkirsche/Black Cherry, Zeder, Moschus und Kardamom; deutsche/englische Aliase und Richtungszuordnung. Nur freie Wikimedia-Bilder und botanische Illustrationen mit vollständigen Credits; Auswahl nach Perfumediary und Materialliste. Kontaktbögen und letzte Motive geprüft, echter Browser mit 8/8 geladenen Notenbildern ohne defekte Bilder; make check und make build grün. Nicht deployed",
+      "status": "DONE"
+    },
+    {
+      "id": "34",
+      "title": "Noten im Duftverlauf verlinken: jedes bekannte Note öffnet den deutschen Wikipedia-Artikel, unbekannte die Suche; Startseiten-Vorschlag ohne Links wegen der verlinkten Karte",
+      "status": "DONE"
+    },
+    {
+      "id": "35",
+      "title": "Noten-Links auf Parfumo umgestellt: alle 200 Noten über den Parfumo-Notensitemap zugeordnet, Agarholz (Oud) als Oud-Alias ergänzt, Wikipedia-Suche nur für unbekannte Namen; make check grün, bei 375 px geprüft",
+      "status": "DONE"
+    },
+    {
+      "id": "36",
+      "title": "Auf GitHub veröffentlicht: Repo Mirac61/perfumelog, Release v0.1.0 mit vier Programmen und SHA256SUMS, readmecheck 100/100 inklusive Metadaten und externen Links",
+      "status": "DONE"
     }
   ],
-  "updated_at": "2026-11-27T19:53:23Z"
+  "updated_at": "2026-11-28T18:36:57.800945Z"
 }
