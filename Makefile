@@ -26,6 +26,7 @@ build:
 check:
 	go tool templ generate
 	go tool shadcn-templ bundle
+	tailwindcss -i ui/assets/css/app.css -o ui/assets/css/output.css --minify
 	go tool templ fmt .
 	golangci-lint fmt
 	golangci-lint run
