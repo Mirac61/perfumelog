@@ -6,8 +6,8 @@ Die App beantwortet vor allem zwei Fragen: Was habe ich, und was trage ich heute
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
-    <img src="docs/screenshots/overview-light.png" alt="Duftverlauf mit Notenfotos am Handy, Layering und Kaufcheck am Laptop" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-dark.png">
+    <img src="docs/screenshots/desktop-light.png" alt="Layering und Kaufcheck am Laptop" width="100%">
   </picture>
 </p>
 
@@ -123,3 +123,4 @@ Der eigene Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Notenfotos
 - [docs/architektur.md](docs/architektur.md): Tech-Stack, Datenbank, Sicherheit
 - [docs/datenquellen.md](docs/datenquellen.md): woher die Duftdaten kommen
 - [docs/design.md](docs/design.md): Designsprache und Bausteine
+- [docs/handy.md](docs/handy.md): die Ansicht am Handy
