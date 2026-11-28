@@ -4,10 +4,12 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"errors"
+	"log/slog"
 	"net/http"
 	"perfumelog/internal/auth"
 	"perfumelog/ui/pages"
 	"strconv"
+	"time"
 )
 
 // maxFormBytes begrenzt normale Formulare (docs/architektur.md, Abschnitt 6).
@@ -52,6 +54,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 
 	keys := loginKeys(r, email)
 	if remaining := s.lockout.locked(keys...); remaining > 0 {
+		slog.Warn("login blocked", "email", email, "remaining", remaining.Round(time.Second))
 		w.Header().Set("Retry-After", strconv.Itoa(int(remaining.Seconds())+1))
 		renderPage(w, r, pages.Login(pages.LoginData{
 			Email: email,
@@ -65,6 +68,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidCredentials) {
 			s.lockout.fail(keys...)
+			slog.Warn("login failed", "email", email)
 			renderPage(w, r, pages.Login(pages.LoginData{
 				Email: email,
 				Next:  next,

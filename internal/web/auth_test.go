@@ -1,6 +1,8 @@
 package web
 
 import (
+	"bytes"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -78,6 +80,26 @@ func TestForeignOriginRejected(t *testing.T) {
 
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("fremder Origin = %d, want %d", rec.Code, http.StatusForbidden)
+	}
+}
+
+func TestFailedLoginIsLogged(t *testing.T) {
+	var output bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&output, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	server := newTestServer(t)
+	if rec := postLogin(t, server, "test@example.com", "falsches passwort"); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("Login = %d, want %d", rec.Code, http.StatusUnauthorized)
+	}
+
+	line := output.String()
+	if !strings.Contains(line, "login failed") {
+		t.Errorf("got %q, want a failed login", line)
+	}
+	if !strings.Contains(line, "email=test@example.com") {
+		t.Errorf("got %q, want the attempted email", line)
 	}
 }
 

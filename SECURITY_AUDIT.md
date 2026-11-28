@@ -1,9 +1,9 @@
 # Security Audit: PerfumeLog – 26.11.2026
 
 ## Top 3 zuerst
-1. Nr. 1 bis 13 sind behoben, je mit automatischem Test außer Nr. 5, 6, 11, 12 und 13
-2. Offen: fehlgeschlagene Logins werden nicht protokolliert (Nachtrag Deploy, Nr. 14)
-3. Offen: Fragella nur nach Doku gebaut, nie mit echtem Key
+1. Nr. 1 bis 14 sind behoben, je mit automatischem Test außer Nr. 5, 6, 11, 12 und 13
+2. Offen: Fragella nur nach Doku gebaut, nie mit echtem Key
+3. Offen: Scento und Fragella nie mit den Bedingungen der Anbieter abgeglichen
 
 ## Findings
 | # | Schwere | Kategorie | Ort | Problem | Angriff | Fix |
@@ -67,7 +67,7 @@ Nicht geprüft: unverändert Pi und Fragella.
 | 11 | Niedrig | Geheimnisse | Override-Datei | `systemctl edit` legt sie mit `644` an, die Anleitung behauptete `600` | lokale Benutzer lesen den `SETUP_TOKEN` | behoben auf dem Pi und in der Anleitung (`chmod 600`) |
 | 12 | Niedrig | Netz | `LISTEN_ADDR` | Anleitung: nur Port, also alle Interfaces; Tailscale läuft an ufw vorbei | App auch außerhalb von WireGuard erreichbar | behoben: lauscht auf der WireGuard-Adresse (Anleitung und Pi) |
 | 13 | Mittel | Datenverlust | Skripte und Anleitung | SSH-Fehler galt als erstes Deploy ohne Backup; Zurückspielen ließ die alte WAL-Datei liegen | Deploy ohne Sicherung; Wiederherstellung bringt unbemerkt den neueren Stand | behoben: Skript bricht ab; Anleitung ersetzt den ganzen Datenordner (WAL-Fall lokal nachgestellt) |
-| 14 | Niedrig | Protokoll | `loginSubmit` | [docs/architektur.md](docs/architektur.md) verlangt ein Protokoll fehlgeschlagener Logins, es gibt keines | Angriffe und Login-Probleme sind nicht nachvollziehbar | offen |
+| 14 | Niedrig | Protokoll | `loginSubmit` | [docs/architektur.md](docs/architektur.md) verlangt ein Protokoll fehlgeschlagener Logins, es gibt keines | Angriffe und Login-Probleme sind nicht nachvollziehbar | behoben: `login failed` und `login blocked` mit E-Mail und Restzeit, ohne Passwort (Test) |
 
 Offene Hinweise vom Pi:
 
