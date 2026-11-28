@@ -5,9 +5,10 @@ Eine private Webseite für die eigene Parfüm-Sammlung. Sie läuft auf einem Ras
 Die App beantwortet vor allem zwei Fragen: Was habe ich, und was trage ich heute? Zu jedem Duft gehören Noten mit Bild, Sillage und Haltbarkeit (angegeben und selbst erlebt), der Bestand, eigene Fotos und, falls vorhanden, das Original eines Dupes. Dazu kommen Layering-Kombis und ein Kaufcheck, der eine neue Idee mit der eigenen Sammlung vergleicht.
 
 <p align="center">
-  <img src="docs/screenshots/detail-notes-375.png" width="240" alt="Duftverlauf mit Notenfotos am Handy">
-  <img src="docs/screenshots/layering-1280.png" width="380" alt="Layering am Laptop">
-  <img src="docs/screenshots/purchase-1280.png" width="380" alt="Kaufcheck am Laptop">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+    <img src="docs/screenshots/overview-light.png" alt="Duftverlauf mit Notenfotos am Handy, Layering und Kaufcheck am Laptop" width="100%">
+  </picture>
 </p>
 
 ## Inhalt
