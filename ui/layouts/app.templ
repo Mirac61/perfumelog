@@ -8,6 +8,7 @@ const (
 	SectionWear       Section = "/"
 	SectionCollection Section = "/collection"
 	SectionLayering   Section = "/layering"
+	SectionPurchase   Section = "/purchase"
 	SectionAdd        Section = "/perfumes/new"
 	SectionSettings   Section = "/settings"
 	// SectionNone is for pages below a section, such as a single perfume.
@@ -27,7 +28,7 @@ templ navigation(current Section) {
 	<nav aria-label="Hauptmenü" class="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:border-t-0 lg:border-b lg:bg-transparent lg:pb-0">
 		<div class="lg:mx-auto lg:flex lg:max-w-6xl lg:items-center lg:gap-8 lg:px-8">
 			<p class="mr-auto hidden font-heading text-xl font-semibold lg:block">PerfumeLog</p>
-			<ul class="mx-auto grid max-w-xl grid-cols-4 lg:mx-0 lg:flex lg:gap-8">
+			<ul class="mx-auto grid max-w-xl grid-cols-5 lg:mx-0 lg:flex lg:gap-8">
 				<li>
 					@navLink(SectionWear, current, "Was trage ich?") {
 						@icon.Sparkles(navIcon())
@@ -41,6 +42,11 @@ templ navigation(current Section) {
 				<li>
 					@navLink(SectionLayering, current, "Layering") {
 						@icon.Layers(navIcon())
+					}
+				</li>
+				<li>
+					@navLink(SectionPurchase, current, "Kaufcheck") {
+						@icon.Scale(navIcon())
 					}
 				</li>
 				<li>

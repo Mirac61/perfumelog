@@ -48,7 +48,7 @@ func TestScentTrailListsEveryNoteWithItsOwnPicture(t *testing.T) {
 	html := render(t, scentTrail(perfume.Perfume{Notes: []perfume.Note{
 		{Layer: perfume.LayerTop, Name: "Fantasienote"},
 		{Layer: perfume.LayerTop, Name: "Zweite Note"},
-	}}))
+	}}, true))
 
 	if got := strings.Count(html, "<li"); got != 2 {
 		t.Errorf("got %d list entries, want 2", got)

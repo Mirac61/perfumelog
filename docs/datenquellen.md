@@ -4,7 +4,7 @@ Stand 26.11.2026.
 
 ## Taktik
 
-Keine allgemeine Websuche und kein Auslesen von Webseiten, sondern zwei **APIs** mit festen Datenfeldern und das Formular als Rückfall.
+Keine allgemeine Websuche und kein Auslesen von Webseiten, sondern zwei **APIs** mit festen Datenfeldern und das Formular als Rückfall. Für das Anlegen gilt:
 
 1. **Eigene Sammlung:** Gibt es Marke und Name schon, warnen
 2. **Fragella**, wenn ein API-Key eingerichtet ist und noch Kontingent da ist: liefert laut Doku am meisten
@@ -19,6 +19,12 @@ Regeln:
 - Pro gespeichertem Parfüm eine Kopie der Daten mit Quelle und Abrufdatum. Kein automatisches Aktualisieren. Eigene Änderungen werden nie überschrieben
 - Jede Anfrage: feste Basisadresse, 10 Sekunden Timeout, Antwort auf 1 MB begrenzt, keine Weiterleitung auf andere Hosts
 - Antworten sind fremde Eingaben: Längen und Werte prüfen, unbekannte Werte werden „noch offen“
+
+### Kaufcheck
+
+Der eigene Bereich `/purchase` dreht die Quellenreihenfolge bewusst um: **Scento zuerst**, Fragella erst nach einem Klick. Der Rückfall erscheint nur mit eingerichtetem Schlüssel und wenn unter den geladenen Scento-Treffern kein exakter Treffer mit Detail-Reference ist. Auch ein Scento-Ausfall löst keine automatische Fragella-Suche aus. Die Kontingentanzeige wird erst auf einer Treffer- oder Fehlerseite geladen, nicht schon auf der leeren Kaufcheck-Seite.
+
+Der Kaufcheck wählt nie automatisch einen Treffer. Erst das Öffnen eines Treffers lädt bei Scento dessen Details. Fragella liest den bereits bei der Suche gemerkten Draft. Die Regeleinstufung gegen die eigene Sammlung steht im [Kaufcheck-Plan](superpowers/plans/2026-11-28-kaufcheck.md). Kandidaten und externe Bilder werden dabei nicht gespeichert.
 
 ## Schnittstelle
 

@@ -10,7 +10,7 @@ import (
 func TestScentTrailCarriesNoDirectionColor(t *testing.T) {
 	item := withDirections(perfume.Perfume{Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}}}, perfume.DirectionWoody)
 
-	html := render(t, scentTrail(item))
+	html := render(t, scentTrail(item, true))
 
 	if strings.Contains(html, "bg-direction-") {
 		t.Errorf("got %q, want no direction color next to the notes", html)
@@ -27,7 +27,7 @@ func TestScentTrailPyramidLayersAndUnsorted(t *testing.T) {
 			},
 		}
 
-		html := render(t, scentTrail(item))
+		html := render(t, scentTrail(item, true))
 
 		for _, part := range []string{
 			`data-pyramid="top"`, "Kopfnote",
@@ -46,7 +46,7 @@ func TestScentTrailPyramidLayersAndUnsorted(t *testing.T) {
 			Notes: []perfume.Note{{Layer: perfume.LayerUnsorted, Name: "Bergamotte"}},
 		}
 
-		html := render(t, scentTrail(item))
+		html := render(t, scentTrail(item, true))
 
 		if !strings.Contains(html, "Noten") {
 			t.Errorf("got %q, want heading Noten", html)
@@ -55,6 +55,21 @@ func TestScentTrailPyramidLayersAndUnsorted(t *testing.T) {
 			t.Errorf("got pyramid icon in %q, want none for unsorted notes", html)
 		}
 	})
+}
+
+func TestScentTrailLinksNotesToParfumo(t *testing.T) {
+	item := perfume.Perfume{Notes: []perfume.Note{{Layer: perfume.LayerTop, Name: "Bergamotte"}}}
+
+	linked := render(t, scentTrail(item, true))
+	want := `href="https://www.parfumo.de/Duftnote/Bergamotte"`
+	if !strings.Contains(linked, want) {
+		t.Errorf("got %q, want %q in it", linked, want)
+	}
+
+	plain := render(t, scentTrail(item, false))
+	if strings.Contains(plain, "parfumo.de") {
+		t.Errorf("got a Parfumo link in %q, want none inside another link", plain)
+	}
 }
 
 func TestHomeSuggestionsShowNotePicturesOnAllSlides(t *testing.T) {

@@ -23,7 +23,13 @@ func TestNoteImageSlug(t *testing.T) {
 		{name: "Virginia Cedar", slug: "cedar", known: true},
 		{name: "White Musk", slug: "musk", known: true},
 		{name: "Olibanum", slug: "incense", known: true},
-		{name: "Rosenholz"},
+		{name: "Schwarzkirsche", slug: "cherry", known: true},
+		{name: "Black Cherry", slug: "cherry", known: true},
+		{name: "Amarenakirsche", slug: "cherry", known: true},
+		{name: "Zedernholz", slug: "cedar", known: true},
+		{name: "Moschus", slug: "musk", known: true},
+		{name: "Kardamom", slug: "cardamom", known: true},
+		{name: "Rosenholz", slug: "rosewood", known: true},
 		{name: ""},
 		{name: "Fantasienote"},
 	}
@@ -35,6 +41,18 @@ func TestNoteImageSlug(t *testing.T) {
 				t.Errorf("got %q (%v), want %q (%v)", slug, known, testCase.slug, testCase.known)
 			}
 		})
+	}
+}
+
+func TestNoteKey(t *testing.T) {
+	if got, want := NoteKey("Bergamotte"), NoteKey("  BERGAMOT "); got != want {
+		t.Errorf("got keys %q and %q, want equal aliases", got, want)
+	}
+	if got, want := NoteKey("  Eigene  Note "), "name:eigene note"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if NoteKey("Rose") == NoteKey("Rosmarin") {
+		t.Error("got equal keys for Rose and Rosmarin, want different notes")
 	}
 }
 

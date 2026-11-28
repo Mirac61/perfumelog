@@ -12,43 +12,59 @@ func notesOfLayer(notes []perfume.Note, layer perfume.Layer) []string {
 	return names
 }
 
-templ scentTrail(item perfume.Perfume) {
+templ scentTrail(item perfume.Perfume, linked bool) {
 	<div class="space-y-4">
-		@pyramidLayer(perfume.LayerTop, "Kopfnote", notesOfLayer(item.Notes, perfume.LayerTop))
-		@pyramidLayer(perfume.LayerHeart, "Herznote", notesOfLayer(item.Notes, perfume.LayerHeart))
-		@pyramidLayer(perfume.LayerBase, "Basisnote", notesOfLayer(item.Notes, perfume.LayerBase))
-		@unsortedLayer(notesOfLayer(item.Notes, perfume.LayerUnsorted))
+		@pyramidLayer(perfume.LayerTop, "Kopfnote", notesOfLayer(item.Notes, perfume.LayerTop), linked)
+		@pyramidLayer(perfume.LayerHeart, "Herznote", notesOfLayer(item.Notes, perfume.LayerHeart), linked)
+		@pyramidLayer(perfume.LayerBase, "Basisnote", notesOfLayer(item.Notes, perfume.LayerBase), linked)
+		@unsortedLayer(notesOfLayer(item.Notes, perfume.LayerUnsorted), linked)
 	</div>
 }
 
-templ pyramidLayer(layer perfume.Layer, layerName string, noteNames []string) {
+templ pyramidLayer(layer perfume.Layer, layerName string, noteNames []string, linked bool) {
 	if len(noteNames) > 0 {
 		<div class="min-w-0 space-y-2">
 			<div class="flex items-center gap-2">
 				@pyramidIcon(layer)
 				<span class="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{ layerName }</span>
 			</div>
-			@noteItems(layerName, noteNames)
+			@noteItems(layerName, noteNames, linked)
 		</div>
 	}
 }
 
-templ unsortedLayer(noteNames []string) {
+templ unsortedLayer(noteNames []string, linked bool) {
 	if len(noteNames) > 0 {
 		<div class="min-w-0 space-y-2">
 			<span class="block text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Noten</span>
-			@noteItems("Noten", noteNames)
+			@noteItems("Noten", noteNames, linked)
 		</div>
 	}
 }
 
-templ noteItems(labelText string, noteNames []string) {
+templ noteItems(labelText string, noteNames []string, linked bool) {
 	<ul class="flex flex-wrap gap-x-4 gap-y-2" aria-label={ labelText }>
 		for _, name := range noteNames {
-			<li class="flex min-w-0 items-center gap-2">
-				@notePicture(name)
-				<span class="min-w-0 text-[17px] font-semibold break-words">{ name }</span>
+			<li class="flex min-w-0 items-center">
+				if linked {
+					<a
+						href={ perfume.NoteLinkURL(name) }
+						rel="noopener noreferrer"
+						class="flex min-h-11 min-w-0 items-center gap-2 underline decoration-muted-foreground/50 decoration-1 underline-offset-4 hover:decoration-foreground"
+					>
+						@noteLabel(name)
+					</a>
+				} else {
+					<div class="flex min-h-11 min-w-0 items-center gap-2">
+						@noteLabel(name)
+					</div>
+				}
 			</li>
 		}
 	</ul>
+}
+
+templ noteLabel(name string) {
+	@notePicture(name)
+	<span class="min-w-0 text-[17px] font-semibold break-words">{ name }</span>
 }

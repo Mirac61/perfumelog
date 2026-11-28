@@ -14,7 +14,7 @@
 - Gefallen (1 bis 5)
 - Dupe von: Name und Marke des Originals (freiwillig), siehe [design.md](design.md)
 - Hauptrichtung: bestimmt die Farbe des Dufts
-- Bilder zu den Noten (frei lizenziert, im Programm enthalten)
+- Bilder zu rund 200 verbreiteten Noten (frei lizenziert, im Programm enthalten); jede Note führt per Tipp zu ihrer Parfumo-Duftnote, unbekannte Namen zur Wikipedia-Suche
 - Titelbild aus der Datenquelle (nur Fragella) und eigene Fotos (schon beim Anlegen oder später auf der Detailseite; das Titelbild ist wählbar)
 
 **Inventur:** Der Nutzer hat noch keine Bestandsliste, sie entsteht in der App.
@@ -35,6 +35,8 @@
 **Was trage ich?** (Startseite): Anlass wählen (Vorauswahl „Allrounder“), optional Tag/Abend und Duftrichtung. Die Jahreszeit folgt automatisch dem Datum (Frühling ab März, Sommer ab Juni, Herbst ab September, Winter ab Dezember).
 
 Anlässe: Allrounder (Standard), Uni/Arbeit, Alltag, Date, Ausgehen, Sport, festlich.
+
+**Kaufcheck:** Eigener Menüpunkt und eigene Seite `/purchase`, getrennt vom Anlegen. Ein möglicher Kauf wird zuerst kostenlos bei Scento gesucht. Nur ohne exakten Treffer mit abrufbaren Details oder bei einem Scento-Ausfall bietet die Seite eine ausdrücklich auszulöste Fragella-Suche an. Für den gewählten Kandidaten prüft die App eine fehlende Anlass-Abdeckung und Ähnlichkeit bei Noten, Duftrichtungen, Jahreszeiten und Anlässen. Die direkte Einschätzung sagt „Kauf ist eher sinnvoll“, „Kauf ist eher nicht nötig“ oder bleibt nachvollziehbar offen. Exakt gleiche oder sehr ähnliche leere Einträge führen zu einem Nachkauf-Hinweis. Das Urteil nennt seine Gründe und verlinkt bis zu drei ähnliche eigene Düfte. Kandidaten werden nicht gespeichert. Regeln und Gewichte stehen im [Kaufcheck-Plan](superpowers/plans/2026-11-28-kaufcheck.md).
 
 ## Regeln der Empfehlung
 
@@ -80,6 +82,8 @@ Eine Phase nach der anderen. Jede endet mit grünem `make check`.
 | 10 | Design v3: Hintergrund, Pyramide, Richtungskreise, ml-Rest, Allrounder ([Plan](superpowers/plans/2026-11-27-design-v3.md)) | An den Haltepunkten bei 1280 und 375 px abgenommen |
 | 11 | Layering: Kombis aus zwei Parfüms, Regeln, Empfehlungen, Partner-Vorschläge, Detail-Verknüpfung ([Plan](superpowers/plans/2026-11-27-layering.md)) | Alle Regeln getestet, Symmetrie geprüft, bei 375 px bedienbar |
 | 12 | Einstellungen: System/Hell/Dunkel und verschlüsselter Fragella-Schlüssel pro Konto | Alle drei Modi bei 375 und 1280 px geprüft, Schlüsselwechsel ohne Neustart getestet |
+| 13 | Kaufcheck als eigener Bereich: Scento zuerst, bewusster Fragella-Rückfall, Anlass-Lücken und Duftähnlichkeit ([Plan](superpowers/plans/2026-11-28-kaufcheck.md)) | Alle Regeln und Quellwechsel getestet, bei 375 und 1280 px hell und dunkel geprüft |
+| 14 | Kaufcheck kompakter; 200 freie Notenbilder mit Aliasen, Richtungszuordnung und Nachweisen | Mindestens 200 Bilder, jede bekannte Note mit Bild und Credit, Kontaktbögen geprüft, `make check` grün |
 
 Nach Phase 4 kann der Nutzer schon eintragen. Wer vor allem schnell die Inventur füllen will, kann Phase 6 mit Zustimmung des Nutzers vor Phase 5 ziehen.
 
@@ -101,4 +105,4 @@ Ohne Fragella-Key wird trotzdem gebaut. Dann gibt es kein Titelbild aus dem Netz
 
 ## Später
 
-Wunschliste mit Kaufprüfung (als Erstes sinnvoll), Link einfügen, Trage-Tagebuch, mehrere Nutzer, ähnliche Düfte, Wetter, HTTPS mit Offline-Modus. Wie sie andocken: [architektur.md](architektur.md), Abschnitt 8.
+Wunschliste, Link einfügen, Trage-Tagebuch, mehrere Nutzer, ähnliche Düfte, Wetter, HTTPS mit Offline-Modus. Wie sie andocken: [architektur.md](architektur.md), Abschnitt 8.

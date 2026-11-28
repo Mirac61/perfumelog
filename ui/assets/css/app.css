@@ -194,6 +194,43 @@
   }
 }
 
+/* Der Kaufcheck nutzt die vorhandenen Duftrichtungsfarben als ruhige
+   Entscheidungsfläche. Text bleibt immer in der normalen Textfarbe. */
+.purchase-verdict {
+  --purchase-tone: var(--color-direction-smoky);
+  padding: 1rem;
+  border: 1px solid color-mix(in oklab, var(--purchase-tone) 38%, var(--border));
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  background: color-mix(in oklab, var(--purchase-tone) 14%, var(--card));
+}
+
+.purchase-verdict-positive {
+  --purchase-tone: var(--color-direction-green-aromatic);
+}
+
+.purchase-verdict-repurchase {
+  --purchase-tone: var(--color-direction-amber);
+}
+
+.purchase-verdict-stop {
+  --purchase-tone: var(--color-direction-fruity);
+}
+
+.purchase-verdict-icon {
+  color: var(--purchase-tone);
+}
+
+.dark .purchase-verdict,
+[data-theme="dark"] .purchase-verdict {
+  background: color-mix(in oklab, var(--purchase-tone) 22%, var(--card));
+}
+
+.dark .purchase-verdict-icon,
+[data-theme="dark"] .purchase-verdict-icon {
+  color: color-mix(in oklab, var(--purchase-tone) 70%, white);
+}
+
 /* Tippziele, Formen, Eingabeschrift und Fokusring zentral, damit die
    Bibliothekskomponenten unverändert bleiben. */
 

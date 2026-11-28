@@ -186,7 +186,7 @@ func (a PairAnalysis) IsSharedNote(noteName string) bool {
 	if a.SharedNotesMap == nil {
 		return false
 	}
-	key := noteKey(noteName)
+	key := perfume.NoteKey(noteName)
 	return a.SharedNotesMap[key] || a.SharedNotesMap[strings.ToLower(noteName)]
 }
 
@@ -259,11 +259,11 @@ func AnalyzePair(first, second perfume.Perfume, savedCombo *perfume.Combo) PairA
 	sharedBase, otherShared := sharedNotes(first, second)
 	sharedMap := make(map[string]bool, len(sharedBase)+len(otherShared))
 	for _, name := range sharedBase {
-		sharedMap[noteKey(name)] = true
+		sharedMap[perfume.NoteKey(name)] = true
 		sharedMap[strings.ToLower(name)] = true
 	}
 	for _, name := range otherShared {
-		sharedMap[noteKey(name)] = true
+		sharedMap[perfume.NoteKey(name)] = true
 		sharedMap[strings.ToLower(name)] = true
 	}
 
@@ -605,18 +605,11 @@ func sharedNotes(first, second perfume.Perfume) (sharedBase []string, otherShare
 	return sharedBase, otherShared
 }
 
-func noteKey(name string) string {
-	if slug, ok := perfume.NoteImageSlug(name); ok {
-		return "slug:" + slug
-	}
-	return "name:" + strings.Join(strings.Fields(strings.ToLower(name)), " ")
-}
-
 func baseNoteKeys(p perfume.Perfume) map[string]string {
 	keys := make(map[string]string)
 	for _, note := range p.Notes {
 		if note.Layer == perfume.LayerBase {
-			keyString := noteKey(note.Name)
+			keyString := perfume.NoteKey(note.Name)
 			if _, exists := keys[keyString]; !exists {
 				keys[keyString] = note.Name
 			}
@@ -628,7 +621,7 @@ func baseNoteKeys(p perfume.Perfume) map[string]string {
 func allNoteKeys(p perfume.Perfume) map[string]string {
 	keys := make(map[string]string)
 	for _, note := range p.Notes {
-		keyString := noteKey(note.Name)
+		keyString := perfume.NoteKey(note.Name)
 		if _, exists := keys[keyString]; !exists {
 			keys[keyString] = note.Name
 		}

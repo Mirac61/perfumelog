@@ -1,6 +1,9 @@
 package perfume
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 type noteImage struct {
 	slug    string
@@ -8,7 +11,7 @@ type noteImage struct {
 }
 
 // noteImages names the notes that can have a photo, in German and English.
-var noteImages = []noteImage{
+var baseNoteImages = []noteImage{
 	// Zitrus und Frucht
 	{"bergamot", []string{"Bergamotte", "Bergamot", "Calabrian Bergamot", "Italian Bergamot", "Kalabrische Bergamotte"}},
 	{"lemon", []string{"Zitrone", "Lemon", "Amalfi Lemon", "Sicilian Lemon", "Italian Lemon", "Sizilianische Zitrone"}},
@@ -27,7 +30,7 @@ var noteImages = []noteImage{
 	{"blackcurrant", []string{"Schwarze Johannisbeere", "Cassis", "Blackcurrant", "Black Currant"}},
 	{"coconut", []string{"Kokos", "Kokosnuss", "Coconut"}},
 	{"fig", []string{"Feige", "Fig"}},
-	{"cherry", []string{"Kirsche", "Cherry", "Sour Cherry", "Sauerkirsche"}},
+	{"cherry", []string{"Kirsche", "Cherry", "Sour Cherry", "Sauerkirsche", "Black Cherry", "Schwarzkirsche", "Schwarze Kirsche", "Amarena Cherry", "Amarenakirsche"}},
 	{"date", []string{"Dattel", "Dates"}},
 	// Blumen
 	{"rose", []string{"Rose", "Damask Rose", "Bulgarian Rose", "Turkish Rose", "May Rose", "Damaszener Rose", "Bulgarische Rose"}},
@@ -66,7 +69,7 @@ var noteImages = []noteImage{
 	// Holz und Harz
 	{"cedar", []string{"Zeder", "Zedernholz", "Cedar", "Cedarwood", "Virginia Cedar", "Atlas Cedar", "Texas Cedar", "Virginiazeder", "Atlaszeder"}},
 	{"sandalwood", []string{"Sandelholz", "Sandalwood", "Australian Sandalwood", "Mysore Sandalwood"}},
-	{"oud", []string{"Oud", "Adlerholz", "Agarwood", "Agarwood (Oud)"}},
+	{"oud", []string{"Oud", "Adlerholz", "Agarholz", "Agarholz (Oud)", "Agarwood", "Agarwood (Oud)"}},
 	{"vetiver", []string{"Vetiver", "Haitian Vetiver", "Bourbon Vetiver", "Java Vetiver"}},
 	{"patchouli", []string{"Patschuli", "Patchouli", "Indonesian Patchouli"}},
 	{"guaiac-wood", []string{"Guajakholz", "Guaiac Wood"}},
@@ -96,6 +99,8 @@ var noteImages = []noteImage{
 	{"sea-salt", []string{"Meersalz", "Sea Salt"}},
 }
 
+var noteImages = slices.Concat(baseNoteImages, additionalNoteImages)
+
 var noteSlugByName = indexNoteImages()
 
 func indexNoteImages() map[string]string {
@@ -110,6 +115,14 @@ func indexNoteImages() map[string]string {
 
 func normalizeNoteName(name string) string {
 	return strings.Join(strings.Fields(strings.ToLower(name)), " ")
+}
+
+// NoteKey gives aliases one identity and keeps unknown names comparable.
+func NoteKey(name string) string {
+	if slug, known := NoteImageSlug(name); known {
+		return "slug:" + slug
+	}
+	return "name:" + normalizeNoteName(name)
 }
 
 // NoteImageSlug matches whole names only, so "Rosmarin" never gets the picture of a rose.

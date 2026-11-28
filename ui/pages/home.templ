@@ -297,7 +297,7 @@ templ bestSuggestion(suggestion recommend.Suggestion, total int) {
 				</div>
 				if len(suggestion.Perfume.Notes) > 0 {
 					<div class="hidden lg:block">
-						@scentTrail(suggestion.Perfume)
+						@scentTrail(suggestion.Perfume, false)
 					</div>
 				}
 				if len(suggestion.Reasons) > 0 {
@@ -309,7 +309,7 @@ templ bestSuggestion(suggestion recommend.Suggestion, total int) {
 			<details class="lg:hidden">
 				<summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Duftverlauf zeigen</summary>
 				<div class="pt-3">
-					@scentTrail(suggestion.Perfume)
+					@scentTrail(suggestion.Perfume, true)
 				</div>
 			</details>
 		}
@@ -338,7 +338,7 @@ templ otherSuggestion(suggestion recommend.Suggestion, index int, total int) {
 			<details class="lg:hidden">
 				<summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Duftverlauf zeigen</summary>
 				<div class="pt-3">
-					@scentTrail(suggestion.Perfume)
+					@scentTrail(suggestion.Perfume, true)
 				</div>
 			</details>
 		}

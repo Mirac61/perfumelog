@@ -52,7 +52,7 @@ Reihenfolge offen. Die ersten fünf Zeilen stehen auch in [architektur.md](archi
 | Idee | Nutzen |
 |---|---|
 | Trage-Tagebuch | sehen, was man wirklich trägt, und die Empfehlung verbessern |
-| Wunschliste und Kaufprüfung | vor dem Kauf prüfen, ob man schon Ähnliches hat |
+| Wunschliste | gesuchte oder geprüfte Düfte für später merken |
 | Ähnliche Düfte | Alternativen und Dupes finden |
 | Wetter | Empfehlung passend zum Tag |
 | HTTPS und App-Gefühl | wie eine App auf dem Home-Bildschirm |

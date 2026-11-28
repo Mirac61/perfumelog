@@ -48,6 +48,9 @@ func TestEveryNotePhotoHasExactlyOneCredit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("photos: %v", err)
 	}
+	if len(photos) < 200 {
+		t.Errorf("got %d note photos, want at least 200", len(photos))
+	}
 	var photoSlugs []string
 	for _, photo := range photos {
 		photoSlugs = append(photoSlugs, strings.TrimSuffix(path.Base(photo), ".jpg"))
@@ -61,6 +64,11 @@ func TestEveryNotePhotoHasExactlyOneCredit(t *testing.T) {
 	slices.Sort(creditSlugs)
 	if !slices.Equal(photoSlugs, creditSlugs) {
 		t.Errorf("got credits for %v, want exactly one for each of %v", creditSlugs, photoSlugs)
+	}
+	knownSlugs := perfume.NoteImageSlugs()
+	slices.Sort(knownSlugs)
+	if !slices.Equal(knownSlugs, photoSlugs) {
+		t.Errorf("got note photos for %v, want every known note in %v", photoSlugs, knownSlugs)
 	}
 }
 

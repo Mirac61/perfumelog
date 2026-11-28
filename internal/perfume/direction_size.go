@@ -2,6 +2,7 @@ package perfume
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 )
 
@@ -10,7 +11,7 @@ type DirectionSize struct {
 	Size      int
 }
 
-var noteDirections = map[string]Direction{
+var baseNoteDirections = map[string]Direction{
 	// citrus_fresh
 	"bergamot":      DirectionCitrusFresh,
 	"lemon":         DirectionCitrusFresh,
@@ -104,6 +105,12 @@ var noteDirections = map[string]Direction{
 	"amber":     DirectionAmber,
 	"ambergris": DirectionAmber,
 }
+
+var noteDirections = func() map[string]Direction {
+	directions := maps.Clone(baseNoteDirections)
+	maps.Copy(directions, additionalNoteDirections)
+	return directions
+}()
 
 func (p Perfume) HasDirectionNote() bool {
 	for _, note := range p.Notes {

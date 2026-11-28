@@ -55,6 +55,7 @@ internal/
   store/               SQL und migrations/
   source/              Duftdaten holen: source.go, fragella/, scento/
   recommend/           „Was trage ich?“ als reine Funktionen
+  purchase/            Kaufcheck: Anlass-Lücken und Ähnlichkeit als reine Funktionen
   settings/            Theme-Werte und AES-GCM für API-Schlüssel
   photo/               Prüfen, neu kodieren, Vorschaubild, Dateien
   web/                 Router, Middleware, Rate Limits, Handler
@@ -65,7 +66,7 @@ ui/
 deploy/                deploy.sh, backup.sh, perfumelog.service
 ```
 
-Abhängigkeiten zeigen nach innen: `web` benutzt die anderen Pakete, `perfume` benutzt keines davon. `recommend` kennt nur `perfume`. Legt die shadcn-templ-CLI andere Pfade an, gelten ihre.
+Abhängigkeiten zeigen nach innen: `web` benutzt die anderen Pakete, `perfume` benutzt keines davon. `recommend` und `purchase` kennen nur `perfume`. Legt die shadcn-templ-CLI andere Pfade an, gelten ihre.
 
 **Serverkonfiguration** über Umgebungsvariablen: `LISTEN_ADDR` (Standard `127.0.0.1:8090`), `DATA_DIR`, `ALLOWED_HOSTS`, `COOKIE_SECURE`, `SETUP_TOKEN`, `FRAGELLA_API_KEY` (optional), `SETTINGS_ENCRYPTION_KEY`, `DEV_NO_LOGIN` (nur Entwicklung). Auf Loopback-Adressen sind `DATA_DIR` (Standard `./data`) und `ALLOWED_HOSTS` (Standard `localhost,127.0.0.1`) freiwillig; für jede andere Adresse bleiben beide Pflicht. `SETUP_TOKEN` ist immer Pflicht. Fehlt eine Pflichtangabe, bricht der Start mit klarer Meldung ab. Eine `.env.example` mit Platzhaltern gehört ins Repo. Theme und Fragella-Schlüssel liegen pro Konto in `user_settings` und werden unter `/settings` gepflegt. `FRAGELLA_API_KEY` hat dabei Vorrang vor dem Datenbankwert.
 
@@ -100,6 +101,8 @@ Pragmas: `foreign_keys(1)`, `journal_mode(WAL)`, `busy_timeout(5000)`. Migration
 | `GET/POST /login`, `GET/POST /register`, `POST /logout` | Konto |
 | `GET /` | Was trage ich? (`?occasion=&daytime=&direction=&season=&shuffle=`) |
 | `GET /collection` | Inventur (`?q=&direction=&fill=&sort=`) |
+| `GET /purchase`, `POST /purchase/lookup` | Kaufcheck mit Scento zuerst und freiwilligem Anlass |
+| `GET /purchase/search`, `GET /purchase/check` | Gemerkte Kaufcheck-Treffer, bewusster Fragella-Rückfall und Vergleich (`?search=&q=&occasion=&result=`) |
 | `GET /perfumes/new`, `POST /perfumes` | Anlegen (optional gleich mit eigenem Foto) |
 | `POST /perfumes/lookup` | Duftdaten suchen, leitet auf die Suchseite weiter (bei zu kurzer Eingabe oder Ausfall zeigt es sie direkt) |
 | `GET /perfumes/search` | Suchseite (`?search=&q=&sort=&details=&fallback=`), liest die gemerkten Treffer ohne neue Suche bei der Datenquelle |
@@ -188,7 +191,7 @@ Jetzt nicht bauen. Der Aufbau lässt sie zu:
 
 | Erweiterung | Was dazukommt |
 |---|---|
-| Wunschliste und Kaufprüfung | Migration: Spalte `ownership` (owned, wishlist), eigene Ansicht |
+| Wunschliste | Migration: Spalte `ownership` (owned, wishlist), eigene Ansicht |
 | Link einfügen | Marke und Name aus der Adresse lesen, dann normale Suche. Seite nicht abrufen |
 | Trage-Tagebuch | Tabelle `wear_log`, kann in die Empfehlung einfließen |
 | Mehrere Nutzer | Einstellung zum Öffnen der Registrierung. `user_id` ist schon überall |

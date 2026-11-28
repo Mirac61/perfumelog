@@ -1,0 +1,401 @@
+package pages
+
+import (
+	"net/url"
+	"perfumelog/internal/perfume"
+	"perfumelog/internal/purchase"
+	"perfumelog/internal/source"
+	"perfumelog/ui/components/button"
+	"perfumelog/ui/components/icon"
+	"perfumelog/ui/components/input"
+	"perfumelog/ui/components/label"
+	"perfumelog/ui/components/nativeselect"
+	"perfumelog/ui/layouts"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type PurchaseLookupData struct {
+	Query        string
+	Occasion     perfume.Occasion
+	Notice       string
+	HasFragella  bool
+	ShowFragella bool
+	Remaining    *int
+}
+
+type PurchaseHit struct {
+	ResultID  string
+	Candidate source.Candidate
+	Exact     bool
+}
+
+type PurchaseSearchData struct {
+	Lookup   PurchaseLookupData
+	Searched perfume.Source
+	Hits     []PurchaseHit
+	Rest     source.Rest
+}
+
+type PurchaseResultData struct {
+	Candidate  perfume.Draft
+	Searched   perfume.Source
+	Occasion   perfume.Occasion
+	Assessment purchase.Result
+	Notice     string
+}
+
+templ PurchaseSearch(data PurchaseSearchData) {
+	@layouts.App("Kaufcheck · PerfumeLog", "Prüfe, ob ein Parfüm deine Sammlung ergänzt.", layouts.SectionPurchase) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-4 lg:max-w-6xl lg:px-8 lg:pb-12">
+			<header class="space-y-2">
+				<h1 class="font-heading text-4xl font-semibold tracking-tight">Kaufcheck</h1>
+				<p class="text-muted-foreground text-pretty">Such einen Duft und vergleiche ihn mit deiner Sammlung, bevor du ihn kaufst.</p>
+			</header>
+			<div class="space-y-8 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12 lg:space-y-0">
+				@purchaseLookup(data.Lookup)
+				if data.Searched != "" {
+					@purchaseSearchResults(data)
+				} else {
+					<section class="space-y-2 border-t pt-3 lg:pt-0 lg:border-t-0">
+						<h2 class="font-heading text-xl">Das wird geprüft</h2>
+						<ul class="space-y-2 text-muted-foreground">
+							<li>Welche Anlässe deine Sammlung schon abdeckt</li>
+							<li>Wie sehr sich Noten, Richtungen und Jahreszeiten überschneiden</li>
+						</ul>
+					</section>
+				}
+			</div>
+		</main>
+	}
+}
+
+templ purchaseLookup(data PurchaseLookupData) {
+	<section class="space-y-4" aria-label="Duft suchen">
+		<search>
+			<form id="purchase-lookup" method="post" action="/purchase/lookup" class="space-y-4" data-lookup-form>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "purchase-query"}) {
+						Marke oder Name
+					}
+					@input.Input(input.Props{ID: "purchase-query", Name: "q", Type: "search", Value: data.Query, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "100", "placeholder": "z. B. Bleu de Chanel", "autocorrect": "off", "autocapitalize": "none", "spellcheck": "false"}})
+				</div>
+				<div class="space-y-1.5">
+					@label.Label(label.Props{For: "purchase-occasion"}) {
+						Wofür willst du ihn tragen?
+					}
+					@nativeselect.NativeSelect(nativeselect.Props{ID: "purchase-occasion", Name: "occasion", Class: "w-full"}) {
+						@nativeselect.Option(nativeselect.OptionProps{Value: "", Selected: data.Occasion == ""}) {
+							Noch offen
+						}
+						for _, occasion := range perfume.Occasions() {
+							@nativeselect.Option(nativeselect.OptionProps{Value: string(occasion), Selected: data.Occasion == occasion}) {
+								{ occasion.Label() }
+							}
+						}
+					}
+				</div>
+				@button.Button(button.Props{Type: button.TypeSubmit}) {
+					Kostenlos bei Scento suchen
+				}
+				if data.Remaining != nil {
+					<p class="text-sm text-muted-foreground">Bei Fragella noch { strconv.Itoa(*data.Remaining) } Suchen diesen Monat.</p>
+				}
+			</form>
+		</search>
+		<p class="text-sm text-muted-foreground">Die erste Suche ist kostenlos. Fragella wird nur ohne genauen Scento-Treffer angeboten.</p>
+		<p class="empty:sr-only" role="status" data-searching-status></p>
+		@searchingPlaceholder()
+		if data.Notice != "" {
+			<p class="rounded-lg bg-muted p-4" role="status" data-old-answer>{ data.Notice }</p>
+		}
+	</section>
+}
+
+templ purchaseSearchResults(data PurchaseSearchData) {
+	<section class="space-y-4" aria-label="Suchtreffer" data-old-answer>
+		<h2 class="sr-only">Treffer zum Prüfen</h2>
+		if data.Rest != source.RestNone {
+			<p class="rounded-lg bg-muted p-4" role="status">{ purchaseRestText(data.Rest, len(data.Hits), data.Searched) }</p>
+		}
+		if len(data.Hits) == 0 {
+			if data.Lookup.Notice == "" {
+				<p role="status">Keine Treffer bei { data.Searched.Label() }. Versuch einen genaueren Namen.</p>
+			}
+		} else {
+			<p class="text-muted-foreground" role="status">{ strconv.Itoa(len(data.Hits)) } Treffer von { data.Searched.Label() }</p>
+			<ul class="divide-y" aria-label="Treffer zum Prüfen">
+				for _, hit := range data.Hits {
+					<li class="min-w-0">
+						<a href={ purchaseResultHref(hit.ResultID, data.Lookup.Occasion) } class="block min-h-11 space-y-0.5 py-3 wrap-anywhere" data-hit>
+							<span class="block font-semibold">{ hit.Candidate.Name }</span>
+							<span class="block text-sm text-muted-foreground">{ hitDetails(hit.Candidate) }</span>
+							if hit.Exact {
+								<span class="block text-sm font-semibold">Genauer Treffer</span>
+							}
+							<span class="inline-block pt-1 text-sm underline underline-offset-4">Kaufcheck öffnen</span>
+							<span data-hit-loading hidden class="block text-sm font-semibold">Wird geladen …</span>
+						</a>
+					</li>
+				}
+			</ul>
+		}
+		if data.Lookup.ShowFragella {
+			<div class="space-y-2 border-t pt-3">
+				<p class="text-sm text-muted-foreground">Kein genauer Treffer mit Details dabei? Fragella verbraucht eine Anfrage.</p>
+				@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantOutline, Form: "purchase-lookup", Attributes: templ.Attributes{"name": "source", "value": string(perfume.SourceFragella)}}) {
+					Bei Fragella suchen
+				}
+			</div>
+		}
+	</section>
+}
+
+func purchaseResultHref(resultID string, occasion perfume.Occasion) string {
+	query := url.Values{"result": {resultID}}
+	if occasion != "" {
+		query.Set("occasion", string(occasion))
+	}
+	return "/purchase/check?" + query.Encode()
+}
+
+func purchaseRestText(rest source.Rest, total int, searched perfume.Source) string {
+	switch rest {
+	case source.RestBeyondLimit:
+		return "Die ersten " + strconv.Itoa(total) + " Treffer, es gibt noch mehr. Such genauer."
+	case source.RestFailed:
+		return "Nicht alle Treffer ließen sich laden. Such noch einmal."
+	case source.RestPossible:
+		return searched.Label() + " zeigt höchstens 10 Treffer, es kann mehr geben. Such genauer."
+	default:
+		return ""
+	}
+}
+
+templ PurchaseResult(data PurchaseResultData) {
+	@layouts.App(data.Candidate.Name+" im Kaufcheck · PerfumeLog", "Vergleich mit deiner Parfümsammlung.", layouts.SectionPurchase) {
+		<main class="mx-auto max-w-xl space-y-6 px-6 pb-28 pt-4 lg:max-w-6xl lg:px-8 lg:pb-12">
+			<a href="/purchase" class="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Neuen Duft prüfen</a>
+			<header class="space-y-1">
+				<p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Kaufcheck · von { data.Searched.Label() }</p>
+				<h1 class="font-heading text-2xl font-semibold tracking-tight wrap-anywhere">{ data.Candidate.Name }</h1>
+				<p class="text-muted-foreground">{ data.Candidate.Brand }</p>
+			</header>
+			if data.Notice != "" {
+				<p class="rounded-lg bg-muted p-4" role="status">{ data.Notice }</p>
+			}
+			<div class="space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:space-y-0">
+				<section class={ "purchase-verdict space-y-3 lg:col-start-1 lg:row-start-1", purchaseVerdictClass(data.Assessment.Verdict) } aria-labelledby="purchase-verdict">
+					<div class="flex items-start gap-3">
+						@purchaseVerdictIcon(data.Assessment.Verdict)
+						<div class="space-y-1">
+							<p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Direkte Einschätzung</p>
+							<h2 id="purchase-verdict" class="font-heading text-3xl text-balance">{ data.Assessment.Verdict.Label() }</h2>
+						</div>
+					</div>
+					<p class="text-pretty">{ purchaseVerdictText(data) }</p>
+					if data.Occasion != "" {
+						<p class="text-sm text-muted-foreground">Vorgesehener Anlass: { data.Occasion.Label() }</p>
+					}
+					if len(data.Assessment.MissingOccasions) > 0 {
+						<p class="text-sm">Noch nicht abgedeckt: { occasionLabels(data.Assessment.MissingOccasions) }</p>
+					}
+					if data.Assessment.EmptyMatch != nil {
+						<a href={ "/perfumes/" + strconv.FormatInt(data.Assessment.EmptyMatch.ID, 10) } class="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Leeren Eintrag ansehen</a>
+					}
+				</section>
+				@purchaseCandidateFacts(data.Candidate)
+				if len(data.Assessment.Matches) > 0 {
+					<section class="space-y-2 border-t pt-3 lg:col-start-1 lg:row-start-2" aria-labelledby="purchase-matches">
+						<h2 id="purchase-matches" class="font-heading text-xl">Die ähnlichsten eigenen Düfte</h2>
+						<p class="text-sm text-muted-foreground">Ab 55/100 und mindestens zwei gemeinsamen Noten gilt ein Duft als sehr ähnlich.</p>
+						@purchaseMatchList(data.Assessment.Matches, false)
+					</section>
+				}
+				if len(data.Assessment.EmptyMatches) > 0 {
+					<section class="space-y-2 border-t pt-3 lg:col-start-1" aria-labelledby="purchase-empty-matches">
+						<h2 id="purchase-empty-matches" class="font-heading text-xl">Leere Düfte mit Überschneidung</h2>
+						<p class="text-sm text-muted-foreground">Diese Einträge sind leer. Wenn sie dir gefallen haben, kannst du sie statt eines Neukaufs wieder kaufen.</p>
+						@purchaseMatchList(data.Assessment.EmptyMatches, true)
+					</section>
+				}
+			</div>
+			<p class="text-sm text-muted-foreground text-pretty">Der Abgleich folgt festen Regeln. Gleiche Noten bedeuten nicht zwingend denselben Geruch; im Zweifel hilft eine Probe.</p>
+		</main>
+	}
+}
+
+func purchaseVerdictClass(verdict purchase.Verdict) string {
+	switch verdict {
+	case purchase.VerdictGap, purchase.VerdictAddition:
+		return "purchase-verdict-positive"
+	case purchase.VerdictRepurchase, purchase.VerdictRepurchaseSimilar, purchase.VerdictGapSimilar:
+		return "purchase-verdict-repurchase"
+	case purchase.VerdictSimilar, purchase.VerdictOwned:
+		return "purchase-verdict-stop"
+	default:
+		return "purchase-verdict-unclear"
+	}
+}
+
+templ purchaseVerdictIcon(verdict purchase.Verdict) {
+	<span class="purchase-verdict-icon mt-1 shrink-0" aria-hidden="true">
+		switch verdict {
+			case purchase.VerdictGap, purchase.VerdictAddition:
+				@icon.CircleCheck(icon.Props{Class: "size-6"})
+			case purchase.VerdictRepurchase, purchase.VerdictRepurchaseSimilar, purchase.VerdictGapSimilar:
+				@icon.RotateCcw(icon.Props{Class: "size-6"})
+			case purchase.VerdictSimilar, purchase.VerdictOwned:
+				@icon.CircleX(icon.Props{Class: "size-6"})
+			default:
+				@icon.CircleQuestionMark(icon.Props{Class: "size-6"})
+		}
+	</span>
+}
+
+templ purchaseMatchList(matches []purchase.Match, empty bool) {
+	<ul class="divide-y">
+		for _, match := range matches {
+			<li class="space-y-1 py-3">
+				<div class="flex items-baseline justify-between gap-4">
+					if match.Perfume.ID > 0 {
+						<a href={ "/perfumes/" + strconv.FormatInt(match.Perfume.ID, 10) } class="min-h-11 content-center font-semibold underline underline-offset-4">{ match.Perfume.Name }</a>
+					} else {
+						<span class="font-semibold">{ match.Perfume.Name }</span>
+					}
+					<span class="shrink-0 text-sm text-muted-foreground">Abgleich { strconv.Itoa(match.Score) }/100</span>
+				</div>
+				if empty {
+					<p class="text-sm font-semibold">Leer · { match.Perfume.BottleKind.Label() }</p>
+				}
+				if len(match.SharedNotes) > 0 {
+					<p class="text-sm text-muted-foreground">Gemeinsame Noten: { strings.Join(match.SharedNotes, ", ") }</p>
+				}
+				if len(match.SharedDirections) > 0 {
+					<div class="space-y-1">
+						<p class="text-sm text-muted-foreground">Gemeinsame Richtungen:</p>
+						@directionCircles(sharedDirectionSizes(match), false)
+					</div>
+				}
+				if len(match.SharedOccasions) > 0 {
+					<p class="text-sm text-muted-foreground">Gemeinsame Anlässe: { occasionLabels(match.SharedOccasions) }</p>
+				}
+			</li>
+		}
+	</ul>
+}
+
+func purchaseVerdictText(data PurchaseResultData) string {
+	switch data.Assessment.Verdict {
+	case purchase.VerdictOwned:
+		return "Marke und Name stimmen mit einem nicht leeren Parfüm in deiner Inventur überein."
+	case purchase.VerdictRepurchase:
+		if data.Assessment.EmptyMatch != nil {
+			item := data.Assessment.EmptyMatch
+			return strings.TrimSpace(item.BottleKind.Label()+" "+item.Name) + " ist leer. Wenn du den Duft gern getragen hast, kannst du ihn direkt wieder kaufen."
+		}
+	case purchase.VerdictRepurchaseSimilar:
+		if len(data.Assessment.EmptyMatches) > 0 {
+			match := data.Assessment.EmptyMatches[0]
+			return match.Perfume.Name + " ist leer und mit " + strconv.Itoa(match.Score) + "/100 sehr ähnlich. Wenn er dir gefallen hat, ist sein Nachkauf eher sinnvoll als dieser Neukauf."
+		}
+	case purchase.VerdictGap:
+		return "Der gewünschte Anlass ist noch nicht abgedeckt. Der Kandidat würde deine Sammlung daher erweitern."
+	case purchase.VerdictGapSimilar:
+		if len(data.Assessment.Matches) > 0 {
+			return "Der Anlass fehlt dir zwar. " + data.Assessment.Matches[0].Perfume.Name + " ist dem Kandidaten aber sehr ähnlich. Teste zuerst, ob dieser Duft auch für den Anlass passt."
+		}
+	case purchase.VerdictSimilar:
+		if len(data.Assessment.Matches) > 0 {
+			match := data.Assessment.Matches[0]
+			return match.Perfume.Name + " erreicht " + strconv.Itoa(match.Score) + "/100 und teilt " + strconv.Itoa(len(match.SharedNotes)) + " Noten mit dem Kandidaten. Das reicht für die Einstufung „schon ähnlich“."
+		}
+	case purchase.VerdictAddition:
+		if len(data.Assessment.Matches) > 0 {
+			match := data.Assessment.Matches[0]
+			return match.Perfume.Name + " ist mit " + strconv.Itoa(match.Score) + "/100 am nächsten. Die gemeinsamen Noten reichen noch nicht für „schon ähnlich“; der Kandidat bringt ein eigenes Profil mit."
+		}
+	}
+	return "Für eine klare Kaufempfehlung fehlen vergleichbare Noten oder die Überschneidung ist nicht eindeutig."
+}
+
+templ purchaseCandidateFacts(candidate perfume.Draft) {
+	{{ item := purchaseCandidatePerfume(candidate) }}
+	<section class="space-y-4 border-t pt-3 lg:col-start-2 lg:row-start-1 lg:row-span-2" aria-labelledby="purchase-candidate">
+		<h2 id="purchase-candidate" class="font-heading text-xl">Duftdaten im Vergleich</h2>
+		if len(candidate.Notes) > 0 {
+			@purchaseScentTrail(candidate.Notes)
+		}
+		if len(candidate.Directions) > 0 {
+			<div class="space-y-2">
+				<h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Duftrichtungen</h3>
+				@directionCircles(item.DirectionSizes(), item.HasDirectionNote())
+			</div>
+		}
+		if len(candidate.Seasons) > 0 {
+			<div class="space-y-2">
+				<h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Jahreszeiten</h3>
+				<ul class="grid grid-cols-4 gap-2" aria-label="Jahreszeiten">
+					for _, season := range candidate.Seasons {
+						<li class="flex items-center justify-center gap-1.5 rounded-md bg-muted px-2 py-2 text-center text-xs font-semibold">
+							@seasonIcon(season)(suitabilityIconProps())
+							<span>{ season.Label() }</span>
+						</li>
+					}
+				</ul>
+			</div>
+		}
+		if !purchaseCandidateHasFacts(candidate) {
+			<p class="text-muted-foreground">Die Datenquelle liefert keine Noten, Richtungen oder Jahreszeiten.</p>
+		}
+	</section>
+}
+
+templ purchaseScentTrail(notes []perfume.Note) {
+	<div class="space-y-3">
+		@pyramidLayer(perfume.LayerTop, "Kopfnote", notesOfLayer(notes, perfume.LayerTop), true)
+		@pyramidLayer(perfume.LayerHeart, "Herznote", notesOfLayer(notes, perfume.LayerHeart), true)
+		@pyramidLayer(perfume.LayerBase, "Basisnote", notesOfLayer(notes, perfume.LayerBase), true)
+		@unsortedLayer(notesOfLayer(notes, perfume.LayerUnsorted), true)
+	</div>
+}
+
+func purchaseCandidateHasFacts(candidate perfume.Draft) bool {
+	if len(candidate.Notes) > 0 {
+		return true
+	}
+	if len(candidate.Directions) > 0 {
+		return true
+	}
+	return len(candidate.Seasons) > 0
+}
+
+func purchaseCandidatePerfume(candidate perfume.Draft) perfume.Perfume {
+	item := perfume.Perfume{Notes: candidate.Notes}
+	for _, direction := range candidate.Directions {
+		item.Tags = append(item.Tags, perfume.Tag{Kind: perfume.TagKindDirection, Value: string(direction)})
+	}
+	if len(candidate.Directions) > 0 {
+		item.MainDirection = candidate.Directions[0]
+	}
+	return item
+}
+
+func sharedDirectionSizes(match purchase.Match) []perfume.DirectionSize {
+	var shared []perfume.DirectionSize
+	for _, entry := range match.Perfume.DirectionSizes() {
+		if slices.Contains(match.SharedDirections, entry.Direction) {
+			shared = append(shared, entry)
+		}
+	}
+	return shared
+}
+
+func occasionLabels(occasions []perfume.Occasion) string {
+	labels := make([]string, 0, len(occasions))
+	for _, occasion := range occasions {
+		labels = append(labels, occasion.Label())
+	}
+	return strings.Join(labels, ", ")
+}

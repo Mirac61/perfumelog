@@ -26,23 +26,30 @@ const scentoSecondPart = `{"detail":{"matches":[
 const scentoOnlyWithoutDetails = `{"detail":{"matches":[
 	{"name":"Ohnedetails","house":"Haus Beispiel","page":"https://www.scento.com/brand/haus-beispiel"}]}}`
 
-const scentoDetails = `{"detail":{"name":"Scentoduft","house":"Haus Beispiel","year":2020,"pyramid":{"top":["Zeder"]}}}`
+const scentoDetails = `{"detail":{"name":"Scentoduft","house":"Haus Beispiel","year":2020,"pyramid":{"top":["Zeder"]},"character_words":["woody"],"wears":{"seasons":["summer"],"hours":["day"]}}}`
 
 type fakeSources struct {
-	fragellaStatus int
-	fragellaBody   string
-	scentoDown     bool
-	scentoBody     string
-	laterParts     map[string]string // answer per continuation, a missing one fails
-	searches       atomic.Int32
+	fragellaStatus   int
+	fragellaBody     string
+	scentoDown       bool
+	scentoBody       string
+	laterParts       map[string]string // answer per continuation, a missing one fails
+	searches         atomic.Int32
+	scentoSearches   atomic.Int32
+	scentoDetails    atomic.Int32
+	fragellaSearches atomic.Int32
 }
 
 func (f *fakeSources) serveScento(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/search" {
+		f.scentoSearches.Add(1)
+	}
 	if f.scentoDown {
 		w.WriteHeader(http.StatusBadGateway)
 		return
 	}
 	if r.URL.Path != "/search" {
+		f.scentoDetails.Add(1)
 		_, _ = w.Write([]byte(scentoDetails))
 		return
 	}
@@ -65,6 +72,7 @@ func (f *fakeSources) serveFragella(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f.searches.Add(1)
+	f.fragellaSearches.Add(1)
 	w.WriteHeader(f.fragellaStatus)
 	_, _ = w.Write([]byte(f.fragellaBody))
 }

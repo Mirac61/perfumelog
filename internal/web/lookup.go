@@ -110,6 +110,24 @@ func (l *lookup) find(ctx context.Context, userID int64, query string, wantScent
 	return found, fallback, err
 }
 
+func (l *lookup) findPurchase(ctx context.Context, userID int64, query string, origin perfume.Source) (search, error) {
+	if origin == perfume.SourceScento {
+		return l.ask(ctx, userID, query, origin, l.scento)
+	}
+
+	// A key change waits for an explicit Fragella search, just as for the add form.
+	l.clientsMu.RLock()
+	defer l.clientsMu.RUnlock()
+	client := l.fragella
+	if client == nil {
+		client = l.clients[userID]
+	}
+	if client == nil {
+		return search{origin: origin}, source.ErrUnavailable
+	}
+	return l.ask(ctx, userID, query, origin, client)
+}
+
 func (l *lookup) ask(ctx context.Context, userID int64, query string, origin perfume.Source, from source.Source) (search, error) {
 	key := strings.ToLower(query)
 	if earlier, found := l.earlier(func(old search) bool {

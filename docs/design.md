@@ -2,7 +2,7 @@
 
 ## Idee
 
-Farbig, ruhig, genau, wie Flakons aus farbigem Glas in einem Regal. **Farbe kommt nur von zwei Dingen: den Flakonfotos und den Duftrichtungen.** Deshalb gibt es keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt. Farbe sitzt im Balken unter dem Foto, in den Richtungskreisen und im Farbregal, nirgends sonst.
+Farbig, ruhig, genau, wie Flakons aus farbigem Glas in einem Regal. **Farbe kommt von den Flakonfotos, den Duftrichtungen und nur im Kaufcheck zusätzlich von der direkten Einschätzung.** Deshalb gibt es sonst keine Akzentfarbe. Hauptknöpfe sind in Textfarbe gefüllt. Farbe sitzt im Balken unter dem Foto, in den Richtungskreisen, im Farbregal und in der ruhig getönten Kaufcheck-Entscheidung.
 
 > **Stand v3 (27.11.2026):** Feedbackrunde 1 aus den Screenshots des Nutzers umgesetzt nach [Plan](superpowers/plans/2026-11-27-design-v3.md). Weniger Farbe (keine Farbrahmen mehr ums Foto, kein Balken neben den Noten), Richtungskreise in drei Größen statt Pillen, Pyramiden-Symbole je Schicht, Stift- und Info-Symbole, echter Zeitstrahl, Allrounder-Start, Bestand in ml, direkte Nachlesen-Links.
 
@@ -71,7 +71,7 @@ Ein Flakon mit drei Schichten (zitrisch, blumig, holzig: Kopf, Herz, Basis) auf 
 
 Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 px. Raster in 4-px-Schritten. Linksbündig. Tippziele mindestens 44 px. Für Knöpfe, Eingaben und Auswahlfelder setzt `app.css` das zentral, nicht jede Seite einzeln.
 
-**Navigation:** Am Handy eine feste Leiste unten mit vier Zielen, mit Abstand für `safe-area-inset-bottom`. Ab 1024 px eine Leiste oben: links „PerfumeLog“, rechts die vier Ziele, „Einstellungen“ und „Abmelden“. Der Inhalt ist dann bis 1152 px breit, keine schmale Spalte in der Mitte. Am Handy bleiben „Einstellungen“ und „Abmelden“ unten in der Inventur.
+**Navigation:** Am Handy eine feste Leiste unten mit fünf Zielen, mit Abstand für `safe-area-inset-bottom`. Ab 1024 px eine Leiste oben: links „PerfumeLog“, rechts die fünf Ziele, „Einstellungen“ und „Abmelden“. Der Inhalt ist dann bis 1152 px breit, keine schmale Spalte in der Mitte. Am Handy bleiben „Einstellungen“ und „Abmelden“ unten in der Inventur.
 
 **Tipp-Rückmeldung:** Jeder Link, Knopf, Chip und jede Kachel wird beim Drücken sofort gedimmt (`:active`, ohne Übergang). Dauert ein Seitenwechsel länger als 100 ms, erscheint oben ein 3 px schmaler Ladebalken und das angetippte Element trägt `aria-busy`; Screenreader hören „Seite wird geladen …“. Ab 300 ms legt sich ein ruhiges Skeleton über den Inhalt, damit keine leere Seite entsteht. Es passt zur Zielseite: Startseite, Inventur, Detail, Formular, Layering, Suche und Anmeldung haben eigene Formen. Kein Ladebalken bei Sprungmarken, neuen Tabs, Zusatztasten, Downloads, fremden Adressen oder ungültigen Formularen. Beim Zurückgehen wird alles zurückgesetzt. Die Bewegung entfällt bei `prefers-reduced-motion`; Balken und Skeleton bleiben dann statisch.
 
@@ -82,6 +82,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 | Parfüm | Fotos links, Angaben rechts | untereinander |
 | Anlegen, Ändern | zwei Spalten | eine Spalte |
 | Duftdaten suchen | Treffer in 3 Spalten | eine Spalte |
+| Kaufcheck | Entscheidung und ähnliche Düfte links, Duftdaten rechts | untereinander |
 
 **Wenige Kästen (Magazin-Layout).** Ordnung entsteht durch Abstand, klare Textstufen und durchgehende feine Trennlinien (`border-t`) über den Abschnitten. Einen Rahmen bekommen nur Eingaben und Auswahlknöpfe, die man daran erkennt. Keine Rahmen oder Karten um Vorschläge, Abschnitte, Meldungen, Trefferlisten und leere Ansichten. Auch die untere Navigationsleiste am Handy nutzt den warmen Seitengrund. Meldungen sind eine ruhig gefüllte Fläche, Trefferlisten haben Trennlinien.
 
@@ -96,7 +97,8 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 - **Hauptrichtung:** Jeder Duft hat eine. Sie ist wählbar, sobald er mehrere Richtungen hat. Ohne Wahl gilt die erste in der Reihenfolge der Tabelle oben. Aus einer Datenquelle ist es deren erste (stärkste) Richtung
 - **Fotofläche:** Bilder aus einer Datenquelle liegen auf weißem Grund mit 4 px Innenabstand und `object-contain`, auch im dunklen Modus. Eigene Fotos liegen auf `--muted`; sie füllen die Fläche (`object-cover`) nur, wenn ihr Seitenverhältnis fast dem Rahmen entspricht, sonst bleiben sie ganz (`object-contain`). In der Detailgalerie stehen eigene Fotos frei ohne Kasten
 - **Farbbalken und Farbband:** ein Streifen mit gleich breiten Abschnitten für alle Richtungen eines Dufts direkt unter dem Foto (`colorBar` bei Vorschlägen und unter der Detailgalerie; `colorBand` zusätzlich mit den Namen als kleiner Text in Kacheln)
-- **Richtungskreise:** Farbiger Kreis und Name daneben, wie bei Parfumo, in drei Größen (groß, mittel, klein), berechnet aus den Noten. Daneben der Hinweis „Größe aus den Noten geschätzt“
+- **Kaufcheck-Entscheidung:** Eine einzige getönte Fläche nutzt Grün/Aromatisch für „Kauf ist eher sinnvoll“, Amber für Nachkauf oder erst einen vorhandenen Duft testen, Fruchtig für „Kauf ist eher nicht nötig“ und Rauchig für unklar. Dieselbe Farbe erscheint im Symbol und im vollständigen feinen Rahmen. Text bleibt immer in Text- oder Nebentextfarbe; es gibt keine Verläufe und keine weiteren Ergebniskarten
+- **Richtungskreise:** Farbiger Kreis und Name daneben, wie bei Parfumo, in drei Größen (groß, mittel, klein), berechnet aus den Noten. Kaufcheck und gemeinsame Richtungen in seinen Vergleichen verwenden dieselben Größen statt einfacher Punkte. Daneben der Hinweis „Größe aus den Noten geschätzt“
 - **Pyramiden-Symbol:** je Schicht im Duftverlauf ein eigenes Dreiecks-Symbol
 - **Farbregal** (Inventur): ein durchgehendes Band ohne Lücken, auch am Handy in einer Zeile. Seine Abschnitte sind so breit wie der Anteil der Richtung an allen vergebenen Richtungen. Darunter eine Legende mit Farbe, Name und Zahl, am Handy zweispaltig. Die Legendeneinträge sind die Filter-Links, mindestens 44 px hoch. Beim Filtern treten die anderen Abschnitte im Band zurück
 
@@ -106,6 +108,7 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 - **Inventur:** Kacheln mit ruhiger Fotofläche (3:4), darunter Farbband, Name, Marke und bei Bedarf ein leiser Hinweis auf Probe/Abfüllung oder „fast leer“. Zahlen, Suche, Farbregal, Füllstand-Filter und Sortier-Links darüber. Die Filter sind Links: ein Tipp filtert, noch ein Tipp hebt den Filter auf
 - **Detail:** oben ein Weg zurück, wie auch im Formular. Reihenfolge: Fotos mit Vorschaubildern ab zwei Fotos, Name mit Dupe, Duftrichtungen als Kreise, Duftverlauf mit Notenbildern und Info-Knopf für den Bildnachweis, Sillage und Haltbarkeit mit Zeitstrahl und Stift-Knopf zum Verstellen, „Passt zu“ mit Icons in drei Reihen, „Bestand“ mit Stufen und Rest in ml, „Nachlesen“ mit direkten Links zu Parfumo und Fragrantica, eingeklappt „Fotos verwalten“ (ohne Fotos offen, ab zwei Fotos mit Wahl des Titelbilds). Darunter der Layering-Abschnitt „Getestet“ und „Könnte passen“ mit je höchstens drei Einträgen. Auf den Fotos selbst liegen keine Knöpfe
 - **Layering:** zwei Auswahlfelder (zuerst, darüber) als normales GET-Formular. Ab 1280 px steht der Vergleich links, Harmonie und Kombis stehen rechts; ab 1536 px darf die Seite bis 1280 px breit werden. Die beiden Düfte stehen offen nebeneinander, durch eine feine Linie getrennt; Werte und Noten liegen ohne Kästen darunter. Im Urteil bleiben nur Fazit, Kurzfakten und Aktionen sichtbar; die ausführliche Begründung steht in einem eingeklappten `details`. Mit einem Duft erscheinen Partner-Vorschläge mit Gründen, mit zwei Düften Urteil, Vor- und Nachteile, Sprühreihenfolge und „Kombi speichern“. Darunter „Meine Kombis“, beste Bewertung zuerst, ändern und löschen mit Rückfrage. Vorschläge tragen den Hinweis „Zum Ausprobieren, nach Faustregeln.“ Auf der Startseite steht „Als Kombi“ mit höchstens zwei gespeicherten Kombis ab Bewertung 4
+- **Kaufcheck:** Eigener Menüpunkt und eigene Seite, getrennt vom Anlegen. Die Ergebnisansicht ist vertikal kompakt: kleinere Abstände, engere Vergleichszeilen und flache Jahreszeiten-Kacheln. Suche zuerst bei Scento, mit freiwilligem vorgesehenem Anlass. Ohne exakten Treffer mit abrufbaren Details erscheint ein ausdrücklich auszulösender Fragella-Rückfall. Nach der Wahl steht „Direkte Einschätzung“ als größte Textstufe auf einer getönten Fläche, mit eindeutigem Kaufhinweis und ausformuliertem Grund. Der Kandidatenname ist kleiner, Detailabschnitte und Vergleichswerte sind ruhiger. Die Noten nutzen denselben Duftverlauf mit Kopf, Herz, Basis, Pyramiden-Symbolen und Notenbildern wie die Detailseite. Jahreszeiten erscheinen mit den dort ebenfalls verwendeten Symbolen und Namen. Die Ähnlichkeitsskala erklärt ihre Schwelle. Bis zu drei verfügbare und drei leere ähnliche eigene Düfte folgen in getrennten offenen Zeilen mit Trennlinien und Links zur Detailseite. Ein exakt gleicher leerer Duft erhält einen Nachkauf-Hinweis und direkten Link. Kandidaten werden nicht gespeichert
 - **Duftdaten suchen, Warten:** Dauert eine Suche länger als 100 ms, ersetzen „Suche läuft …“ und Platzhalterzeilen die alten Treffer (einspaltig, am Handy in Form der Trefferliste). Beim Antippen eines Treffers erscheint darin „Wird geladen …“. Ein zweites Absenden während der Suche wird verworfen, damit es kein Fragella-Kontingent kostet (`loading.js`). Die Platzhalter pulsieren nur ohne `prefers-reduced-motion`
 - **Anlegen:** Weil der Nutzer anfangs viele Parfüms erfasst, muss es schnell gehen: Suchfeld zuerst, nur Name und Marke sind Pflicht (Marke mit Vorschlägen aus der eigenen Sammlung), optional gleich ein eigenes Foto, nach dem Speichern „Nächstes hinzufügen“
 - **Anmelden und Konto einrichten:** Unter dem Passwort steht „Passwort anzeigen“ (natives Kästchen, `show-password.js`). Bei der Login-Sperre nennt die Meldung die Restzeit in Minuten. Die Felder tragen `autocomplete`, damit Passwortmanager sie richtig füllen
@@ -114,13 +117,15 @@ Zuerst für 375 px, **ab 1024 px ein eigenes Laptop-Layout**, geprüft bei 1280 
 
 ## Notenbilder
 
-Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder neben dem Namen, wie bei Fragrantica.
+Im Duftverlauf steht bei jeder Note ein kleines rundes Foto (40 px) über oder neben dem Namen, wie bei Fragrantica. Der Kaufcheck nutzt denselben Verlauf mit etwas engeren Abständen.
 
-- Nur frei lizenzierte Fotos von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA, **kein** NC oder ND), fest im Programm unter `ui/assets/notes/`. Nie Bilder von Fragrantica oder Parfumo, nie von fremden Servern nachladen
+- Umfang: 200 verbreitete Noten mit deutscher und englischer Alias-Zuordnung. Die Auswahl orientiert sich an den [Häufigkeiten bei Perfumediary](https://perfumediary.com/notes/) und einer [Materialliste der Parfümerie](https://skinandtonics.com/perfume-primer-part-4-common-perfume-notes-ingredients/). Reine Molekülnamen bekommen kein irreführendes Naturfoto
+- Nur frei lizenzierte Fotos und botanische Illustrationen von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA, **kein** NC oder ND), fest im Programm unter `ui/assets/notes/`. Nie Bilder von Fragrantica oder Parfumo, nie von fremden Servern nachladen
 - Jedes Bild hat in `ui/assets/notes/credits.json` Titel, Urheber, Lizenz und Quelle. Die Seite `/credits` („Bildnachweis“) ist über einen Info-Symbol-Knopf neben der Überschrift des Duftverlaufs verlinkt
 - Eine Note findet ihr Bild über eine Namenstabelle in Deutsch und Englisch, ohne Rücksicht auf Groß- und Kleinschreibung und doppelte Leerzeichen. Nur ganze Namen zählen („Rosmarin“ ist keine „Rose“)
 - Unbekannte Noten bekommen einen ruhigen Kreis mit dem Anfangsbuchstaben
 - Das Bild ist Schmuck (`alt=""`), der Name steht immer als Text daneben
+- Jede Note im Duftverlauf ist ein Link zu ihrer Parfumo-Duftnote, unbekannte Namen führen zur Wikipedia-Suche. Der Link ist an der dünnen Unterstreichung erkennbar, das Bild gehört mit zum Tippziel. Im großen Vorschlag der Startseite bleiben die Noten ohne Link, weil die ganze Karte schon verlinkt ist
 
 ## Sillage und Haltbarkeit: Regler und Zeitstrahl
 
