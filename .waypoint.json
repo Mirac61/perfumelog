@@ -180,7 +180,12 @@
       "id": "36",
       "title": "Auf GitHub veröffentlicht: Repo Mirac61/perfumelog, Release v0.1.0 mit vier Programmen und SHA256SUMS, readmecheck 100/100 inklusive Metadaten und externen Links",
       "status": "DONE"
+    },
+    {
+      "id": "37",
+      "title": "README überarbeitet: für fremde Leser neu aufgebaut (kurze Einleitung, Pi nur noch Betriebsbeispiel), Screenshots mit fünf selbst gezeichneten SVG-Flakons, nicht zum Bild passenden Fotonachweis entfernt, set-password mit DATA_DIR korrigiert; vier Badges (CI, Release, Go, Lizenz) geprüft; GitHub-Topics live angepasst (ohne raspberry-pi, mit tailwindcss und perfume-collection); lokale Links geprüft",
+      "status": "DONE"
     }
   ],
-  "updated_at": "2026-11-28T18:36:57.800945Z"
+  "updated_at": "2026-11-28T21:18:55.790675Z"
 }
