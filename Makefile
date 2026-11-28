@@ -25,6 +25,7 @@ build:
 
 check:
 	go tool templ generate
+	go tool shadcn-templ bundle
 	go tool templ fmt .
 	golangci-lint fmt
 	golangci-lint run
